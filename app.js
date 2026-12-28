@@ -883,7 +883,7 @@ const fmtLong = iso => dateOf(iso).toLocaleDateString('fr-FR', { weekday: 'long'
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 const pl = (n, un, des) => n + ' ' + (n > 1 ? des : un);
 const VIEWS = {}, ACTIONS = {}, CHANGES = {}, INPUTS = {}, FORMS = {}, SHEETS = {};
-const VERSION = '28 décembre 2026 (f52fcfaa)';
+const VERSION = '28 décembre 2026 (eeb8ec9f)';
 
 /* ---------- État ---------- */
 const S = { profile: null, plan: null, program: null, body: null, foods: null, coach: null, rang: null, days: {}, workouts: {} };
@@ -1577,29 +1577,48 @@ function semaineRangHtml(s) {
 /* Tampon du rang. Au-dessus du rang E, une aura à la couleur du rang peut l'entourer ; « eveil » la fait jaillir au passage de rang. */
 /* Tampon d'un rang. Avec son aura, il gagne un effet à chaque rang : étincelles à partir de B (3, 5, puis 7), rayons au rang S. */
 const ETINCELLES = [[12, 52, 1.9, -.3], [84, 48, 2.1, -1.1], [30, 30, 1.7, -.7], [68, 26, 2.2, -1.6], [6, 30, 2, -.2], [90, 26, 1.8, -1.3], [48, 14, 2.3, -.9]];      // x %, y %, durée et retard en secondes
+/* Ornements dessinés autour du tampon (repère : le tampon fait 100 de côté, centre en 0,0). Chaque rang en gagne un et garde les précédents :
+   D le galon et sa première étoile, C les ailes, B les éclairs et des ailes plus grandes, A la couronne, S le tout en or. Dessin original. */
+const polaire = (r, a) => (r * Math.cos(a * Math.PI / 180)).toFixed(1) + ',' + (-r * Math.sin(a * Math.PI / 180)).toFixed(1);
+const plume = ([a, R]) => '<polygon points="' + [[34, a - 17], [R * .72, a - 9], [R, a + 5], [R * .66, a + 13], [34, a + 15]].map(p => polaire(p[0], p[1])).join(' ') + '"/>';
+const PLUMES = [null, null, [[8, 90], [-15, 78]], [[24, 99], [3, 96], [-18, 80]], [[36, 104], [17, 106], [-2, 98], [-20, 84]], [[36, 104], [17, 106], [-2, 98], [-20, 84]]];      // par rang : angle et longueur de chaque plume
+const ECLAIRS = [null, null, null, [[-62, -74, -20], [66, -68, 24]], [[-90, -86, -24], [92, -80, 26], [-102, 38, -34], [104, 30, 32]], [[-90, -86, -24], [92, -80, 26], [-102, 38, -34], [104, 30, 32]]];      // par rang : x, y, inclinaison
+const etoile5 = (x, y, r) => Array.from({ length: 10 }, (_, i) => { const q = i % 2 ? r * .44 : r, t = (-90 + i * 36) * Math.PI / 180; return (x + q * Math.cos(t)).toFixed(1) + ',' + (y + q * Math.sin(t)).toFixed(1); }).join(' ');
+function ornements(n, court) {
+  if (n < 1) return '';
+  const pl = court ? null : PLUMES[n], pas = court ? 14.5 : 17, w = court ? 9 + 7.4 * n : 12 + 9 * n;          // sur l'accueil, le galon se resserre pour tenir sous le petit tampon
+  let h = '<svg class="orn" viewBox="-130 -130 260 260" aria-hidden="true" focusable="false">';
+  if (pl) h += '<g class="ailes"><g>' + pl.map(plume).join('') + '</g><g transform="scale(-1,1)">' + pl.map(plume).join('') + '</g></g>';
+  if (!court && ECLAIRS[n]) h += '<g class="eclairs">' + ECLAIRS[n].map((e, i) => '<polygon class="ec" style="--d:' + (-.63 * i).toFixed(2) + 's" transform="translate(' + e[0] + ',' + e[1] + ') rotate(' + e[2] + ') scale(1.25)" points="5,-16 -7,1 0,1 -5,16 9,-4 1,-4"/>').join('') + '</g>';
+  if (!court && n >= 4) h += '<g class="couronne"><polygon points="-26,-52 -31,-84 -14,-68 0,-92 14,-68 31,-84 26,-52"/><circle cx="-31" cy="-86" r="4.6"/><circle cx="0" cy="-94" r="4.6"/><circle cx="31" cy="-86" r="4.6"/></g>';
+  h += '<g class="galon"><polygon points="' + [-w, 58, w, 58, w + 9, 68, w, 78, -w, 78, -w - 9, 68].join(',') + '"/>' + Array.from({ length: n }, (_, i) => '<polygon class="pip" style="--i:' + i + '" points="' + etoile5((i - (n - 1) / 2) * pas, 68, court ? 6.4 : 7.2) + '"/>').join('') + '</g>';
+  return h + '</svg>';
+}
+/* Ce que chaque rang apporte : [annonce avant de l'atteindre, annonce au moment du passage] */
+const GAIN = { D: ['sa première flamme', 'ta première flamme et ta première étoile'], C: ['ses ailes', 'les ailes'], B: ['ses éclairs', 'les éclairs et des ailes plus grandes'], A: ['sa couronne', 'la couronne'], S: ['son or', 'l’or et les rayons'] };
 function tampon(lettre, o) {
-  o = o || {}; const n = RANGS.findIndex(x => x[0] === lettre), aura = !!o.aura && n > 0, vif = aura && !o.avant, ne = !vif ? 0 : n >= 5 ? 7 : n === 4 ? 5 : n === 3 ? 3 : 0;
-  return '<span class="stamp r-' + lettre + (o.xl ? ' xl' : '') + (aura ? ' av' : '') + (o.avant ? ' avant' : '') + (o.pop ? ' pop' : '') + (aura && o.eveil ? ' eveil' : '') + '" aria-hidden="true">'
+  o = o || {}; const n = RANGS.findIndex(x => x[0] === lettre), aura = !!o.aura && n > 0, vif = aura && !o.avant, ne = !vif ? 0 : n >= 5 ? 7 : n === 4 ? 5 : n === 3 ? 3 : 0, galon = !aura && !!o.galon && n > 0;
+  return '<span class="stamp r-' + lettre + (o.xl ? ' xl' : '') + (aura ? ' av' : '') + (galon ? ' gl' : '') + (o.avant ? ' avant' : '') + (o.pop ? ' pop' : '') + (aura && o.eveil ? ' eveil' : '') + '" aria-hidden="true">'
     + (aura ? (vif && n >= 5 ? '<i class="rais"></i>' : '') + '<i class="onde"></i><i class="aura"></i>'
       + (ne ? '<i class="ets">' + ETINCELLES.slice(0, ne).map(e => '<i style="--x:' + e[0] + '%;--y:' + e[1] + '%;--t:' + e[2] + 's;--d:' + e[3] + 's"></i>').join('') + '</i>' : '')
-      + (lettre === 'S' ? '<i class="ombre"></i>' : '') : '')
+      + ornements(n, false) + (lettre === 'S' ? '<i class="ombre"></i>' : '') : galon ? ornements(n, true) : '')
     + '<b>' + lettre + '</b></span>';
 }
 function rangBloc() {
   const r = RANG;
   return '<section class="sec"><div class="sec-h"><h2>Rang</h2><button class="link" data-a="rang">Les règles</button></div>'
-    + '<button class="rank" data-a="rang" aria-label="Rang ' + r.lettre + ', ' + nf(r.total) + ' points. Voir le détail">' + tampon(r.lettre) + '<span class="rank-m"><span class="row-t">Rang ' + r.lettre + ' <small class="sub num" style="font-style:normal;font-weight:600">' + nf(r.total) + ' points</small></span>'
-    + '<span class="meter" style="--c:var(--orange);--v:' + r.pct.toFixed(1) + '"><i></i></span><span class="sub num">' + (r.suivant ? 'Encore ' + nf(r.suivant.manque) + ' points avant le rang ' + r.suivant.lettre : 'Le plus haut rang. Tu peux être fier de ta régularité.') + '</span></span></button>'
+    + '<button class="rank" data-a="rang" aria-label="Rang ' + r.lettre + ', ' + nf(r.total) + ' points. Voir le détail">' + tampon(r.lettre, { galon: true }) + '<span class="rank-m"><span class="row-t">Rang ' + r.lettre + ' <small class="sub num" style="font-style:normal;font-weight:600">' + nf(r.total) + ' points</small></span>'
+    + '<span class="meter" style="--c:var(--orange);--v:' + r.pct.toFixed(1) + '"><i></i></span><span class="sub num">' + (r.suivant ? 'Encore ' + nf(r.suivant.manque) + ' points avant le rang ' + r.suivant.lettre + ' et ' + GAIN[r.suivant.lettre][0] : 'Le plus haut rang. Tu peux être fier de ta régularité.') + '</span></span></button>'
     + '<div class="mlist" style="margin-top:4px">' + semaineRangHtml(r.semaine) + '</div><p class="hint num" style="margin-top:10px">Cette semaine : ' + r.semaine.pts + ' points sur 100.</p></section>';
 }
 ACTIONS.rang = () => openSheet('rang');
 /* Passage de rang : l'ancien tampon se charge et disparaît, le nouveau tombe avec son aura. La même scène sert d'aperçu depuis l'échelle. */
 SHEETS.niveau = sh => {
   const a = RANGS[sh.a] || RANGS[0], de = sh.a > 0 ? RANGS[Math.max(0, Math.min(sh.de, sh.a - 1))] : null, suiv = RANGS[sh.a + 1], r = RANG || rangEtat(S, TODAY);
-  const texte = !sh.apercu ? 'Tu passes du rang ' + de[0] + ' au rang ' + a[0] + (suiv ? '. Prochain palier : le rang ' + suiv[0] + ', à ' + nf(suiv[1]) + ' points.' : ', le plus haut. Tu peux être fier de ta régularité.')
-    : !sh.a ? 'Le rang de départ. L’aura arrive au rang D.'
-    : sh.a <= r.idx ? 'Rang atteint, à ' + nf(a[1]) + ' points.'
-    : 'Ce rang t’attend à ' + nf(a[1]) + ' points. Il t’en manque ' + nf(a[1] - r.total) + '.';
+  const texte = !sh.apercu ? 'Tu gagnes ' + GAIN[a[0]][1] + '. ' + (suiv ? 'Prochain palier : le rang ' + suiv[0] + ', à ' + nf(suiv[1]) + ' points.' : 'C’est le plus haut rang : tu peux être fier de ta régularité.')
+    : !sh.a ? 'Le rang de départ : le tampon nu. La flamme arrive au rang D.'
+    : sh.a <= r.idx ? 'Rang atteint, à ' + nf(a[1]) + ' points. Tu y as gagné ' + GAIN[a[0]][1] + '.'
+    : 'À ' + nf(a[1]) + ' points, tu gagnes ' + GAIN[a[0]][1] + '. Il t’en manque ' + nf(a[1] - r.total) + '.';
   const h = '<div class="lvl r-' + a[0] + ' n' + sh.a + '"><i class="lvl-r"></i><div class="scn">' + (de ? tampon(de[0], { xl: true, aura: true, avant: true }) : '') + tampon(a[0], { xl: true, pop: true, aura: true, eveil: true }) + '</div>'
     + '<p class="lvl-k">' + (sh.apercu ? 'Aperçu' : 'Niveau supérieur') + '</p><p class="lvl-t">Rang ' + a[0] + '</p><p class="lvl-p num">' + texte + '</p></div>';
   return { t: sh.apercu ? 'Aperçu du rang ' + a[0] : 'Nouveau rang', back: sh.apercu ? 'rang' : null, h,
@@ -1610,7 +1629,7 @@ ACTIONS['niveau-rejoue'] = () => renderSheet();
 SHEETS.rang = sh => {
   const r = RANG || rangEtat(S, TODAY), s = r.semaine;
   let h = '<div class="scn r-' + r.lettre + '">' + tampon(r.lettre, { xl: true, pop: true, aura: true }) + '</div><p style="text-align:center"><b class="big num">' + nf(r.total) + '</b> points</p>'
-    + '<p class="sub num" style="text-align:center;margin-top:2px">' + (r.suivant ? 'Encore ' + nf(r.suivant.manque) + ' points avant le rang ' + r.suivant.lettre : 'Le plus haut rang') + '</p>';
+    + '<p class="sub num" style="text-align:center;margin-top:2px">' + (r.suivant ? 'Encore ' + nf(r.suivant.manque) + ' points avant le rang ' + r.suivant.lettre + ' et ' + GAIN[r.suivant.lettre][0] : 'Le plus haut rang') + '</p>';
   h += '<div class="ladder" role="group" aria-label="Échelle des rangs">' + RANGS.map((x, i) => '<button class="r-' + x[0] + (i <= r.idx ? ' fait' : '') + (i === r.idx ? ' ici' : '') + '" data-a="rang-apercu" data-i="' + i + '" aria-label="Rang ' + x[0] + ', ' + nf(x[1]) + ' points' + (i === r.idx ? ', ton rang actuel' : i < r.idx ? ', atteint' : '') + '. Voir son passage">'
     + (x[0] === 'S' ? '<i class="stamp mini r-S"><b>S</b></i>' : '<b>' + x[0] + '</b>') + nf(x[1]) + '</button>').join('') + '</div><p class="hint" style="text-align:center;margin-top:10px">Touche un rang pour voir son passage.</p>';
   h += '<h3 style="margin-top:20px">Cette semaine</h3><div class="mlist" style="margin-top:10px">' + semaineRangHtml(s) + '</div><p class="hint num" style="margin-top:10px">' + s.pts + ' points sur 100 pour l’instant.</p>';
