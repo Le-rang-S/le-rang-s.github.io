@@ -1,0 +1,2718 @@
+/* Icônes Lucide (licence ISC), tracés repris tels quels. */
+const ICONS = {
+ "house": "<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\" /><path d=\"M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\" />",
+ "utensils": "<path d=\"M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2\" /><path d=\"M7 2v20\" /><path d=\"M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2zm0 0v7\" />",
+ "dumbbell": "<path d=\"M17.596 12.768a2 2 0 1 0 2.829-2.829l-1.768-1.767a2 2 0 0 0 2.828-2.829l-2.828-2.828a2 2 0 0 0-2.829 2.828l-1.767-1.768a2 2 0 1 0-2.829 2.829z\" /><path d=\"m2.5 21.5 1.4-1.4\" /><path d=\"m20.1 3.9 1.4-1.4\" /><path d=\"M5.343 21.485a2 2 0 1 0 2.829-2.828l1.767 1.768a2 2 0 1 0 2.829-2.829l-6.364-6.364a2 2 0 1 0-2.829 2.829l1.768 1.767a2 2 0 0 0-2.828 2.829z\" /><path d=\"m9.6 14.4 4.8-4.8\" />",
+ "ruler": "<path d=\"M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z\" /><path d=\"m14.5 12.5 2-2\" /><path d=\"m11.5 9.5 2-2\" /><path d=\"m8.5 6.5 2-2\" /><path d=\"m17.5 15.5 2-2\" />",
+ "message-circle": "<path d=\"M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719\" />",
+ "settings": "<path d=\"M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915\" /><circle cx=\"12\" cy=\"12\" r=\"3\" />",
+ "plus": "<path d=\"M5 12h14\" /><path d=\"M12 5v14\" />",
+ "minus": "<path d=\"M5 12h14\" />",
+ "check": "<path d=\"M20 6 9 17l-5-5\" />",
+ "x": "<path d=\"M18 6 6 18\" /><path d=\"m6 6 12 12\" />",
+ "chevron-left": "<path d=\"m15 18-6-6 6-6\" />",
+ "chevron-right": "<path d=\"m9 18 6-6-6-6\" />",
+ "chevron-down": "<path d=\"m6 9 6 6 6-6\" />",
+ "arrow-left-right": "<path d=\"M8 3 4 7l4 4\" /><path d=\"M4 7h16\" /><path d=\"m16 21 4-4-4-4\" /><path d=\"M20 17H4\" />",
+ "pencil": "<path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\" /><path d=\"m15 5 4 4\" />",
+ "send": "<path d=\"M10.03 15.76a3 3 0 0 0-1.8-1.8l-5.71-2.08a1 1 0 0 1 .1-1.8l17-7a1 1 0 0 1 1.3 1.3l-7 17a1 1 0 0 1-1.86-.04z\" /><path d=\"M20.7 3.3 9.34 14.66\" />",
+ "info": "<circle cx=\"12\" cy=\"12\" r=\"10\" /><path d=\"M12 16v-4\" /><path d=\"M12 8h.01\" />",
+ "circle-check": "<circle cx=\"12\" cy=\"12\" r=\"10\" /><path d=\"m16 9-5.5 5.5L8 12\" />",
+ "circle-alert": "<circle cx=\"12\" cy=\"12\" r=\"10\" /><line x1=\"12\" x2=\"12\" y1=\"8\" y2=\"12\" /><line x1=\"12\" x2=\"12.01\" y1=\"16\" y2=\"16\" />",
+ "triangle-alert": "<path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\" /><path d=\"M12 9v4\" /><path d=\"M12 17h.01\" />",
+ "trending-down": "<path d=\"M16 17h6v-6\" /><path d=\"m22 17-8.5-8.5-5 5L2 7\" />",
+ "trending-up": "<path d=\"M16 7h6v6\" /><path d=\"m22 7-8.5 8.5-5-5L2 17\" />",
+ "equal": "<line x1=\"5\" x2=\"19\" y1=\"9\" y2=\"9\" /><line x1=\"5\" x2=\"19\" y1=\"15\" y2=\"15\" />",
+ "camera": "<path d=\"M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z\" /><circle cx=\"12\" cy=\"13\" r=\"3\" />"
+};
+'use strict';
+/* =====================================================================
+   CŒUR : données (aliments, repas, exercices) et calculs.
+   Aucun accès à la page ici : tout se teste séparément.
+   ===================================================================== */
+
+const JOURS = ['lun', 'mar', 'mer', 'jeu', 'ven', 'sam', 'dim'];
+const JOURS_L = { lun: 'Lundi', mar: 'Mardi', mer: 'Mercredi', jeu: 'Jeudi', ven: 'Vendredi', sam: 'Samedi', dim: 'Dimanche' };
+const SLOTS = ['pdj', 'dej', 'col', 'din'];
+const SLOTS_L = { pdj: 'Petit-déjeuner', dej: 'Déjeuner', col: 'Collation', din: 'Dîner', extra: 'En plus' };
+const TYPES_L = { repos: 'Repos', push: 'Push', pull: 'Pull' };
+const RAYONS = [['fl', 'Fruits et légumes'], ['vi', 'Viandes et volailles'], ['fr', 'Frais et œufs'], ['fe', 'Féculents et pain'],
+  ['ep', 'Épicerie et conserves'], ['su', 'Surgelés'], ['co', 'Compléments'], ['pl', 'Placard à vérifier']];
+
+/* ---------- Outils ---------- */
+const r5 = x => Math.round(x / 5) * 5;
+const r10 = x => Math.round(x / 10) * 10;
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const norm = s => String(s || '').trim().toLowerCase();
+function nf(x, d) { d = d || 0; return Number(x).toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d }); }
+function sgn(x, d) { const v = +(+x).toFixed(d || 0); return (v > 0 ? '+' : v < 0 ? '−' : '') + nf(Math.abs(v), d || 0); }
+function isoOf(dt) { return dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0'); }
+function dateOf(iso) { const a = String(iso).split('-').map(Number); return new Date(a[0], a[1] - 1, a[2], 12); }
+function addDays(iso, n) { const d = dateOf(iso); d.setDate(d.getDate() + n); return isoOf(d); }
+function dayNum(iso) { const a = String(iso).split('-').map(Number); return Math.round(Date.UTC(a[0], a[1] - 1, a[2]) / 864e5); }
+function jourKey(iso) { return JOURS[(dateOf(iso).getDay() + 6) % 7]; }
+function mondayOf(iso) { return addDays(iso, -((dateOf(iso).getDay() + 6) % 7)); }
+
+/* =====================================================================
+   1. Aliments
+   Valeurs pour 100 g (ou 100 ml), moyennes de tables de composition.
+   u1 / uN : mesure ménagère (singulier, pluriel) ; ug : grammes par mesure.
+   m : 'f' fractions de mesure, 'n' pièces, 'c' cuillères.
+   liq : quantités en ml. sg : afficher aussi les grammes. half : demi-pièces admises.
+   pk : conditionnement courant [taille, singulier, pluriel]. pl : produit de placard.
+   ===================================================================== */
+const F = {};
+function al(id, n, r, k, p, g, l, u1, uN, ug, m, o) { F[id] = Object.assign({ id, n, r, k, p, g, l, u1, uN, ug, m }, o || {}); }
+
+al('poulet', 'Blanc de poulet', 'vi', 110, 23, 0, 1.8, 'blanc', 'blancs', 150, 'n', { sg: 1, half: 1 });
+al('dinde', 'Escalope de dinde', 'vi', 105, 23.5, 0, 1.2, 'escalope', 'escalopes', 150, 'n', { sg: 1, half: 1 });
+al('boeuf', 'Bœuf haché 5 % MG', 'vi', 125, 21, 0, 5, 'steak haché', 'steaks hachés', 125, 'n', { sg: 1, half: 1 });
+al('porc', 'Filet mignon de porc', 'vi', 120, 22, 0, 3.5, 'part', 'parts', 175, 'n', { sg: 1, half: 1 });
+al('jambon', 'Jambon blanc dégraissé', 'vi', 110, 20, 1, 3, 'tranche', 'tranches', 40, 'n');
+al('blancdinde', 'Blanc de dinde en tranches', 'vi', 105, 21, 1.5, 1.5, 'tranche', 'tranches', 30, 'n');
+
+al('oeuf', 'Œufs', 'fr', 143, 12.6, 0.7, 9.9, '', '', 55, 'n');
+al('skyr', 'Skyr nature', 'fr', 60, 10.5, 4, 0.2, 'pot', 'pots', 150, 'f', { sg: 1, pk: [150, 'pot', 'pots'] });
+al('lait', 'Lait demi-écrémé sans lactose', 'fr', 46, 3.3, 4.8, 1.5, 'verre', 'verres', 250, 'f', { liq: 1, pk: [1000, 'brique d’un litre', 'briques d’un litre'] });
+al('emmental', 'Emmental râpé', 'fr', 370, 27, 0, 29, 'poignée', 'poignées', 30, 'f', { sg: 1, pk: [200, 'sachet', 'sachets'] });
+al('mozza', 'Mozzarella', 'fr', 250, 18, 2, 19, 'boule', 'boules', 125, 'f', { pk: [125, 'boule', 'boules'] });
+al('feta', 'Feta', 'fr', 265, 14, 1, 22, 'bloc', 'blocs', 200, 'f', { sg: 1, pk: [200, 'bloc', 'blocs'] });
+al('parmesan', 'Parmesan râpé', 'fr', 400, 36, 0, 28, 'c. à soupe', 'c. à soupe', 7, 'c', { pl: 1 });
+al('creme', 'Crème légère 15 %', 'fr', 160, 2.5, 4, 15, 'c. à soupe', 'c. à soupe', 15, 'c', { pk: [200, 'briquette', 'briquettes'] });
+
+al('avoine', 'Flocons d’avoine', 'fe', 370, 13, 59, 7, 'c. à soupe', 'c. à soupe', 10, 'c', { sg: 1 });
+al('pain', 'Pain complet', 'fe', 250, 9, 44, 3, 'tranche', 'tranches', 40, 'n');
+al('riz', 'Riz basmati (cru)', 'fe', 350, 7.5, 77, 0.8, 'verre', 'verres', 180, 'f', { sg: 1 });
+al('pates', 'Pâtes complètes (crues)', 'fe', 350, 13, 66, 2.5, 'verre', 'verres', 80, 'f', { sg: 1 });
+al('semoule', 'Semoule de couscous (crue)', 'fe', 360, 12.5, 72, 1.5, 'verre', 'verres', 170, 'f', { sg: 1 });
+al('wrap', 'Tortillas de blé', 'fe', 300, 8, 50, 7, '', '', 60, 'n');
+al('painburger', 'Pain burger complet', 'fe', 270, 9.5, 46, 4.5, '', '', 75, 'n');
+al('galette', 'Galettes de riz', 'fe', 385, 8, 81, 3, '', '', 9, 'n', { pk: [120, 'paquet', 'paquets'] });
+
+al('lentilles', 'Lentilles corail (sèches)', 'ep', 340, 25, 50, 1.5, 'verre', 'verres', 180, 'f', { sg: 1 });
+al('haricotsr', 'Haricots rouges en boîte', 'ep', 110, 8, 15, 0.6, 'boîte', 'boîtes', 250, 'f', { sg: 1, pk: [250, 'boîte', 'boîtes'] });
+al('poischiches', 'Pois chiches en boîte', 'ep', 130, 7, 17, 2.5, 'boîte', 'boîtes', 240, 'f', { sg: 1, pk: [240, 'boîte', 'boîtes'] });
+al('tomconc', 'Tomates concassées', 'ep', 22, 1.1, 3.5, 0.2, 'boîte', 'boîtes', 400, 'f', { pk: [400, 'boîte', 'boîtes'] });
+al('coulis', 'Coulis de tomate', 'ep', 35, 1.5, 6, 0.3, 'verre', 'verres', 200, 'f', { sg: 1, pk: [500, 'brique', 'briques'] });
+al('coco', 'Lait de coco léger', 'ep', 75, 0.8, 2, 7, 'briquette', 'briquettes', 200, 'f', { liq: 1, pk: [200, 'briquette', 'briquettes'] });
+al('mais', 'Maïs doux', 'ep', 90, 3, 16, 1.5, 'petite boîte', 'petites boîtes', 140, 'f', { pk: [140, 'petite boîte', 'petites boîtes'] });
+al('huile', 'Huile d’olive', 'ep', 900, 0, 0, 100, 'c. à soupe', 'c. à soupe', 10, 'c', { pl: 1 });
+al('bcac', 'Beurre de cacahuète', 'ep', 625, 25, 13, 52, 'c. à soupe', 'c. à soupe', 15, 'c', { pl: 1 });
+al('amandes', 'Amandes ou noix', 'ep', 610, 20, 8, 54, 'poignée', 'poignées', 25, 'f', { sg: 1 });
+al('miel', 'Miel', 'ep', 304, 0.3, 82, 0, 'c. à café', 'c. à café', 7, 'c', { pl: 1 });
+al('choco', 'Chocolat noir 70 %', 'ep', 580, 9, 35, 43, 'carré', 'carrés', 10, 'n');
+al('pesto', 'Pesto', 'ep', 470, 5, 5, 47, 'c. à soupe', 'c. à soupe', 15, 'c', { pl: 1 });
+al('whey', 'Whey', 'co', 390, 78, 7, 6, 'dose', 'doses', 30, 'n', { sg: 1, pl: 1 });
+
+al('banane', 'Bananes', 'fl', 89, 1.1, 20, 0.3, '', '', 120, 'n');
+al('pomme', 'Pommes', 'fl', 52, 0.3, 12, 0.2, '', '', 150, 'n');
+al('clementine', 'Clémentines', 'fl', 47, 0.8, 10.5, 0.2, '', '', 70, 'n');
+al('brocoli', 'Brocoli', 'fl', 30, 3, 3, 0.4, 'poignée', 'poignées', 100, 'f', { sg: 1 });
+al('courgette', 'Courgettes', 'fl', 17, 1.2, 2.2, 0.3, '', '', 200, 'n', { half: 1 });
+al('poivron', 'Poivrons', 'fl', 27, 1, 5, 0.3, '', '', 150, 'n', { half: 1 });
+al('tomate', 'Tomates', 'fl', 18, 0.9, 3, 0.2, '', '', 120, 'n', { half: 1 });
+al('carotte', 'Carottes', 'fl', 36, 0.8, 7, 0.2, '', '', 80, 'n');
+al('oignon', 'Oignons', 'fl', 40, 1.1, 8, 0.1, '', '', 100, 'n', { half: 1 });
+al('salade', 'Salade verte', 'fl', 15, 1.3, 1.5, 0.2, 'poignée', 'poignées', 30, 'f', { pk: [200, 'sachet ou une salade', 'sachets ou salades'] });
+al('concombre', 'Concombre', 'fl', 12, 0.6, 2, 0.1, '', '', 300, 'n', { half: 1 });
+al('champignons', 'Champignons de Paris', 'fl', 22, 3, 1.5, 0.3, 'barquette', 'barquettes', 250, 'f', { sg: 1, pk: [250, 'barquette', 'barquettes'] });
+al('pdt', 'Pommes de terre', 'fl', 80, 2, 17, 0.1, '', '', 150, 'n', { sg: 1, half: 1 });
+
+al('fruitsrouges', 'Fruits rouges surgelés', 'su', 45, 1, 8, 0.4, 'poignée', 'poignées', 80, 'f', { sg: 1 });
+al('haricotsv', 'Haricots verts surgelés', 'su', 30, 2, 4, 0.2, 'poignée', 'poignées', 100, 'f', { sg: 1 });
+al('epinards', 'Épinards surgelés', 'su', 23, 2.9, 1.5, 0.4, 'poignée', 'poignées', 100, 'f', { sg: 1 });
+al('wok', 'Légumes pour wok surgelés', 'su', 35, 2, 5, 0.4, 'poignée', 'poignées', 100, 'f', { sg: 1 });
+
+/* Hors plan : estimations rapides pour le journal, par portion. [nom, kcal, protéines, glucides, lipides] */
+const HORS = [
+  ['Baguette (un quart)', 165, 5.5, 33, 0.8], ['Croissant', 250, 5, 27, 13], ['Pain au chocolat', 290, 5.5, 32, 15],
+  ['Gaufre de Liège', 400, 5.5, 50, 19], ['Frites (petit cornet)', 450, 5, 57, 22], ['Mayonnaise (1 c. à soupe)', 100, 0.2, 0.3, 11],
+  ['Pizza (une demie)', 500, 22, 62, 18], ['Burger de fast-food', 520, 27, 42, 26], ['Dürüm au poulet', 750, 40, 75, 30],
+  ['Pâtes carbonara (assiette)', 750, 28, 85, 32], ['Lasagnes (portion)', 520, 28, 45, 24], ['Sandwich garni (demi-baguette)', 480, 22, 55, 18],
+  ['Bière pils (25 cl)', 105, 1, 8, 0], ['Bière spéciale (33 cl)', 230, 2, 15, 0], ['Vin (un verre)', 90, 0.1, 1, 0],
+  ['Soda (33 cl)', 140, 0, 35, 0], ['Jus d’orange (20 cl)', 90, 1.4, 20, 0.2], ['Chips (une poignée)', 160, 2, 15, 10],
+  ['Glace (2 boules)', 200, 3.5, 24, 10], ['Chocolat au lait (2 carrés)', 108, 1.5, 11.5, 6.2], ['Biscuits (2 pièces)', 120, 1.5, 17, 5],
+  ['Fromage (une portion)', 110, 7.5, 0, 9], ['Yaourt aux fruits', 115, 4, 17, 3], ['Barre protéinée', 200, 20, 18, 6],
+  ['Cacahuètes salées (une poignée)', 180, 7.5, 3, 15], ['Compote sans sucre ajouté', 55, 0.3, 12, 0.2],
+];
+
+/* =====================================================================
+   2. Repas
+   s : créneaux possibles (pdj, dej, col, cols = collation des jours de séance, din).
+   ing : [aliment, grammes, 1 si c'est le féculent qui s'ajuste à la cible du jour].
+   ===================================================================== */
+const MEALS = [];
+function repas(id, s, n, t, tags, ing, st, steps, tip) { MEALS.push({ id, s, n, t, tags, ing, st: st || [], steps, tip: tip || '' }); }
+
+/* Petits-déjeuners */
+repas('b1', ['pdj'], 'Porridge protéiné à la banane', 5, ['rapide'],
+  [['avoine', 40, 1], ['lait', 200], ['whey', 30], ['banane', 120], ['amandes', 12.5]], ['cannelle'],
+  ['Chauffe les flocons avec le lait 2 min au micro-ondes (ou 4 min à la casserole) en remuant.',
+    'Hors du feu, ajoute la whey et mélange bien. Un trait de lait si c’est trop épais.',
+    'Ajoute la banane en rondelles, les amandes et une pincée de cannelle.'],
+  'Sans whey : mange un pot de skyr à côté.');
+repas('b2', ['pdj'], 'Tartines aux œufs brouillés', 8, ['rapide'],
+  [['pain', 80, 1], ['oeuf', 110], ['jambon', 80], ['tomate', 120]], [],
+  ['Fais griller le pain.', 'Bats les œufs et cuis-les 2 min à feu doux dans une poêle antiadhésive, en remuant.',
+    'Sers sur les tartines avec le jambon et la tomate en tranches.']);
+repas('b3', ['pdj'], 'Bol de skyr, flocons et fruits rouges', 3, ['rapide'],
+  [['skyr', 300], ['avoine', 40, 1], ['fruitsrouges', 80], ['amandes', 12.5], ['miel', 7]], [],
+  ['Verse le skyr dans un bol.', 'Ajoute les flocons, les fruits rouges (décongelés la veille ou 30 s au micro-ondes) et les amandes.',
+    'Termine par le miel.']);
+repas('b4', ['pdj'], 'Pancakes banane-avoine', 10, ['famille'],
+  [['banane', 120], ['oeuf', 110], ['avoine', 40, 1], ['skyr', 150], ['miel', 7]], [],
+  ['Écrase la banane, mélange avec les œufs et les flocons (mixés si tu veux une pâte lisse).',
+    'Cuis 4 petits pancakes, 1 à 2 min par face, dans une poêle antiadhésive.', 'Sers avec le skyr et le miel.'],
+  'La pâte se double facilement pour toute la famille.');
+repas('b5', ['pdj'], 'Shake whey-banane et tartine', 2, ['rapide', 'à emporter'],
+  [['lait', 300], ['whey', 30], ['banane', 120], ['pain', 40, 1]], [],
+  ['Mixe le lait, la whey et la banane.', 'Mange la tartine grillée à côté.']);
+repas('b6', ['pdj'], 'Omelette jambon-fromage', 8, ['rapide'],
+  [['oeuf', 110], ['jambon', 80], ['emmental', 15], ['pain', 80, 1]], [],
+  ['Bats les œufs et verse-les dans une poêle chaude.', 'Ajoute le jambon en lanières et le fromage, replie quand l’omelette est prise.',
+    'Sers avec le pain grillé.']);
+repas('b7', ['pdj'], 'Overnight oats chocolat-cacahuète', 3, ['à préparer la veille', 'à emporter'],
+  [['avoine', 40, 1], ['lait', 200], ['whey', 30], ['bcac', 15]], ['cacao non sucré'],
+  ['La veille, mélange dans un bocal les flocons, le lait, la whey et une cuillère à café de cacao non sucré.',
+    'Laisse au frigo toute la nuit.', 'Le matin, ajoute le beurre de cacahuète. Ça se mange froid, même en route.']);
+
+/* Déjeuners */
+repas('l1', ['dej', 'din'], 'Bowl poulet, riz et brocoli', 15, ['se garde 2 jours', 'à emporter'],
+  [['poulet', 150], ['riz', 90, 1], ['brocoli', 200], ['huile', 10]], ['sauce soja'],
+  ['Lance le riz (10 min dans l’eau bouillante).', 'Coupe le poulet en dés et fais-le dorer 6 à 8 min dans l’huile.',
+    'Cuis le brocoli 5 min à la vapeur ou au micro-ondes.', 'Assemble et arrose d’un trait de sauce soja.'],
+  'Double les quantités : le bowl se garde 2 jours au frigo.');
+repas('l2', ['dej'], 'Wraps poulet-crudités', 10, ['rapide', 'à emporter'],
+  [['wrap', 120], ['poulet', 120], ['salade', 30], ['tomate', 120], ['skyr', 50], ['emmental', 20]], ['paprika'],
+  ['Fais dorer le poulet en lanières 6 min, ou utilise un reste de poulet cuit.',
+    'Tartine les tortillas de skyr assaisonné (sel, poivre, paprika).', 'Garnis de poulet, salade, tomate et fromage, puis roule.'],
+  'Pour le bureau : prépare-les le matin, emballés serrés dans du papier.');
+repas('l3', ['dej'], 'Salade poulet, feta et pois chiches', 10, ['rapide', 'à emporter'],
+  [['poulet', 120], ['feta', 40], ['poischiches', 120], ['salade', 60], ['tomate', 120], ['concombre', 150], ['huile', 10], ['pain', 40, 1]], ['vinaigre', 'moutarde'],
+  ['Fais dorer le poulet en dés 6 min, ou utilise un reste.', 'Rince les pois chiches, coupe la tomate et le concombre.',
+    'Mélange le tout avec la salade et la feta émiettée.', 'Assaisonne : huile d’olive, vinaigre, moutarde. Sers avec le pain.']);
+repas('l4', ['dej'], 'Sandwichs jambon-œuf et skyr', 5, ['rapide', 'à emporter'],
+  [['pain', 120, 1], ['jambon', 80], ['oeuf', 110], ['tomate', 120], ['salade', 30], ['skyr', 150]], ['moutarde'],
+  ['Cuis les œufs durs 9 min (ça se fait la veille).', 'Monte les sandwichs : pain, jambon, œuf en rondelles, tomate, salade, un peu de moutarde.',
+    'Skyr en dessert.']);
+repas('l5', ['dej', 'din'], 'Pâtes au poulet et pesto', 15, ['famille'],
+  [['pates', 80, 1], ['poulet', 130], ['pesto', 15], ['courgette', 200], ['parmesan', 7], ['tomate', 120], ['huile', 5]], [],
+  ['Cuis les pâtes.', 'Pendant ce temps, fais revenir le poulet en dés et la courgette en demi-rondelles 8 min dans l’huile.',
+    'Mélange avec les pâtes égouttées, le pesto et la tomate en dés. Parmesan au-dessus.']);
+repas('l6', ['dej', 'din'], 'Omelette aux champignons, pommes de terre et salade', 15, ['sans viande rouge'],
+  [['oeuf', 165], ['jambon', 40], ['champignons', 125], ['pdt', 300, 1], ['salade', 60], ['huile', 5]], [],
+  ['Cuis les pommes de terre en cubes 8 min au micro-ondes avec un fond d’eau (ou 15 min à l’eau).',
+    'Fais revenir les champignons émincés, ajoute les œufs battus et le jambon en dés.', 'Sers avec les pommes de terre et la salade.']);
+repas('l8', ['dej', 'din'], 'Burrito bowl bœuf et haricots rouges', 15, ['se garde 2 jours'],
+  [['boeuf', 125], ['riz', 60, 1], ['haricotsr', 125], ['mais', 70], ['tomate', 120], ['skyr', 50], ['huile', 5]], ['paprika', 'cumin'],
+  ['Lance le riz.', 'Fais revenir le bœuf dans l’huile avec paprika et cumin, ajoute les haricots rincés et le maïs 3 min.',
+    'Sers sur le riz avec la tomate en dés et une cuillère de skyr.']);
+repas('l9', ['dej', 'din'], 'Couscous express poulet et légumes', 12, ['rapide', 'famille'],
+  [['semoule', 57, 1], ['poulet', 130], ['courgette', 200], ['carotte', 80], ['poischiches', 80], ['huile', 10]], ['ras el hanout ou cumin', 'bouillon'],
+  ['Fais revenir le poulet en dés, la carotte et la courgette en petits cubes 8 min dans l’huile avec les épices.',
+    'Ajoute les pois chiches et un demi-verre de bouillon, laisse 3 min.',
+    'Verse la même hauteur d’eau bouillante sur la semoule, couvre 5 min, égrène.']);
+repas('l10', ['dej'], 'Croque-madame, salade et skyr', 10, ['famille'],
+  [['pain', 80, 1], ['jambon', 80], ['emmental', 30], ['oeuf', 55], ['salade', 60], ['tomate', 120], ['skyr', 150], ['pomme', 150]], [],
+  ['Monte le croque : pain, jambon, fromage, pain. Fais-le dorer à la poêle ou à l’appareil à croques.',
+    'Cuis l’œuf au plat et pose-le dessus.', 'Sers avec la salade et la tomate. Skyr et pomme en dessert.']);
+
+/* Dîners */
+repas('d1', ['din', 'dej'], 'Chili con carne et riz', 25, ['famille', 'se congèle'],
+  [['boeuf', 125], ['haricotsr', 125], ['tomconc', 200], ['oignon', 50], ['poivron', 75], ['riz', 60, 1], ['huile', 10]], ['paprika', 'cumin'],
+  ['Fais revenir l’oignon et le poivron émincés dans l’huile, ajoute le bœuf et les épices.',
+    'Verse les tomates concassées et les haricots rincés, laisse mijoter 15 min.', 'Sers avec le riz.'],
+  'Prévois une portion de plus : elle fait le déjeuner du lendemain.');
+repas('d2', ['din', 'dej'], 'Poulet curry coco, riz et haricots verts', 20, ['famille'],
+  [['poulet', 150], ['coco', 100], ['oignon', 50], ['haricotsv', 200], ['riz', 90, 1], ['huile', 5]], ['curry'],
+  ['Lance le riz.', 'Fais revenir l’oignon puis le poulet en dés dans l’huile, ajoute une cuillère à soupe de curry.',
+    'Verse le lait de coco et laisse 8 min à feu doux.', 'Cuis les haricots verts 6 min à l’eau ou à la vapeur.']);
+repas('d3', ['din', 'dej'], 'Pâtes bolognaise maison', 20, ['famille', 'se congèle'],
+  [['pates', 80, 1], ['boeuf', 125], ['coulis', 150], ['oignon', 50], ['carotte', 80], ['parmesan', 14], ['huile', 5], ['salade', 60]], ['herbes de Provence'],
+  ['Fais revenir l’oignon et la carotte râpée dans l’huile, ajoute le bœuf.', 'Verse le coulis et les herbes, laisse mijoter 10 min.',
+    'Cuis les pâtes, mélange avec la sauce, parmesan au-dessus. Salade à côté.']);
+repas('d4', ['din'], 'Fajitas de poulet', 20, ['famille'],
+  [['wrap', 120], ['poulet', 150], ['poivron', 150], ['oignon', 100], ['skyr', 50], ['emmental', 20], ['huile', 5], ['salade', 30]], ['paprika', 'cumin'],
+  ['Fais revenir l’oignon et le poivron en lanières 5 min dans l’huile.', 'Ajoute le poulet en lanières et les épices, 7 min.',
+    'Réchauffe les tortillas, garnis, ajoute skyr, fromage et salade.'],
+  'Chacun garnit la sienne à table.');
+repas('d5', ['din'], 'Burger maison et potatoes au four', 30, ['famille', 'plaisir'],
+  [['painburger', 75], ['boeuf', 125], ['emmental', 20], ['tomate', 60], ['salade', 30], ['pdt', 225, 1], ['huile', 5], ['oignon', 30]], ['paprika'],
+  ['Coupe les pommes de terre en quartiers, mélange avec l’huile et le paprika, enfourne 25 min à 210 °C.',
+    'Cuis le steak 3 min par face et pose le fromage dessus en fin de cuisson.',
+    'Monte le burger : pain grillé, salade, tomate, oignon, steak.']);
+repas('d6', ['din'], 'Filet mignon à la moutarde, pommes de terre et haricots verts', 25, ['famille'],
+  [['porc', 175], ['creme', 30], ['pdt', 300, 1], ['haricotsv', 200], ['huile', 5], ['oignon', 50]], ['moutarde'],
+  ['Cuis les pommes de terre à l’eau 15 min et les haricots verts 6 min.',
+    'Fais dorer le filet mignon en médaillons 3 min par face dans l’huile avec l’oignon.',
+    'Ajoute la crème et une cuillère à soupe de moutarde, laisse 2 min.']);
+repas('d7', ['din', 'dej'], 'Wok de dinde aux légumes et riz', 15, ['rapide'],
+  [['dinde', 150], ['wok', 300], ['riz', 90, 1], ['huile', 10], ['amandes', 12.5]], ['sauce soja', 'ail'],
+  ['Lance le riz.', 'Saisis la dinde en lanières 4 min dans l’huile bien chaude.',
+    'Ajoute les légumes surgelés, 6 min à feu vif, puis la sauce soja. Parsème d’amandes ou de noix concassées.']);
+repas('d8', ['din', 'dej'], 'Dahl de lentilles corail et riz', 25, ['sans viande', 'économique', 'se congèle'],
+  [['lentilles', 90], ['coco', 100], ['tomconc', 200], ['oignon', 50], ['epinards', 100], ['riz', 45, 1], ['huile', 10], ['skyr', 150]], ['curry', 'ail'],
+  ['Fais revenir l’oignon dans l’huile avec le curry.',
+    'Ajoute les lentilles rincées, les tomates, le lait de coco et un verre d’eau. Laisse 15 min.',
+    'Ajoute les épinards 3 min avant la fin. Sers avec le riz, skyr en dessert.']);
+repas('d9', ['din', 'dej'], 'Gratin de pâtes poulet-brocoli', 25, ['famille'],
+  [['pates', 80, 1], ['poulet', 130], ['brocoli', 200], ['creme', 45], ['emmental', 30]], [],
+  ['Cuis les pâtes et ajoute le brocoli dans la casserole 4 min avant la fin.', 'Fais dorer le poulet en dés.',
+    'Mélange le tout avec la crème dans un plat, fromage au-dessus, 10 min sous le gril.']);
+repas('d10', ['din'], 'Pizzas tortilla jambon-champignons', 12, ['rapide', 'famille', 'plaisir'],
+  [['wrap', 120], ['coulis', 80], ['mozza', 62.5], ['jambon', 120], ['champignons', 125], ['salade', 60], ['huile', 5]], ['origan'],
+  ['Étale le coulis sur les tortillas, ajoute jambon, champignons émincés, mozzarella et origan.', 'Enfourne 8 min à 220 °C.',
+    'Sers avec la salade assaisonnée.']);
+repas('d11', ['din', 'dej'], 'Poulet rôti, pommes de terre et carottes au four', 40, ['famille', 'une seule plaque'],
+  [['poulet', 160], ['pdt', 300, 1], ['carotte', 160], ['oignon', 100], ['huile', 10]], ['herbes de Provence', 'paprika'],
+  ['Coupe pommes de terre, carottes et oignon en morceaux, mélange avec l’huile et les herbes sur une plaque.',
+    'Pose le poulet assaisonné au milieu.', 'Enfourne 30 min à 200 °C, en retournant à mi-cuisson.'],
+  '10 min de préparation, le four fait le reste. Avec un poulet entier pour la famille, garde le blanc pour toi.');
+repas('d14', ['din', 'dej'], 'Boulettes de bœuf à la tomate, semoule et courgettes', 25, ['famille'],
+  [['boeuf', 150], ['coulis', 150], ['semoule', 85, 1], ['courgette', 200], ['oignon', 50], ['huile', 5], ['parmesan', 7]], ['herbes de Provence'],
+  ['Forme des boulettes avec le bœuf, l’oignon haché, du sel et du poivre.',
+    'Fais-les dorer dans l’huile, ajoute le coulis et la courgette en dés, couvre 12 min.',
+    'Prépare la semoule : même hauteur d’eau bouillante, 5 min à couvert.']);
+
+/* Collations des jours de repos */
+repas('s1', ['col'], 'Skyr, fruits rouges et amandes', 2, ['rapide'], [['skyr', 150], ['fruitsrouges', 80], ['amandes', 25]], [],
+  ['Mélange le tout dans un bol.']);
+repas('s2', ['col'], 'Shake whey au lait', 1, ['rapide', 'à emporter'], [['whey', 30], ['lait', 250]], [],
+  ['Secoue la whey avec le lait bien froid.']);
+repas('s3', ['col'], 'Pomme, beurre de cacahuète et skyr', 2, ['rapide'], [['pomme', 150], ['bcac', 15], ['skyr', 150]], [],
+  ['Coupe la pomme en quartiers et trempe-les dans le beurre de cacahuète. Skyr à côté.']);
+repas('s4', ['col'], 'Galettes de riz, blanc de dinde et amandes', 3, ['rapide', 'à emporter'], [['galette', 27], ['blancdinde', 90], ['tomate', 120], ['amandes', 12.5]], [],
+  ['Pose une tranche de dinde et une rondelle de tomate sur chaque galette. Les amandes à côté.']);
+repas('s5', ['col'], 'Œufs durs et clémentines', 2, ['à emporter'], [['oeuf', 110], ['clementine', 140]], [],
+  ['Cuis les œufs 9 min (plusieurs à la fois, ils se gardent 4 jours au frigo).']);
+repas('s6', ['col'], 'Skyr et chocolat noir', 1, ['rapide', 'plaisir'], [['skyr', 150], ['choco', 20], ['clementine', 70]], [],
+  ['Deux carrés de chocolat noir avec le skyr, une clémentine pour finir.']);
+
+/* Collations des jours de séance : une partie avant (glucides), le reste après (protéines) */
+repas('x1', ['cols'], 'Banane avant, shake whey-avoine après', 3, ['autour de la séance'],
+  [['banane', 120], ['whey', 30], ['lait', 300], ['avoine', 30, 1]], [],
+  ['Banane 30 à 45 min avant la séance.', 'Après : mixe la whey, le lait et les flocons.']);
+repas('x2', ['cols'], 'Tartines miel-cacahuète avant, whey après', 3, ['autour de la séance'],
+  [['pain', 80, 1], ['bcac', 15], ['miel', 7], ['whey', 30]], [],
+  ['Tartines 45 min avant la séance.', 'Après : whey dans un grand verre d’eau.']);
+repas('x3', ['cols'], 'Bol de skyr, banane et flocons', 2, ['autour de la séance'],
+  [['skyr', 300], ['banane', 120], ['avoine', 30, 1], ['miel', 7]], [],
+  ['Une moitié 45 min avant la séance, l’autre dans l’heure qui suit. Ou tout après si tu t’entraînes à jeun.']);
+
+const MEAL = {};
+for (const m of MEALS) MEAL[m.id] = m;
+
+/* Semaine type : les déjeuners du mardi, du jeudi et du vendredi sont les restes du dîner de la veille. */
+const SEMAINE = {
+  lun: { pdj: 'b1', dej: 'l1', col: 's1', cols: 'x1', din: 'd1' },
+  mar: { pdj: 'b2', dej: 'd1', col: 's3', cols: 'x2', din: 'd7' },
+  mer: { pdj: 'b3', dej: 'l4', col: 's4', cols: 'x3', din: 'd3' },
+  jeu: { pdj: 'b5', dej: 'd3', col: 's5', cols: 'x1', din: 'd2' },
+  ven: { pdj: 'b7', dej: 'd2', col: 's2', cols: 'x2', din: 'd4' },
+  sam: { pdj: 'b4', dej: 'l10', col: 's6', cols: 'x1', din: 'd5' },
+  dim: { pdj: 'b6', dej: 'd11', col: 's1', cols: 'x3', din: 'd8' },
+};
+
+/* =====================================================================
+   3. Quantités ménagères
+   ===================================================================== */
+const FRACS = (() => { const s = new Set(); for (let k = 1; k <= 24; k++) { s.add(+(k / 4).toFixed(2)); s.add(+(k / 3).toFixed(2)); } return [...s].sort((a, b) => a - b); })();
+const GLYPH = { 25: '¼', 33: '⅓', 50: '½', 67: '⅔', 75: '¾' };
+
+/* Fraction lisible la plus proche de n (¼, ⅓, ½, ⅔, ¾ et entiers), ou null si rien n'est assez proche. */
+function fracText(n, tol) {
+  let best = null, bd = 9;
+  for (const f of FRACS) { const d = Math.abs(f - n); if (d < bd) { bd = d; best = f; } }
+  if (best == null || bd > (tol == null ? 0.09 : tol)) return null;
+  const w = Math.floor(best + 0.001), rest = Math.round((best - w) * 100);
+  const g = GLYPH[rest] || '';
+  return { v: best, t: (w ? String(w) : '') + (w && g ? ' ' : '') + g || '0' };
+}
+function grText(q) { const g = q >= 30 ? r5(q) : Math.round(q); return g >= 1000 ? nf(g / 1000, 1) + ' kg' : nf(g) + ' g'; }
+function clText(q) { return q >= 1000 ? nf(q / 1000, 1) + ' L' : nf(Math.round(q / 10)) + ' cl'; }
+
+/* « ½ verre (90 g) », « 2 tranches », « 1 c. à soupe », « 130 g » */
+function qtyText(id, q) {
+  const f = F[id];
+  const poids = f.liq ? clText(q) : grText(q);
+  const fr = fracText(q / f.ug);
+  if (!fr) return poids;
+  const unite = f.u1 ? ' ' + (fr.v >= 2 ? f.uN : f.u1) : '';
+  return fr.t + unite + (f.sg || f.liq ? ' (' + poids + ')' : '');
+}
+
+/* Crans possibles pour un aliment qui s'ajuste (en grammes). */
+function crans(id) {
+  const f = F[id];
+  if (f.m === 'f') return FRACS.map(x => x * f.ug);
+  const pas = f.half ? 0.5 : 1;
+  return Array.from({ length: 24 }, (_, i) => (i + 1) * pas * f.ug);
+}
+function cranProche(id, q, lo, hi) {
+  let best = null, bd = 1e9;
+  for (const c of crans(id)) { if (c < lo - 0.5 || c > hi + 0.5) continue; const d = Math.abs(c - q); if (d < bd) { bd = d; best = c; } }
+  return best == null ? q : best;
+}
+
+function macros(ings) {
+  const t = { k: 0, p: 0, g: 0, l: 0 };
+  for (const i of ings) { const f = F[i.f || i[0]], q = (i.q != null ? i.q : i[1]) / 100; t.k += f.k * q; t.p += f.p * q; t.g += f.g * q; t.l += f.l * q; }
+  return t;
+}
+function macrosRepas(id) { return macros(MEAL[id].ing); }
+
+/* =====================================================================
+   4. Menus du jour, ajustés à la cible
+   ===================================================================== */
+function idsDuJour(plan, jour, type) {
+  const d = Object.assign({}, SEMAINE[jour], plan && plan.sem && plan.sem[jour]);
+  return { pdj: d.pdj, dej: d.dej, col: type && type !== 'repos' ? d.cols : d.col, din: d.din };
+}
+
+/* Construit les 4 repas d'un jour. Les féculents marqués s'ajustent par crans ménagers
+   (¼ de verre, une tranche, une demi-pomme de terre) pour approcher la cible en kcal. */
+function buildDay(plan, jour, type, cible) {
+  const ids = idsDuJour(plan, jour, type), slots = {}, leviers = [];
+  let fixe = 0;
+  for (const s of SLOTS) {
+    const m = MEAL[ids[s]]; if (!m) continue;
+    const ing = m.ing.map(x => ({ f: x[0], q: x[1], base: x[1], lv: !!x[2] }));
+    slots[s] = { id: m.id, meal: m, ing };
+    for (const i of ing) { if (i.lv) leviers.push(i); else fixe += F[i.f].k * i.q / 100; }
+  }
+  const kcalLev = () => leviers.reduce((a, i) => a + F[i.f].k * i.q / 100, 0);
+  if (cible && leviers.length) {
+    const base = kcalLev();
+    const ech = clamp((cible - fixe) / base, 0.5, 1.8);
+    for (const i of leviers) i.q = cranProche(i.f, i.base * ech, i.base * 0.5, i.base * 1.8);
+    for (let n = 0; n < 10; n++) {                       // affinage : un cran à la fois tant que l'écart diminue
+      const ecart = cible - fixe - kcalLev();
+      if (Math.abs(ecart) < 25) break;
+      let mieux = null;
+      for (const i of leviers) {
+        const cs = crans(i.f); let idx = 0, bd = 1e9;
+        cs.forEach((c, j) => { const d = Math.abs(c - i.q); if (d < bd) { bd = d; idx = j; } });
+        const j = idx + (ecart > 0 ? 1 : -1); if (j < 0 || j >= cs.length) continue;
+        const q2 = cs[j]; if (q2 < i.base * 0.5 - 0.5 || q2 > i.base * 1.8 + 0.5) continue;
+        const reste = Math.abs(ecart - F[i.f].k * (q2 - i.q) / 100);
+        if (reste < Math.abs(ecart) - 5 && (!mieux || reste < mieux.reste)) mieux = { i, q2, reste };
+      }
+      if (!mieux) break;
+      mieux.i.q = mieux.q2;
+    }
+  }
+  const tot = { k: 0, p: 0, g: 0, l: 0 };
+  for (const s of SLOTS) { if (!slots[s]) continue; const t = macros(slots[s].ing); slots[s].tot = t; for (const x in tot) tot[x] += t[x]; }
+  return { jour, type: type || 'repos', slots, tot, cible };
+}
+
+/* Repas équivalents pour un créneau, du plus proche au plus éloigné (énergie et protéines). */
+function alternatives(creneau, idActuel) {
+  const ref = idActuel && MEAL[idActuel] ? macrosRepas(idActuel) : null;
+  return MEALS.filter(m => m.s.includes(creneau)).map(m => { const t = macrosRepas(m.id); return { m, t, ecart: ref ? Math.abs(t.k - ref.k) + 6 * Math.abs(t.p - ref.p) : 0 }; })
+    .sort((a, b) => a.ecart - b.ecart);
+}
+
+/* Tire une nouvelle semaine : pas deux fois le même plat, des restes au déjeuner un jour sur deux environ. */
+function nouvelleSemaine(rnd) {
+  rnd = rnd || Math.random;
+  const pick = (pool, deja) => { const libres = pool.filter(m => !deja.has(m.id)); const src = libres.length ? libres : pool; return src[Math.floor(rnd() * src.length)]; };
+  const par = c => MEALS.filter(m => m.s[0] === c || (c === 'dej' && m.s[0] === 'dej'));
+  const pdj = par('pdj'), dej = par('dej'), col = par('col'), cols = par('cols'), din = MEALS.filter(m => m.s[0] === 'din');
+  const sem = {}, vu = { pdj: new Set(), dej: new Set(), col: new Set(), cols: new Set(), din: new Set() };
+  let hier = null;
+  JOURS.forEach((j, n) => {
+    const d = {};
+    let m = pick(pdj, vu.pdj); vu.pdj.add(m.id); if (vu.pdj.size >= pdj.length) vu.pdj.clear(); d.pdj = m.id;
+    if (hier && MEAL[hier].s.includes('dej') && n % 2 === 1) d.dej = hier;
+    else { m = pick(dej, vu.dej); vu.dej.add(m.id); d.dej = m.id; }
+    m = pick(col, vu.col); vu.col.add(m.id); if (vu.col.size >= col.length) vu.col.clear(); d.col = m.id;
+    m = pick(cols, vu.cols); vu.cols.add(m.id); if (vu.cols.size >= cols.length) vu.cols.clear(); d.cols = m.id;
+    m = pick(din, vu.din); vu.din.add(m.id); d.din = m.id; hier = m.id;
+    sem[j] = d;
+  });
+  return sem;
+}
+
+/* =====================================================================
+   5. Liste de courses
+   ===================================================================== */
+function achatText(id, q) {
+  const f = F[id];
+  if (f.pl) { const n = Math.max(1, Math.ceil(q / f.ug)); return n + ' ' + (n >= 2 ? f.uN : f.u1); }
+  if (f.pk) { const n = Math.max(1, Math.ceil(q / f.pk[0] - 0.05)); return n + ' ' + (n >= 2 ? f.pk[2] : f.pk[1]); }
+  if (f.liq) return clText(Math.ceil(q / 50) * 50);
+  if (f.m === 'n') {
+    const n = Math.max(1, Math.ceil(q / f.ug - 0.05));
+    return n + (f.u1 ? ' ' + (n >= 2 ? f.uN : f.u1) : '') + (f.sg ? ' (environ ' + grText(Math.ceil(q / 50) * 50) + ')' : '');
+  }
+  return 'environ ' + grText(Math.ceil(q / 50) * 50);
+}
+
+function courses(plan, profile, T) {
+  const sommes = {}, placard = new Set();
+  const fam = Math.max(1, (profile && profile.famille) || 1);
+  for (const j of JOURS) {
+    const type = (profile && profile.jours && profile.jours[j]) || 'repos';
+    const jour = buildDay(plan, j, type, T ? (type === 'repos' ? T.repos : T.sport) : null);
+    for (const s of SLOTS) {
+      const sl = jour.slots[s]; if (!sl) continue;
+      const mult = s === 'din' ? fam : 1;
+      for (const i of sl.ing) sommes[i.f] = (sommes[i.f] || 0) + i.q * mult;
+      for (const x of sl.meal.st) placard.add(x);
+    }
+  }
+  const rayons = RAYONS.map(r => ({ id: r[0], nom: r[1], items: [] }));
+  const par = {}; rayons.forEach(r => { par[r.id] = r; });
+  for (const id of Object.keys(sommes)) { const f = F[id]; par[f.pl ? 'pl' : f.r].items.push({ id, n: f.n, q: achatText(id, sommes[id]), g: sommes[id] }); }
+  for (const x of [...placard].sort()) par.pl.items.push({ id: 'st:' + x, n: x.charAt(0).toUpperCase() + x.slice(1), q: '' });
+  rayons.forEach(r => r.items.sort((a, b) => a.n.localeCompare(b.n, 'fr')));
+  return rayons.filter(r => r.items.length);
+}
+
+/* =====================================================================
+   6. Corps : mesures, bilans, cibles
+   ===================================================================== */
+function mesures(body) { return Object.keys((body && body.m) || {}).sort().map(d => Object.assign({ d }, body.m[d])); }
+function bilans(body) { return Object.keys((body && body.b) || {}).sort().map(d => Object.assign({ d }, body.b[d])); }
+function serie(body, champ) { return mesures(body).filter(x => x[champ] != null).map(x => ({ d: x.d, v: x[champ] })); }
+function latestWeight(body) { const a = serie(body, 'p'); return a.length ? a[a.length - 1] : null; }
+function latestBilan(body) { const a = bilans(body); return a.length ? a[a.length - 1] : null; }
+
+const RYTHMES = { maintien: [0, 'Maintien'], doux: [0.10, 'Doux'], progressif: [0.17, 'Progressif'], soutenu: [0.22, 'Soutenu'], date: [null, 'Selon ma date d’objectif'] };
+const ACTIVITES = { assis: [1.25, 'Surtout assis'], debout: [1.4, 'Souvent debout ou en déplacement'], physique: [1.55, 'Travail physique'] };
+const MARGES = { poids: 0.5, mg: 1.0, tg: 1.0, mm: 1.0, tronc: 1.0, bras: 0.3, jambes: 0.6, visc: 1, taille: 1.0 };
+
+/* Plan daté : une ligne droite du point de départ (date, poids) jusqu'à l'objectif (date, poids).
+   Le point de départ est fixé quand l'objectif est enregistré, pour que les cibles ne bougent pas chaque jour. */
+function planObjectif(profile, body) {
+  const o = (profile && profile.obj) || {};
+  if (!o.poids || !/^\d{4}-\d{2}-\d{2}$/.test(o.date || '')) return null;
+  const a = serie(body, 'p');
+  const de = o.de && o.de.d && o.de.v ? o.de : ((profile.depart && a.find(x => x.d >= profile.depart)) || a[0]);
+  if (!de) return null;
+  const jours = dayNum(o.date) - dayNum(de.d);
+  if (jours < 7) return null;
+  const kg = de.v - o.poids;
+  return { de: { d: de.d, v: de.v }, fin: o.date, cible: o.poids, jours, kg, parSemaine: kg / (jours / 7) };
+}
+/* Poids prévu par le plan un jour donné. */
+function poidsPlan(plan, iso) { return plan.de.v - plan.kg * clamp((dayNum(iso) - dayNum(plan.de.d)) / plan.jours, 0, 1); }
+/* Rythme le plus rapide que l'application accepte : 25 % de déficit et 1 % du poids par semaine, en kcal par jour. */
+function deficitMax(tdee, poids) { return Math.min(tdee * 0.25, 0.01 * poids * 7700 / 7); }
+
+/* Cibles du moment. Garde-fous : jamais sous le métabolisme de base (formule de Mifflin-St Jeor),
+   jamais plus de 25 % de déficit, pas de déficit si l'IMC est déjà bas. */
+function computeTargets(profile, body, today) {
+  const p = profile || {};
+  const lw = latestWeight(body), lb = latestBilan(body);
+  const poids = lw ? lw.v : (lb ? lb.poids : null);
+  if (!poids || !p.taille) return null;
+  const age = clamp(dateOf(today).getFullYear() - (p.naissance || 1990), 14, 100);
+  const bmrM = 10 * poids + 6.25 * p.taille - 5 * age + (p.sexe === 'f' ? -161 : 5);
+  const lbm = lb && lb.mg != null && lb.poids ? lb.poids - lb.mg : null;
+  let bmr = bmrM, src = 'formule de Mifflin-St Jeor';
+  if (lb && lb.bmr) { bmr = (bmrM + lb.bmr) / 2; src = 'moyenne entre la formule de Mifflin-St Jeor et la mesure Tanita'; }
+  else if (lbm) { bmr = (bmrM + 370 + 21.6 * lbm) / 2; src = 'moyenne des formules de Mifflin-St Jeor et de Katch-McArdle'; }
+  const seances = Object.values(p.jours || {}).filter(t => t && t !== 'repos').length;
+  const fact = Math.min(1.9, (ACTIVITES[p.activite] || ACTIVITES.assis)[0] + 0.0625 * seances);
+  const tdee = bmr * fact;
+  const imc = poids / Math.pow(p.taille / 100, 2);
+  const enPause = !!(p.pause && today <= p.pause);
+  const bas = imc < 20;
+  const rythme = RYTHMES[p.rythme] ? p.rythme : 'progressif';
+  let def = RYTHMES[rythme][0], plan = null;
+  if (rythme === 'date') {
+    plan = planObjectif(p, body);
+    if (!plan) def = RYTHMES.progressif[0];                               // pas de date valable : rythme progressif
+    else if (plan.kg <= 0 || poids <= plan.cible + 0.2) { def = 0; plan.atteint = true; }
+    else if (today >= plan.fin) { def = RYTHMES.progressif[0]; plan.passe = true; }
+    else {
+      const besoin = plan.parSemaine * 7700 / 7, max = deficitMax(tdee, poids);
+      def = Math.min(besoin, max) / tdee;
+      if (besoin > max + 1) plan.limite = 'rythme';
+    }
+  }
+  if (bas || enPause) def = 0;
+  const plancher = r10(Math.max(bmrM, tdee * 0.75));
+  const adj = clamp(p.adj || 0, -300, 400);
+  let moyenne = r10(tdee * (1 - def)) + (def > 0 ? adj : Math.max(0, adj));
+  if (def > 0 && moyenne < plancher) { moyenne = plancher; if (plan && !plan.limite) plan.limite = 'plancher'; }
+  const bonus = 200;
+  const repos = Math.max(r10(moyenne - seances * bonus / 7), r10(bmrM));
+  const sport = repos + bonus;
+  const prot = clamp(r5(lbm ? 2.3 * lbm : 1.8 * poids), r5(1.4 * poids), r5(2.2 * poids));
+  const lip = Math.max(50, r5(0.75 * poids));
+  const gl = k => Math.max(0, Math.round((k - prot * 4 - lip * 9) / 4));
+  const deficit = Math.round(tdee - moyenne);
+  if (plan && plan.limite && deficit > 0) plan.arrivee = addDays(plan.de.d, Math.ceil(plan.kg / (deficit * 7 / 7700) * 7));   // date réaliste au rythme plafonné
+  return {
+    poids, age, imc, lbm, bmrM: Math.round(bmrM), bmrT: (lb && lb.bmr) || null, bmr: Math.round(bmr), src, fact, seances,
+    tdee: r10(tdee), rythme, def, plancher, adj, moyenne, repos, sport, prot, lip, glRepos: gl(repos), glSport: gl(sport),
+    deficit, parSemaine: deficit * 7 / 7700, enPause, bas, auPlancher: def > 0 && moyenne <= plancher, eau: p.eau || 2500, plan,
+  };
+}
+function cibleJour(T, type) {
+  const sp = !!type && type !== 'repos';
+  return { k: sp ? T.sport : T.repos, p: T.prot, l: T.lip, g: sp ? T.glSport : T.glRepos, eau: T.eau + (sp ? 500 : 0) };
+}
+
+/* Tendance du poids : droite de régression sur les `fen` derniers jours.
+   Il faut au moins 4 pesées étalées sur 10 jours pour conclure. */
+function tendance(points, today, fen) {
+  fen = fen || 21;
+  const t0 = dayNum(today) - fen;
+  const pts = points.filter(s => dayNum(s.d) > t0).map(s => ({ x: dayNum(s.d), y: s.v }));
+  if (pts.length < 4 || pts[pts.length - 1].x - pts[0].x < 10) return null;
+  const n = pts.length, mx = pts.reduce((a, q) => a + q.x, 0) / n, my = pts.reduce((a, q) => a + q.y, 0) / n;
+  let num = 0, den = 0;
+  for (const q of pts) { num += (q.x - mx) * (q.y - my); den += (q.x - mx) * (q.x - mx); }
+  const pente = den ? num / den : 0, dernier = pts[n - 1].y;
+  return { semaine: pente * 7, pct: -pente * 7 / dernier * 100, n, jours: pts[n - 1].x - pts[0].x, dernier };
+}
+
+/* Moyenne glissante sur 7 jours, pour lisser les variations d'eau. */
+function lissage(points) {
+  return points.map((s, i) => {
+    const x = dayNum(s.d); let a = 0, c = 0;
+    for (let j = i; j >= 0 && x - dayNum(points[j].d) < 7; j--) { a += points[j].v; c++; }
+    return { d: s.d, v: a / c };
+  });
+}
+
+/* Lecture d'un écart entre deux bilans, en tenant compte de la marge d'erreur de la mesure. */
+function lecture(delta, marge) { return Math.abs(delta) <= marge + 1e-9 ? 'marge' : delta < 0 ? 'baisse' : 'hausse'; }
+function segSomme(v) { return Array.isArray(v) ? v.reduce((a, x) => a + (x || 0), 0) : v; }
+function comparer(a, b, marges) {
+  const M = Object.assign({}, MARGES, marges || {});
+  const lignes = [
+    ['poids', 'Poids', 'kg', 1, a.poids, b.poids, null],
+    ['mg', 'Masse grasse', 'kg', 1, a.mg, b.mg, 'bas'],
+    ['tg', 'Taux de masse grasse', '%', 1, a.tg, b.tg, 'bas'],
+    ['mm', 'Masse musculaire', 'kg', 1, a.mm, b.mm, 'haut'],
+    ['tronc', 'Muscle du tronc', 'kg', 1, a.seg && a.seg.mt, b.seg && b.seg.mt, 'haut'],
+    ['bras', 'Muscle des bras', 'kg', 1, a.seg && segSomme(a.seg.mb), b.seg && segSomme(b.seg.mb), 'haut'],
+    ['jambes', 'Muscle des jambes', 'kg', 1, a.seg && segSomme(a.seg.mj), b.seg && segSomme(b.seg.mj), 'haut'],
+    ['visc', 'Graisse viscérale', '', 1, a.visc, b.visc, 'bas'],
+  ];
+  return lignes.filter(l => l[4] != null && l[5] != null).map(l => {
+    const d = +(l[5] - l[4]).toFixed(2), lec = lecture(d, M[l[0]]);
+    const bon = lec === 'marge' || !l[6] ? null : (lec === 'baisse') === (l[6] === 'bas');
+    return { id: l[0], nom: l[1], unite: l[2], dec: l[3], a: l[4], b: l[5], d, marge: M[l[0]], lec, bon };
+  });
+}
+
+/* =====================================================================
+   7. Journal et séances
+   ===================================================================== */
+function totalJour(day) {
+  const t = { k: 0, p: 0, g: 0, l: 0, n: 0, whey: 0 };
+  if (!day || !day.meals) return t;
+  for (const s of Object.keys(day.meals)) for (const it of day.meals[s] || []) {
+    const x = it.x || 1; t.k += (it.k || 0) * x; t.p += (it.p || 0) * x; t.g += (it.g || 0) * x; t.l += (it.l || 0) * x; t.n++; t.whey += (it.w || 0) * x;
+  }
+  return t;
+}
+
+/* Moyennes des journées bien renseignées (au moins 900 kcal notées) sur les n jours précédents. */
+function statsJournal(days, today, n) {
+  let k = 0, p = 0, c = 0, eau = 0, ce = 0; const faim = [], ener = [], recup = [];
+  for (let i = 0; i <= n; i++) {
+    const d = days[addDays(today, -i)]; if (!d) continue;
+    if (d.ci) { if (d.ci.f) faim.push(d.ci.f); if (d.ci.e) ener.push(d.ci.e); if (d.ci.r) recup.push(d.ci.r); }
+    if (i === 0) continue;
+    const t = totalJour(d);
+    if (t.k >= 900) { k += t.k; p += t.p; c++; }
+    if (d.eau) { eau += d.eau; ce++; }
+  }
+  const moy = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
+  return { n: c, k: c ? k / c : null, p: c ? p / c : null, eau: ce ? eau / ce : null, faim: moy(faim), ener: moy(ener), recup: moy(recup), nci: faim.length };
+}
+
+/* Après un écart : ce qu'il reste pour la journée, et les repas à venir allégés par crans ménagers.
+   Règles : on ne touche qu'aux féculents marqués (un féculent peut être laissé de côté pour un repas), jamais aux protéines
+   ni aux légumes, aucun repas n'est supprimé, et l'allègement s'arrête dès que la journée revient à la cible : il ne creuse
+   jamais le déficit. Si cela ne suffit pas, la journée finit au-dessus de la cible, sans rattrapage le lendemain. */
+function resteDuJour(day, pj, cj) {
+  const tot = totalJour(day), meals = (day && day.meals) || {};
+  let dernier = -1; SLOTS.forEach((s, i) => { if ((meals[s] || []).length) dernier = i; });
+  const aVenir = SLOTS.filter((s, i) => i > dernier && pj.slots[s]);
+  const reste = cj.k - tot.k, prevu = aVenir.reduce((a, s) => a + pj.slots[s].tot.k, 0);
+  const out = { tot, reste, protReste: Math.max(0, cj.p - tot.p), aVenir, prevu, fin: tot.k + prevu, cas: 'fini', aj: null, gain: 0, depasse: 0, lignes: [] };
+  if (!aVenir.length) { out.depasse = Math.max(0, Math.round(-reste)); return out; }
+  if (tot.n === 0) { out.cas = 'debut'; return out; }
+  const ecart = prevu - reste;                                      // positif : les repas prévus dépassent ce qu'il reste
+  if (ecart <= 100) { out.cas = ecart < -150 ? 'marge' : 'ok'; return out; }          // à 100 kcal près, la journée est dans la cible
+  const lev = [];
+  for (const s of aVenir) for (const i of pj.slots[s].ing) if (i.lv) lev.push({ s, i, q: i.q });
+  let gagne = 0;
+  for (let n = 0; n < 40; n++) {
+    const besoin = ecart - gagne; if (besoin <= 40) break;
+    let mieux = null;
+    for (const l of lev) {
+      if (l.q <= 0) continue;
+      const plusBas = crans(l.i.f).filter(c => c < l.q - 0.5);
+      const q2 = plusBas.length ? plusBas[plusBas.length - 1] : 0, g = F[l.i.f].k * (l.q - q2) / 100, apres = Math.abs(besoin - g);
+      if (apres < besoin - 1 && (!mieux || apres < mieux.apres)) mieux = { l, q2, g, apres };
+    }
+    if (!mieux) break;
+    mieux.l.q = mieux.q2; gagne += mieux.g;
+  }
+  if (gagne >= 60) {                                                  // en dessous, l'allègement ne vaut pas le dérangement
+    out.aj = {}; out.gain = gagne;
+    for (const l of lev) if (l.q < l.i.q - 0.5) {
+      (out.aj[l.s] = out.aj[l.s] || { id: pj.slots[l.s].id, q: {} }).q[l.i.f] = l.q;
+      out.lignes.push({ s: l.s, f: l.i.f, avant: l.i.q, apres: l.q });
+    }
+  }
+  out.fin = tot.k + prevu - out.gain;
+  out.depasse = Math.max(0, Math.round(out.fin - cj.k));
+  out.cas = out.fin - cj.k <= 100 ? 'ajuste' : 'depasse';
+  return out;
+}
+/* Applique au plan du jour les portions adaptées enregistrées (day.aj), si le repas prévu n'a pas changé depuis. */
+function appliquerAj(pj, aj) {
+  if (!aj) return pj;
+  let touche = false;
+  for (const s of Object.keys(aj)) {
+    const sl = pj.slots[s], a = aj[s]; if (!sl || !a || a.id !== sl.id || !a.q) continue;
+    for (const i of sl.ing) if (i.lv && typeof a.q[i.f] === 'number' && a.q[i.f] >= 0 && a.q[i.f] <= i.q) { i.q = a.q[i.f]; touche = true; }
+    sl.aj = true; sl.tot = macros(sl.ing);
+  }
+  if (touche) { pj.tot = { k: 0, p: 0, g: 0, l: 0 }; for (const s of SLOTS) if (pj.slots[s]) for (const x in pj.tot) pj.tot[x] += pj.slots[s].tot[x]; pj.aj = true; }
+  return pj;
+}
+
+function epley(kg, reps) { return reps > 1 ? kg * (1 + reps / 30) : kg; }
+function seancesFaites(workouts) {
+  return Object.values(workouts || {}).filter(w => w && w.done).sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : (a.t0 || 0) - (b.t0 || 0));
+}
+function resumeSeance(w) {
+  let series = 0, reps = 0, vol = 0, exos = 0;
+  for (const e of (w && w.ex) || []) {
+    const ok = (e.sets || []).filter(s => s.ok !== false && s.reps > 0);
+    if (ok.length) exos++;
+    for (const s of ok) { series++; reps += s.reps; vol += s.reps * (s.kg || 0); }
+  }
+  return { series, reps, vol, exos };
+}
+/* Rang de régularité, de E à S. Chaque semaine rapporte au plus 100 points :
+   6 par jour où au moins deux repas sont notés, 38 pour les séances prévues, 20 pour une pesée.
+   Les points ne récompensent ni la vitesse de perte ni le fait de manger moins : un écart noté compte comme un repas noté.
+   Les semaines récentes sont recalculées d'après les données chargées, les plus anciennes viennent du registre (S.rang). */
+const RANGS = [['E', 0], ['D', 150], ['C', 400], ['B', 800], ['A', 1300], ['S', 1900]];
+function jourNote(day) { if (!day || !day.meals) return false; let n = 0; for (const s of Object.keys(day.meals)) if ((day.meals[s] || []).length) n++; return n >= 2; }
+function ptsSemaine(e) { const n = Math.max(1, e[3] || 2); return Math.round(Math.min(7, e[0] || 0) * 6 + 38 * Math.min(e[1] || 0, n) / n + (e[2] ? 20 : 0)); }
+function semaineRang(lundi, S, prevues) {
+  const fin = addDays(lundi, 6), m = (S.body && S.body.m) || {}, b = (S.body && S.body.b) || {};
+  let j = 0; for (let i = 0; i < 7; i++) if (jourNote((S.days || {})[addDays(lundi, i)])) j++;
+  const s = Math.min(prevues, seancesFaites(S.workouts).filter(w => w.date >= lundi && w.date <= fin).length);
+  const p = Object.keys(m).some(d => d >= lundi && d <= fin && m[d] && m[d].p != null) || Object.keys(b).some(d => d >= lundi && d <= fin) ? 1 : 0;
+  return [j, s, p, prevues];
+}
+function rangEtat(S, today) {
+  const p = S.profile || {}, prevues = Math.max(1, Object.values(p.jours || {}).filter(t => t && t !== 'repos').length || 2);
+  const w = {}, vieux = (S.rang && S.rang.w) || {};
+  for (const k of Object.keys(vieux)) if (/^\d{4}-\d{2}-\d{2}$/.test(k) && Array.isArray(vieux[k])) w[k] = vieux[k].slice(0, 4).map(x => +x || 0);
+  const cette = mondayOf(today), limite = addDays(cette, -56);          // neuf semaines : toujours couvertes par les données chargées
+  for (let l = cette; l >= limite; l = addDays(l, -7)) {
+    const e = semaineRang(l, S, l === cette ? prevues : ((w[l] && w[l][3]) || prevues));
+    if (e[0] || e[1] || e[2]) w[l] = e; else delete w[l];
+  }
+  let total = 0; for (const k of Object.keys(w)) total += ptsSemaine(w[k]);
+  let idx = 0; RANGS.forEach((r, i) => { if (total >= r[1]) idx = i; });
+  const suiv = RANGS[idx + 1] || null, base = RANGS[idx][1], e = w[cette] || [0, 0, 0, prevues];
+  return {
+    w, total, idx, lettre: RANGS[idx][0], suivant: suiv ? { lettre: suiv[0], seuil: suiv[1], manque: suiv[1] - total } : null,
+    pct: suiv ? clamp((total - base) / (suiv[1] - base) * 100, 0, 100) : 100, etoiles: suiv ? 0 : Math.floor((total - base) / 500),
+    semaine: { j: e[0], s: e[1], p: e[2], n: prevues, pts: ptsSemaine([e[0], e[1], e[2], prevues]) },
+  };
+}
+
+/* Meilleure série d'un exercice : force estimée (formule d'Epley), ou répétitions si la charge est nulle. */
+function forceExo(e) {
+  let best = 0, top = null, vol = 0;
+  for (const s of (e && e.sets) || []) {
+    if (s.ok === false || !(s.reps > 0)) continue;
+    const v = s.kg > 0 ? epley(s.kg, s.reps) : s.reps / 1000;
+    vol += (s.kg || 0) * s.reps;
+    if (v > best) { best = v; top = s; }
+  }
+  return top ? { v: best, kg: top.kg || 0, reps: top.reps, vol } : null;
+}
+function histoExo(workouts, nom) {
+  const key = norm(nom), out = [];
+  for (const w of seancesFaites(workouts)) for (const e of w.ex || []) if (norm(e.n) === key) { const f = forceExo(e); if (f) out.push(Object.assign({ d: w.date }, f)); }
+  return out;
+}
+function dernierExo(workouts, nom, type) {
+  const key = norm(nom), done = seancesFaites(workouts);
+  for (let i = done.length - 1; i >= 0; i--) { if (type && done[i].type !== type) continue; const e = (done[i].ex || []).find(x => norm(x.n) === key); if (e) return { e, d: done[i].date }; }
+  for (let i = done.length - 1; i >= 0; i--) { const e = (done[i].ex || []).find(x => norm(x.n) === key); if (e) return { e, d: done[i].date }; }
+  return null;
+}
+/* Compare les deux dernières séances de chaque type, exercice par exercice. */
+function tendancePerf(workouts) {
+  const done = seancesFaites(workouts); let up = 0, down = 0, n = 0;
+  for (const type of ['push', 'pull']) {
+    const s = done.filter(w => w.type === type); if (s.length < 2) continue;
+    const a = s[s.length - 2], b = s[s.length - 1];
+    for (const e of b.ex || []) {
+      const pa = (a.ex || []).find(x => norm(x.n) === norm(e.n)); if (!pa) continue;
+      const fa = forceExo(pa), fb = forceExo(e); if (!fa || !fb) continue;
+      n++; if (fb.v > fa.v * 1.01) up++; else if (fb.v < fa.v * 0.98) down++;
+    }
+  }
+  return { up, down, n };
+}
+
+/* =====================================================================
+   8. Coach : lecture de la progression et ajustements prudents
+   ===================================================================== */
+function peutBaisser(profile, T, today) {
+  if (!T || T.def <= 0) return false;
+  if (T.moyenne - 100 < T.plancher) return false;
+  if ((profile.adj || 0) - 100 < -300) return false;
+  const bas = (profile.adjLog || []).filter(a => a.delta < 0).map(a => a.d).sort().pop();
+  return !bas || dayNum(today) - dayNum(bas) >= 14;
+}
+/* Une hausse à la fois : on laisse 7 jours à un ajustement avant d'en proposer un autre. */
+function derniereHausse(profile) { return (profile.adjLog || []).filter(a => a.delta > 0).map(a => a.d).sort().pop() || null; }
+function peutMonter(profile, today) {
+  if ((profile.adj || 0) + 100 > 400) return false;
+  const h = derniereHausse(profile);
+  return !h || dayNum(today) - dayNum(h) >= 7;
+}
+
+function analyse(S, today) {
+  const profile = S.profile || {}, T = computeTargets(profile, S.body, today);
+  if (!T) return { T: null, cartes: [], titre: 'Profil incomplet', ton: 'info' };
+  const tr = tendance(serie(S.body, 'p'), today, 21);
+  const st = statsJournal(S.days || {}, today, 7);
+  const perf = tendancePerf(S.workouts);
+  const bl = bilans(S.body);
+  const cartes = [];
+  const monter = (delta, pourquoi) => peutMonter(profile, today) ? { type: 'adj', delta, label: 'Ajouter ' + delta + ' kcal par jour', pourquoi } : null;
+  const perte = T.def > 0;
+
+  if (T.bas) cartes.push({ id: 'imc', ton: 'warn', titre: 'Pas de déficit avec cet IMC', texte: 'Ton IMC est sous 20 : les cibles sont au maintien. Pour perdre du poids à partir de là, vois un médecin ou un diététicien.' });
+  if (T.enPause) cartes.push({ id: 'pause', ton: 'info', titre: 'Semaine de maintenance en cours', texte: 'Jusqu’au ' + dateOf(profile.pause).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }) + ', tu manges à ton niveau de maintien (' + nf(T.moyenne) + ' kcal en moyenne). Le déficit reprend ensuite tout seul.' });
+
+  if (!tr) {
+    const n = serie(S.body, 'p').length;
+    cartes.push({ id: 'pesees', ton: 'info', titre: 'Pas encore assez de pesées', texte: 'Il me faut 4 pesées étalées sur au moins 10 jours pour lire une tendance fiable' + (n ? ' (' + n + ' pour l’instant)' : '') + '. Pèse-toi 2 à 3 fois par semaine, le matin à jeun.' });
+  } else if (perte) {
+    const kg = -tr.semaine, pct = tr.pct;
+    if (pct > 1) cartes.push({ id: 'rapide', ton: 'warn', titre: 'Perte trop rapide', texte: 'Tu perds environ ' + nf(kg, 1) + ' kg par semaine, soit ' + nf(pct, 1) + ' % de ton poids. Au-delà de 1 % par semaine, le risque de perdre du muscle augmente.', action: monter(150, 'perte trop rapide') });
+    else if (pct >= 0.25) cartes.push({ id: 'ok', ton: 'ok', titre: 'Rythme dans la cible', texte: 'Environ ' + nf(kg, 1) + ' kg par semaine sur les ' + tr.jours + ' derniers jours. On ne change rien.' });
+    else {
+      const sens = pct <= -0.15 ? 'Ton poids remonte légèrement' : 'Ton poids est stable';
+      if (st.n < 4) cartes.push({ id: 'journal', ton: 'info', titre: sens + ', journal incomplet', texte: 'Avant de toucher aux calories, note tes repas au moins 5 jours cette semaine : je saurai si l’écart vient de l’assiette ou de la cible.' });
+      else if (st.k > T.moyenne * 1.08) cartes.push({ id: 'audessus', ton: 'info', titre: sens + ' : apports au-dessus de la cible', texte: 'Moyenne de ' + nf(r10(st.k)) + ' kcal pour une cible de ' + nf(T.moyenne) + '. Reviens d’abord à la cible, sans la baisser.' });
+      else if (peutBaisser(profile, T, today)) cartes.push({ id: 'plateau', ton: 'info', titre: sens + ' depuis ' + tr.jours + ' jours', texte: 'Tu suis bien la cible et la balance ne bouge plus. Deux options : retirer 100 kcal par jour (un cran de féculents en moins, les menus s’adaptent), ou ajouter 2 000 à 3 000 pas par jour sans rien changer à l’assiette.', action: { type: 'adj', delta: -100, label: 'Retirer 100 kcal par jour', pourquoi: 'poids stable' } });
+      else cartes.push({ id: 'plancher', ton: 'info', titre: sens + ', sans marge pour baisser', texte: T.auPlancher ? 'Ta cible est déjà au plancher (' + nf(T.plancher) + ' kcal). Je ne descends pas plus bas : ajoute plutôt 2 000 à 3 000 pas par jour.' : 'Le dernier ajustement à la baisse date de moins de 14 jours. Laisse-lui le temps d’agir, et ajoute un peu de marche si tu veux accélérer.' });
+    }
+  }
+
+  if (T.plan && T.plan.limite) cartes.push({ id: 'date', ton: 'warn', titre: 'Date trop proche pour un rythme sûr', texte: 'Atteindre ' + nf(T.plan.cible, 1) + ' kg le ' + dateOf(T.plan.fin).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }) + ' demanderait ' + nf(T.plan.parSemaine, 1) + ' kg par semaine. Je plafonne à ' + nf(T.parSemaine, 1) + ' kg pour protéger ton muscle' + (T.plan.arrivee ? ' : arrivée vers le ' + dateOf(T.plan.arrivee).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) + '.' : '.') });
+  if (T.plan && T.plan.passe) cartes.push({ id: 'datepassee', ton: 'info', titre: 'Date d’objectif passée', texte: 'Tu es à ' + nf(T.poids - T.plan.cible, 1) + ' kg de ton objectif. Choisis une nouvelle date dans tes objectifs : en attendant, le rythme progressif s’applique.' });
+  if (T.plan && T.plan.atteint) cartes.push({ id: 'atteint', ton: 'ok', titre: 'Objectif de poids atteint', texte: 'Tes cibles sont passées au maintien. Fixe un nouvel objectif quand tu veux, ou reste à ce niveau quelques semaines pour le stabiliser.' });
+  if (T.plan && perte && !T.plan.limite && !T.plan.passe && tr && dayNum(today) - dayNum(T.plan.de.d) >= 14) {
+    const li = lissage(serie(S.body, 'p')), cur = li[li.length - 1], ecartPlan = cur.v - poidsPlan(T.plan, cur.d);
+    if (ecartPlan > 1) cartes.push({ id: 'retard', ton: 'info', titre: 'Un peu au-dessus de la ligne du plan', texte: 'Ta moyenne est ' + nf(ecartPlan, 1) + ' kg au-dessus du poids prévu à cette date. Rien à rattraper d’un coup : la régularité des prochaines semaines compte plus qu’un jour parfait.' });
+    else if (ecartPlan < -1) cartes.push({ id: 'avance', ton: 'ok', titre: 'En avance sur ton plan', texte: 'Ta moyenne est ' + nf(-ecartPlan, 1) + ' kg sous le poids prévu à cette date. Pas besoin d’aller plus vite : garde tes apports.' });
+  }
+
+  if (st.n >= 3 && st.p < T.prot * 0.85) cartes.push({ id: 'prot', ton: 'warn', titre: 'Protéines trop basses', texte: 'Moyenne de ' + nf(Math.round(st.p)) + ' g pour une cible de ' + nf(T.prot) + ' g. C’est le levier principal pour garder ton muscle : ajoute une collation protéinée (skyr ou whey).' });
+  if (st.faim != null && st.faim >= 4) cartes.push({ id: 'faim', ton: 'info', titre: 'Faim élevée ces derniers jours', texte: 'Ajoute des légumes à volonté aux deux repas, garde la collation et bois un grand verre d’eau avant de manger.' + (tr && tr.pct >= 0.6 ? ' Comme la perte est déjà rapide, tu peux aussi remonter un peu.' : ''), action: tr && tr.pct >= 0.6 ? monter(100, 'faim élevée') : null });
+  if ((st.ener != null && st.ener <= 2) || (st.recup != null && st.recup <= 2)) cartes.push({ id: 'recup', ton: 'warn', titre: 'Énergie ou récupération en baisse', texte: 'Signe classique d’un déficit trop marqué ou d’un sommeil trop court. Vise 7 heures de sommeil et remonte légèrement les apports.', action: perte ? monter(100, 'récupération en baisse') : null });
+  if (perf.n >= 3 && perf.down >= 2 && perf.down > perf.up) cartes.push({ id: 'perfbas', ton: 'warn', titre: 'Charges en baisse sur ' + perf.down + ' exercices', texte: 'Une séance moins bonne arrive. Si cela se répète, le déficit pèse sur ta force.', action: perte && tr && tr.pct > 0.7 ? monter(150, 'performances en baisse') : null });
+  else if (perf.n >= 3 && perf.up >= 2 && perf.up > perf.down) cartes.push({ id: 'perfhaut', ton: 'ok', titre: 'Performances en hausse', texte: 'Progression sur ' + perf.up + ' exercices par rapport à la séance précédente. Ton muscle est bien nourri.' });
+  if (st.eau != null && st.eau < T.eau * 0.6) cartes.push({ id: 'eau', ton: 'info', titre: 'Hydratation basse', texte: 'Moyenne de ' + nf(st.eau / 1000, 1) + ' L par jour pour un objectif de ' + nf(T.eau / 1000, 1) + ' L. Garde une gourde à portée de main, surtout avec la créatine.' });
+
+  if (bl.length >= 2) {
+    const a = bl[bl.length - 2], b = bl[bl.length - 1], M = Object.assign({}, MARGES, profile.marges || {});
+    if (a.mm != null && b.mm != null && b.mm - a.mm < -M.mm) cartes.push({ id: 'muscle', ton: 'warn', titre: 'Masse musculaire en baisse au-delà de la marge', texte: nf(b.mm - a.mm, 1) + ' kg entre les deux derniers bilans, pour une marge de ±' + nf(M.mm, 1) + ' kg. Vérifie tes protéines et ralentis un peu la perte.', action: perte ? monter(150, 'masse musculaire en baisse') : null });
+    if (a.mg != null && b.mg != null && b.mg - a.mg < -M.mg) cartes.push({ id: 'graisse', ton: 'ok', titre: 'Graisse en baisse nette', texte: nf(b.mg - a.mg, 1) + ' kg de masse grasse entre les deux derniers bilans : au-delà de la marge d’erreur, la perte est réelle.' });
+  }
+  if (perte && profile.depart && dayNum(today) - dayNum(profile.depart) >= 84 && !(profile.pauses || []).some(d => dayNum(today) - dayNum(d) < 84)) {
+    cartes.push({ id: 'longue', ton: 'info', titre: '12 semaines de déficit', texte: 'Une semaine au niveau de maintien aide à tenir sur la durée, sans effacer les progrès.', action: { type: 'pause', jours: 7, label: 'Lancer une semaine de maintenance' } });
+  }
+  if (!cartes.length) cartes.push({ id: 'rien', ton: 'ok', titre: 'Tout est dans la cible', texte: 'Continue comme ça.' });
+  const ordre = { warn: 0, info: 1, ok: 2 };
+  cartes.sort((x, y) => ordre[x.ton] - ordre[y.ton]);
+  /* Un seul ajustement proposé à la fois, et un rappel si une hausse vient d'être faite. */
+  let vu = false;
+  for (const c of cartes) if (c.action && c.action.type === 'adj') { if (vu) c.action = null; else vu = true; }
+  const h = derniereHausse(profile);
+  if (h && dayNum(today) - dayNum(h) < 7) { const c = cartes.find(x => ['rapide', 'recup', 'perfbas', 'muscle'].includes(x.id)); if (c) c.texte += ' Tu as déjà remonté tes apports le ' + dateOf(h).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }) + ' : laisse une semaine à ce changement avant de juger.'; }
+  return { T, tr, st, perf, cartes, titre: cartes[0].titre, ton: cartes[0].ton };
+}
+
+/* Applique un ajustement du coach en respectant les garde-fous. */
+function appliquerAdj(profile, delta, today, pourquoi) {
+  const p = profile;
+  p.adj = clamp((p.adj || 0) + delta, -300, 400);
+  p.adjLog = (p.adjLog || []).concat([{ d: today, delta, why: pourquoi || '' }]).slice(-30);
+  return p;
+}
+
+/* =====================================================================
+   9. Exercices proposés à la saisie
+   ===================================================================== */
+const EXERCICES = ['Machine papillon', 'Presse pour les pectoraux', 'Développé couché', 'Développé couché avec haltères sur banc incliné', 'Écarté à la poulie',
+  'Élévation latérale avec haltères', 'Seated shoulder press', 'Développé militaire', 'Machine à dips', 'Triceps barre de traction avec poulie',
+  'Extensions des triceps avec poulie', 'Barre au front', 'Pompes', 'Cable Lat Pulldown', 'Tractions assistées', 'Seated cable row', 'Seated row wide grip',
+  'Rowing haltère', 'Tirage buste penché', 'Face Pull - Cable - Rope', 'Oiseau à la machine', 'Bayesian Curls', 'Seated bicep curl', 'Curl marteau',
+  'Curl à la barre', 'Shrugs', 'Extension lombaires', 'Presse à abdos', 'Gainage', 'Presse à cuisses', 'Leg extension', 'Leg curl'];
+const CARDIOS = ['Vélo', 'Tapis de course', 'Elliptique', 'Rameur', 'Stepper', 'Marche inclinée'];
+
+/* =====================================================================
+   INTERFACE (1/3) : état, sauvegarde, rendu, graphiques, accueil
+   ===================================================================== */
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const clone = o => (o == null ? o : JSON.parse(JSON.stringify(o)));
+const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const num = v => { const x = parseFloat(String(v == null ? '' : v).replace(',', '.').replace(/[^\d.\-]/g, '')); return isFinite(x) ? x : null; };
+const fv = v => (v == null ? '' : String(v).replace('.', ','));
+const ic = (n, c) => '<svg class="ic' + (c ? ' ' + c : '') + '" viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[n] || '') + '</svg>';
+const fmtJ = (iso, o) => dateOf(iso).toLocaleDateString('fr-FR', o || { day: 'numeric', month: 'short' });
+const fmtLong = iso => dateOf(iso).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+const pl = (n, un, des) => n + ' ' + (n > 1 ? des : un);
+const VIEWS = {}, ACTIONS = {}, CHANGES = {}, INPUTS = {}, FORMS = {}, SHEETS = {};
+const VERSION = '28 décembre 2026 (06c35d2a)';
+
+/* ---------- État ---------- */
+const S = { profile: null, plan: null, program: null, body: null, foods: null, coach: null, rang: null, days: {}, workouts: {} };
+const TOP = ['profile', 'plan', 'program', 'body', 'foods', 'coach', 'rang'];
+const UI = { tab: 'accueil', repas: 'journal', sport: 'seance', corps: 'suivi', jour: null, menuJour: null, plage: '3m', exo: null, cmpA: null, cmpB: null, top: false };
+let SHEET = null, TODAY = isoOf(new Date()), TG = null, RANG = null;
+/* Hors de Claude, la page tourne comme une appli installée : données sur le téléphone, assistant par clé API personnelle. */
+const AUTONOME = !(window.claude && typeof window.claude.use === 'function');
+const Sync = { mode: 'boot', db: null, uid: null, key: 'local', synced: false, got: {}, late: false, err: null, saveErr: null, dirty: new Set(), hasMirror: false, timer: 0 };
+const DEFAUT = {
+  plan: () => ({ v: 1 }), program: () => ({ v: 1, push: [], pull: [], cardio: { type: 'Vélo', min: 20 } }),
+  body: () => ({ v: 1, m: {}, b: {} }), foods: () => ({ v: 1, list: [] }), coach: () => ({ v: 1, chat: [] }), profile: () => ({ v: 1 }), rang: () => ({ v: 1, w: {} }),
+};
+
+/* ---------- Copie locale (affichage immédiat, saisies hors connexion) ---------- */
+const LS = {
+  get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; /* stockage indisponible ou plein */ } },
+};
+function resetState() { for (const k of TOP) S[k] = null; S.days = {}; S.workouts = {}; Sync.dirty = new Set(); }
+function loadMirror(key) {
+  const m = LS.get('fj1:' + key); if (!m || !m.S) return false;
+  for (const k of TOP) S[k] = m.S[k] || null;
+  S.days = m.S.days || {}; S.workouts = m.S.workouts || {}; Sync.dirty = new Set(m.dirty || []);
+  return true;
+}
+let mirrorT = 0;
+function saveMirror() {
+  clearTimeout(mirrorT);
+  mirrorT = setTimeout(() => {
+    /* En ligne, la copie locale ne garde que les 70 derniers jours (le reste est dans la sauvegarde). Sur le téléphone seul, elle garde tout. */
+    const local = Sync.mode === 'local', lim = addDays(TODAY, -70), days = {}, m = { days, workouts: S.workouts };
+    for (const d of Object.keys(S.days)) if (local || d >= lim || Sync.dirty.has('days/' + d)) days[d] = S.days[d];
+    for (const k of TOP) m[k] = S[k];
+    const ok = LS.set('fj1:' + Sync.key, { S: m, dirty: [...Sync.dirty], t: Date.now() });
+    LS.set('fj1:last', Sync.key);
+    if (local && !ok !== (Sync.saveErr === 'plein')) { Sync.saveErr = ok ? null : 'plein'; banner(); }
+  }, 250);
+}
+
+/* ---------- Sauvegarde en ligne : un espace privé par personne ---------- */
+function getDoc(key) { return key.startsWith('days/') ? S.days[key.slice(5)] : key.startsWith('workouts/') ? S.workouts[key.slice(9)] : S[key]; }
+function putDoc(key, v) {
+  if (key.startsWith('days/')) { if (v == null) delete S.days[key.slice(5)]; else S.days[key.slice(5)] = v; }
+  else if (key.startsWith('workouts/')) { if (v == null) delete S.workouts[key.slice(9)]; else S.workouts[key.slice(9)] = v; }
+  else S[key] = v;
+}
+function refOf(key) {
+  const base = 'data/users/' + Sync.uid;
+  if (key.startsWith('days/')) return Sync.db.doc(base + '/journal').collection('days').doc(key.slice(5));
+  if (key.startsWith('workouts/')) return Sync.db.doc(base + '/sport').collection('workouts').doc(key.slice(9));
+  return Sync.db.collection(base).doc(key);
+}
+
+async function initSync() {
+  const cl = window.claude;
+  if (!cl || typeof cl.use !== 'function') { Sync.mode = 'local'; Sync.key = 'local'; Sync.hasMirror = loadMirror('local'); Sync.synced = true; afterSync(); return; }
+  const last = LS.get('fj1:last');
+  if (last && last !== 'local') { Sync.key = last; Sync.hasMirror = loadMirror(last); render(); }
+  let db = null, user = null, id = null;
+  try { [db, user] = await Promise.all([cl.use('db'), cl.use('user')]); } catch (e) { /* vue sans stockage */ }
+  try { id = user ? await user.id() : null; } catch (e) { id = null; }
+  if (!db || !id) {
+    if (Sync.hasMirror && Sync.key !== 'local') { Sync.mode = 'miroir'; afterSync(); return; }
+    Sync.mode = 'local'; Sync.key = 'local'; resetState(); Sync.hasMirror = loadMirror('local'); Sync.synced = true; afterSync(); return;
+  }
+  if (Sync.key !== id) { resetState(); Sync.key = id; Sync.hasMirror = loadMirror(id); }
+  Sync.mode = 'cloud'; Sync.db = db; Sync.uid = id;
+  try { subscribe(); } catch (e) { Sync.err = 'unavailable'; }
+  banner(); render();
+}
+
+function subscribe() {
+  const base = 'data/users/' + Sync.uid, db = Sync.db;
+  Sync.timer = setTimeout(() => { if (!Sync.synced) { Sync.late = true; banner(); render(); } }, 10000);
+  const fail = e => { Sync.err = (e && e.code) || 'unavailable'; clearTimeout(Sync.timer); banner(); render(); };
+  db.collection(base).onSnapshot(snap => {
+    const vus = new Set();
+    for (const d of snap.docs) { vus.add(d.id); if (TOP.includes(d.id) && !Sync.dirty.has(d.id)) S[d.id] = clone(d.data()); }
+    if (!snap.metadata.fromCache) { for (const k of TOP) if (!vus.has(k) && !Sync.dirty.has(k)) S[k] = null; got('root'); }
+    changed();
+  }, fail);
+  db.doc(base + '/journal').collection('days').orderBy('date', 'desc').limit(70).onSnapshot(snap => {
+    for (const d of snap.docs) if (!Sync.dirty.has('days/' + d.id)) S.days[d.id] = clone(d.data());
+    if (!snap.metadata.fromCache) got('days');
+    changed();
+  }, fail);
+  db.doc(base + '/sport').collection('workouts').orderBy('date', 'desc').limit(300).onSnapshot(snap => {
+    const vus = new Set();
+    for (const d of snap.docs) { vus.add(d.id); if (!Sync.dirty.has('workouts/' + d.id)) S.workouts[d.id] = clone(d.data()); }
+    if (!snap.metadata.fromCache) { for (const id of Object.keys(S.workouts)) if (!vus.has(id) && !Sync.dirty.has('workouts/' + id)) delete S.workouts[id]; got('wk'); }
+    changed();
+  }, fail);
+}
+function got(k) {
+  Sync.got[k] = true;
+  if (Sync.got.root && Sync.got.days && Sync.got.wk && !Sync.synced) {
+    Sync.synced = true; Sync.late = false; clearTimeout(Sync.timer);
+    for (const key of Sync.dirty) planifier(key, 60);          // saisies faites hors connexion
+    afterSync();
+  }
+}
+function changed() { saveMirror(); scheduleRender(30); }
+function afterSync() { banner(); saveMirror(); render(); }
+
+/* Une écriture à la fois par document, regroupée après une courte pause. */
+const WQ = {};
+function planifier(key, delai) { const w = WQ[key] || (WQ[key] = { t: 0, busy: false, again: false, tries: 0 }); clearTimeout(w.t); w.t = setTimeout(() => envoyer(key), delai == null ? 500 : delai); }
+async function envoyer(key) {
+  const w = WQ[key]; if (!w || Sync.mode !== 'cloud' || !Sync.synced) return;
+  if (w.busy) { w.again = true; return; }
+  w.busy = true; w.again = false;
+  try {
+    const data = getDoc(key), ref = refOf(key);
+    if (data == null) await ref.delete(); else await ref.set(clone(data));
+    w.tries = 0;
+    if (!w.again) { Sync.dirty.delete(key); saveMirror(); }
+    if (Sync.saveErr && !Sync.dirty.size) { Sync.saveErr = null; banner(); }
+  } catch (e) {
+    const code = e && e.code;
+    if (code === 'quota_exceeded') Sync.saveErr = 'quota';
+    else if (code === 'revoked' || code === 'not_granted') Sync.err = code;
+    else if (code === 'invalid_argument' || code === 'transform_error') Sync.saveErr = 'refus';
+    else { w.tries++; if (w.tries <= 3) w.again = true; else Sync.saveErr = 'offline'; }
+    banner();
+  } finally {
+    w.busy = false;
+    if (w.again) planifier(key, w.tries ? [4000, 20000, 60000][w.tries - 1] + Math.random() * 1500 : 300);
+  }
+}
+window.addEventListener('online', () => { if (Sync.mode !== 'cloud' || !Sync.synced) return; for (const k of Sync.dirty) { if (WQ[k]) WQ[k].tries = 0; planifier(k, 200); } });
+
+function canWrite() { return Sync.mode === 'local' || (Sync.mode === 'cloud' && (Sync.synced || Sync.hasMirror)); }
+/* Toute modification passe par ici : mise à jour immédiate à l'écran, puis sauvegarde. */
+function mutate(key, fn, o) {
+  if (!canWrite()) { toast(Sync.mode === 'miroir' ? 'Lecture seule : connexion à tes données impossible ici.' : 'Tes données se chargent. Réessaie dans un instant.'); return false; }
+  let cur = getDoc(key);
+  cur = cur ? clone(cur) : key.startsWith('days/') ? { date: key.slice(5), meals: {} } : key.startsWith('workouts/') ? { id: key.slice(9) } : DEFAUT[key]();
+  const r = fn(cur);
+  putDoc(key, r === null ? null : cur);
+  if (Sync.mode === 'cloud') { Sync.dirty.add(key); if (Sync.synced) planifier(key); }
+  saveMirror();
+  if (key !== 'rang' && (key === 'body' || key === 'profile' || key.startsWith('days/') || key.startsWith('workouts/'))) majRang();
+  if (!o || !o.quiet) scheduleRender(o && o.wait ? 90 : 0);
+  return true;
+}
+/* Registre du rang : mis à jour après une saisie, jamais au simple chargement. */
+let rangT = 0;
+function majRang() {
+  clearTimeout(rangT);
+  rangT = setTimeout(() => {
+    if (!S.profile || !canWrite() || (Sync.mode === 'cloud' && !Sync.synced)) return;
+    const w = rangEtat(S, TODAY).w;
+    if (JSON.stringify(w) !== JSON.stringify((S.rang && S.rang.w) || {})) mutate('rang', r => { r.v = 1; r.w = w; }, { quiet: true });
+  }, 1200);
+}
+
+function banner() {
+  let t = '';
+  if (Sync.mode === 'miroir') t = 'Connexion à tes données impossible dans cette vue. Tu vois la dernière copie gardée sur cet appareil, en lecture seule.';
+  else if (Sync.err) t = 'La sauvegarde en ligne s’est interrompue. Tes dernières saisies restent sur cet appareil : rouvre l’application pour reprendre.';
+  else if (Sync.saveErr === 'quota') t = 'Espace de sauvegarde plein : les nouvelles saisies ne s’enregistrent plus en ligne.';
+  else if (Sync.saveErr === 'refus') t = 'Cette vue ne peut pas enregistrer tes saisies en ligne.';
+  else if (Sync.saveErr === 'offline') t = 'Hors connexion : tes saisies sont gardées sur cet appareil et partiront au retour du réseau.';
+  else if (Sync.saveErr === 'plein') t = 'Le stockage de ce téléphone est plein ou bloqué : tes dernières saisies risquent de ne pas être gardées. Exporte tes données depuis les réglages.';
+  else if (Sync.late && !Sync.synced) t = Sync.hasMirror ? 'Tes données mettent du temps à arriver. Ce que tu vois date peut-être de ta dernière visite.' : 'Tes données mettent du temps à arriver. Vérifie ta connexion.';
+  const b = $('#banner'); b.textContent = t; b.hidden = !t;
+}
+
+/* ---------- Claude dans la page (lecture de photos, coach) ---------- */
+const AI = { fn: null, lim: null, off: false };
+async function initAI() {
+  if (AUTONOME) { AI.fn = Cle.get() ? clientApi() : null; AI.lim = AI.fn ? { images: { maxCount: 4 } } : null; AI.off = false; if (AI.fn) majModeles(false); scheduleRender(); return; }
+  try { const s = window.claude && window.claude.use ? await window.claude.use('sample') : null; if (!s) return; AI.fn = s; try { AI.lim = await s.limits(); } catch (e) { AI.lim = null; } scheduleRender(); }
+  catch (e) { /* pas d'assistant dans cette vue */ }
+}
+const aiOk = () => !!AI.fn && !AI.off;
+const aiImg = () => aiOk() && !!(AI.lim && AI.lim.images);
+/* Lecture d'images et estimations : même appel dans Claude et sur le téléphone. `cote` réduit la photo avant l'envoi. */
+async function aiJson(prompt, o) {
+  o = o || {}; const p = { signal: o.signal };
+  if (o.images && o.images.length) { const c = o.cote || (AUTONOME ? 1568 : 0); p.images = c ? await Promise.all(o.images.map(b => reduire(b, c))) : o.images; }
+  return AI.fn.json(prompt, p);
+}
+async function reduire(blob, cote) {
+  let bmp;
+  try { bmp = await createImageBitmap(blob, { imageOrientation: 'from-image' }); } catch (e) { try { bmp = await createImageBitmap(blob); } catch (e2) { throw { code: 'image_rejected' }; } }
+  const k = Math.min(1, cote / Math.max(bmp.width, bmp.height)), w = Math.max(1, Math.round(bmp.width * k)), h = Math.max(1, Math.round(bmp.height * k));
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+  const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, w, h); cx.drawImage(bmp, 0, 0, w, h); if (bmp.close) bmp.close();
+  return await new Promise((ok, ko) => cv.toBlob(b => (b ? ok(b) : ko({ code: 'image_rejected' })), 'image/jpeg', 0.86));
+}
+
+/* ---------- Sur le téléphone : appels directs à l'API de Claude, avec la clé de la personne ----------
+   La clé n'est écrite que dans le stockage de cet appareil. Elle n'apparaît ni dans le code ni dans le dépôt. */
+const API = { url: 'https://api.anthropic.com/v1/', version: '2026-10-21', secours: { precis: ['claude-sonnet-5-6', 'Claude Sonnet'], eco: ['claude-haiku-5-5', 'Claude Haiku'] } };
+const Cle = {
+  get() { try { return localStorage.getItem('fj1:cle') || ''; } catch (e) { return ''; } },
+  set(v) { try { if (v) localStorage.setItem('fj1:cle', v); else localStorage.removeItem('fj1:cle'); return true; } catch (e) { return false; } },
+};
+const apiEntetes = cle => ({ 'content-type': 'application/json', 'x-api-key': cle, 'anthropic-version': API.version, 'anthropic-dangerous-direct-browser-access': 'true' });
+async function apiErreur(r) {
+  let m = ''; try { const j = await r.json(); m = String((j && j.error && j.error.message) || ''); } catch (e) { /* corps illisible */ }
+  if (r.status === 401) return { code: /^CORS requests are not allowed/i.test(m) ? 'navigateur_bloque' : 'cle_invalide' };
+  if (r.status === 402 || (r.status === 400 && /credit|spend limit|billing/i.test(m))) return { code: 'credit' };
+  if (r.status === 403) return { code: 'cle_refusee' };
+  if (r.status === 404) return { code: 'modele' };
+  if (r.status === 413 || (r.status === 400 && /image/i.test(m))) return { code: 'image_rejected' };
+  if (r.status === 429) return { code: 'rate_limited' };
+  return { code: 'service' };
+}
+const reseau = e => (e && e.code ? e : e && e.name === 'AbortError' ? { code: 'cancelled' } : { code: 'hors_ligne' });
+/* Les modèles changent avec le temps : on demande la liste à l'API et on garde le plus récent de chaque gamme. */
+async function listerModeles(cle) {
+  let r; try { r = await fetch(API.url + 'models?limit=100', { headers: apiEntetes(cle) }); } catch (e) { throw reseau(e); }
+  if (!r.ok) throw await apiErreur(r);
+  const j = await r.json(), out = { t: Date.now() };
+  for (const m of (j && j.data) || []) {
+    if (!m || (m.lifecycle && m.lifecycle !== 'active')) continue;
+    const cap = m.capabilities || {}, niveau = m.line === 'sonnet' ? 'precis' : m.line === 'haiku' ? 'eco' : null;
+    if (!niveau || out[niveau] || (cap.image_input && cap.image_input.supported === false)) continue;
+    out[niveau] = { id: String(m.id), nom: String(m.display_name || m.id).slice(0, 40), effort: !!(cap.effort && cap.effort.low && cap.effort.low.supported) };
+  }
+  return out;
+}
+async function majModeles(force) {
+  const vu = LS.get('fj1:modeles');
+  if (!force && vu && Date.now() - (vu.t || 0) < 7 * 864e5) return vu;
+  try { const m = await listerModeles(Cle.get()); LS.set('fj1:modeles', m); return m; } catch (e) { if (force) throw e; return vu; }
+}
+function niveauIA() { return (LS.get('fj1:ia') || {}).niveau === 'eco' ? 'eco' : 'precis'; }
+function modeleCourant() { const n = niveauIA(), m = (LS.get('fj1:modeles') || {})[n]; return m && m.id ? m : { id: API.secours[n][0], nom: API.secours[n][1], effort: true }; }
+async function apiMessage(corps, o, retente) {
+  const cle = Cle.get(); if (!cle) throw { code: 'cle_invalide' };
+  const m = modeleCourant(), body = Object.assign({ model: m.id, max_tokens: 6000 }, corps);
+  delete body.effort;
+  if (m.effort && corps.effort) body.output_config = { effort: corps.effort };     // la réflexion compte dans max_tokens et se paie comme la réponse
+  let r; try { r = await fetch(API.url + 'messages', { method: 'POST', headers: apiEntetes(cle), body: JSON.stringify(body), signal: o && o.signal }); } catch (e) { throw reseau(e); }
+  if (r.ok) return r;
+  const err = await apiErreur(r);
+  if (err.code === 'modele' && !retente) { try { await majModeles(true); } catch (e) { throw err; } return apiMessage(corps, o, true); }
+  throw err;
+}
+async function lireFlux(r, onText) {
+  const rd = r.body.getReader(), dec = new TextDecoder(); let buf = '', text = '', stop = null;
+  for (;;) {
+    const { done, value } = await rd.read(); if (done) break;
+    buf = (buf + dec.decode(value, { stream: true })).replace(/\r\n/g, '\n');
+    let i;
+    while ((i = buf.indexOf('\n\n')) >= 0) {
+      const bloc = buf.slice(0, i); buf = buf.slice(i + 2);
+      for (const ligne of bloc.split('\n')) {
+        if (!ligne.startsWith('data:')) continue;
+        let ev; try { ev = JSON.parse(ligne.slice(5).trim()); } catch (e) { continue; }
+        if (ev.type === 'content_block_delta' && ev.delta && ev.delta.type === 'text_delta') { text += ev.delta.text; if (onText) onText({ text }); }
+        else if (ev.type === 'message_delta' && ev.delta && ev.delta.stop_reason) stop = ev.delta.stop_reason;
+        else if (ev.type === 'error') throw { code: 'service', text };
+      }
+    }
+  }
+  return { text, stop };
+}
+const base64De = blob => new Promise((ok, ko) => { const f = new FileReader(); f.onload = () => ok(String(f.result).split(',')[1] || ''); f.onerror = () => ko({ code: 'image_rejected' }); f.readAsDataURL(blob); });
+function clientApi() {
+  /* Même forme que l'assistant fourni par Claude : fn(tours, {onText, signal}) et fn.json(consigne, {images, signal}). */
+  const fn = async (input, o) => {
+    o = o || {}; const tours = [];
+    for (const t of typeof input === 'string' ? [{ role: 'user', content: input }] : input) {     // deux tours de suite du même côté sont réunis
+      const d = tours[tours.length - 1]; if (d && d.role === t.role) d.content += '\n\n' + t.content; else tours.push({ role: t.role, content: String(t.content) });
+    }
+    const r = await apiMessage({ messages: tours, stream: true, max_tokens: 3000, effort: 'low' }, o);    // conversation courte : effort bas, réponse rapide
+    let res; try { res = await lireFlux(r, o.onText); } catch (e) { throw reseau(e); }
+    if (res.stop === 'refusal') throw { code: 'refused', text: res.text };
+    return { text: res.text, truncated: res.stop === 'max_tokens' };
+  };
+  fn.json = async (prompt, o) => {
+    o = o || {}; const content = [];
+    for (const b of o.images || []) content.push({ type: 'image', source: { type: 'base64', media_type: /^image\/(png|gif|webp)$/.test(b.type) ? b.type : 'image/jpeg', data: await base64De(b) } });
+    content.push({ type: 'text', text: prompt });
+    const r = await apiMessage({ messages: [{ role: 'user', content }] }, o);
+    let j; try { j = await r.json(); } catch (e) { throw reseau(e); }
+    if (j.stop_reason === 'refusal') throw { code: 'refused' };
+    const txt = (j.content || []).filter(b => b.type === 'text').map(b => b.text).join(''), a = txt.indexOf('{'), z = txt.lastIndexOf('}');
+    if (a < 0 || z <= a) throw { code: 'invalid_json' };
+    try { return JSON.parse(txt.slice(a, z + 1)); } catch (e) { throw { code: 'invalid_json' }; }
+  };
+  return fn;
+}
+
+function aiErr(e) {
+  const c = e && e.code;
+  if (c === 'cle_invalide') return 'Ta clé API n’est pas acceptée. Vérifie-la dans les réglages.';
+  if (c === 'cle_refusee') return 'Cette clé API n’a pas le droit d’utiliser ce modèle. Vérifie-la dans la console Claude.';
+  if (c === 'navigateur_bloque') return 'Ton compte API refuse les appels faits depuis un navigateur. Ce réglage se change dans la console Claude.';
+  if (c === 'credit') return 'Ton compte API n’a plus de crédit. Recharge-le dans la console Claude.';
+  if (c === 'hors_ligne') return 'Pas de connexion. Réessaie quand le réseau revient.';
+  if (c === 'modele') return 'Ce modèle n’est plus proposé. Ouvre les réglages pour actualiser la liste.';
+  if (c === 'service') return 'Le service ne répond pas. Réessaie dans un instant.';
+  if (['not_granted', 'sampling_disabled', 'not_declared', 'capability_disabled', 'capability_removed'].includes(c)) { AI.off = true; scheduleRender(); return 'L’assistant n’est pas disponible dans cette vue.'; }
+  if (c === 'images_unavailable') { if (AI.lim) AI.lim.images = null; return 'La lecture d’images n’est pas disponible ici. Saisis les valeurs à la main.'; }
+  if (c === 'rate_limited') return e.reason === 'usage_limit' ? 'Tu as atteint ta limite d’utilisation de Claude. Réessaie plus tard.' : 'Trop de demandes à la fois. Réessaie dans un instant.';
+  if (c === 'session_expired') return 'Ta session a expiré. Reconnecte-toi à Claude puis réessaie.';
+  if (c === 'image_rejected') return 'Cette image n’est pas lisible. Essaie une photo plus nette ou une capture d’écran.';
+  if (c === 'refused') return 'Claude n’a pas pu traiter cette demande. Reformule-la.';
+  if (c === 'invalid_json') return 'La lecture n’a pas abouti. Réessaie, ou saisis les valeurs à la main.';
+  if (c === 'cancelled') return '';
+  return 'Le service ne répond pas. Réessaie dans un instant.';
+}
+
+/* ---------- Rendu ---------- */
+const TABS = [['accueil', 'Accueil', 'house'], ['repas', 'Repas', 'utensils'], ['sport', 'Sport', 'dumbbell'], ['corps', 'Corps', 'ruler'], ['coach', 'Coach', 'message-circle']];
+/* Un caractère japonais en filigrane par rubrique : maintenant, manger, s'entraîner, corps, maître. Décor seulement. */
+const KANJI = { accueil: '今', repas: '食', sport: '鍛', corps: '体', coach: '師' };
+let rT = 0, rPending = false;
+function scheduleRender(ms) { clearTimeout(rT); rT = setTimeout(render, ms || 0); }
+function typing() { const a = document.activeElement; return !!a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== 'checkbox' && $('#view').contains(a); }
+document.addEventListener('focusout', () => { if (rPending) scheduleRender(140); });
+/* Règle de la maison : rien ne bouge à l'écran entre l'appui et le relâché d'un doigt. Après une saisie, le rendu attend donc la fin du geste. */
+
+function chrome(on) {
+  $('#tabs').hidden = !on; $('#gear').hidden = !on;
+  const rb = $('#rangbtn'), kj = $('#kanji');
+  $('.bar').classList.toggle('nu', !on);
+  if (!on) { $('#title').textContent = 'Rang S'; $('#subtitle').textContent = ''; rb.hidden = true; kj.textContent = '力'; return; }
+  const t = TABS.find(x => x[0] === UI.tab) || TABS[0];
+  $('#title').textContent = UI.tab === 'accueil' && S.profile.prenom ? 'Bonjour ' + S.profile.prenom : t[1];
+  $('#subtitle').textContent = UI.tab === 'accueil' ? cap(fmtLong(TODAY)) : '';
+  kj.textContent = KANJI[UI.tab] || '';
+  rb.hidden = !RANG;
+  if (RANG) { rb.className = 'rkb r-' + RANG.lettre; rb.innerHTML = '<small>Rang</small><b>' + RANG.lettre + '</b>'; rb.setAttribute('aria-label', 'Rang ' + RANG.lettre + ', ' + nf(RANG.total) + ' points. Voir le détail'); }
+  for (const b of $$('#tabs button')) { if (b.dataset.tab === UI.tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }
+}
+/* Passage de rang : un message et le tampon qui claque, sans rien ouvrir sous le doigt. */
+let rangMonte = false;
+function suiviRang() {
+  if (!RANG || Sync.mode === 'miroir' || (Sync.mode === 'cloud' && !Sync.synced)) return;
+  const k = 'fj1:rangvu:' + Sync.key, vu = LS.get(k);
+  if (vu == null || RANG.idx < vu) { LS.set(k, RANG.idx); return; }
+  if (RANG.idx > vu) { LS.set(k, RANG.idx); rangMonte = true; toast('Rang ' + RANG.lettre + ' atteint'); }
+}
+
+function render() {
+  if (typing()) { rPending = true; return; }
+  rPending = false; TODAY = isoOf(new Date());
+  const v = $('#view'), sc = $('#scroll');
+  if (!S.profile) {
+    chrome(false);
+    const attente = Sync.mode === 'boot' || (Sync.mode === 'cloud' && !Sync.synced && !Sync.err);
+    v.innerHTML = attente ? '<div class="load"><i></i><p>Chargement de tes données…</p></div>' : Sync.mode === 'miroir' || Sync.err ? '<p class="empty">Impossible de charger tes données pour l’instant. Rouvre l’application depuis Claude.</p>' : viewBienvenue();
+    return;
+  }
+  TG = computeTargets(S.profile, S.body, TODAY);
+  RANG = TG ? rangEtat(S, TODAY) : null; suiviRang();
+  chrome(true);
+  const y = sc.scrollTop;
+  v.innerHTML = TG ? VIEWS[UI.tab]() : '<p class="empty">Il manque une pesée pour calculer tes cibles.</p><button class="btn" data-a="mesure">Noter une pesée</button>';
+  mount(v);
+  sc.scrollTop = UI.top ? 0 : y; UI.top = false;
+  renderRest();
+}
+function mount(root) {
+  for (const el of $$('[data-tape]', root)) mountTape(el);
+  for (const el of $$('[data-chart]', root)) { const f = CHARTS[el.dataset.chart]; if (f) f(el); }
+}
+let rsT = 0;
+window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(() => { if (!typing()) mount($('#view')); }, 200); });
+
+function go(tab) {
+  UI.top = true;
+  if (AUTONOME) { try { history.replaceState(history.state, '', '#' + tab); } catch (e) { /* adresse non modifiable */ } UI.tab = tab; render(); return; }      // appli installée : les rubriques n'empilent pas d'historique
+  if (location.hash.replace('#', '') === tab) { UI.tab = tab; render(); return; }
+  try { location.hash = tab; } catch (e) { UI.tab = tab; render(); }
+  setTimeout(() => { if (UI.tab !== tab) { UI.tab = tab; render(); } }, 80);      // si la vue ne transmet pas le changement d'ancre
+}
+window.addEventListener('hashchange', () => { const h = location.hash.replace('#', ''); if (TABS.some(t => t[0] === h) && h !== UI.tab) { UI.tab = h; UI.top = true; if (SHEET) closeSheet(true, true); render(); } });
+ACTIONS.go = el => { if (el.dataset.sub) UI[el.dataset.tab] = el.dataset.sub; go(el.dataset.tab); };
+ACTIONS.sub = el => { UI[el.dataset.k] = el.dataset.v; render(); };
+
+/* ---------- Feuilles, messages ---------- */
+/* Appli installée : le bouton Retour du téléphone ferme la feuille ouverte au lieu de quitter l'appli. */
+let retourFeuille = false;
+function openSheet(name, p) {
+  SHEET = Object.assign({ name }, p || {}); renderSheet();
+  if (AUTONOME && !retourFeuille) { try { history.pushState({ feuille: 1 }, ''); retourFeuille = true; } catch (e) { /* historique indisponible */ } }
+}
+function closeSheet(silent, parRetour) {
+  if (!SHEET) return;
+  if (SHEET.url) { try { URL.revokeObjectURL(SHEET.url); } catch (e) { /* rien */ } }
+  if (SHEET.ctl) { try { SHEET.ctl.abort(); } catch (e) { /* rien */ } }
+  SHEET = null; renderSheet(); if (!silent) scheduleRender();
+  if (!retourFeuille) return;
+  if (parRetour) retourFeuille = false;
+  else setTimeout(() => { if (!SHEET && retourFeuille) { retourFeuille = false; try { history.back(); } catch (e) { /* rien */ } } }, 0);    // sauf si une autre feuille s'est ouverte entre-temps
+}
+window.addEventListener('popstate', () => { if (retourFeuille && SHEET) closeSheet(false, true); else if (!SHEET) retourFeuille = false; });
+function renderSheet() {
+  const root = $('#sheets'), old = $('.sheet-b', root), y = old && root.dataset.n === (SHEET && SHEET.name + (SHEET.etape || '')) ? old.scrollTop : 0;
+  if (!SHEET || !SHEETS[SHEET.name]) { root.innerHTML = ''; root.dataset.n = ''; return; }
+  const c = SHEETS[SHEET.name](SHEET);
+  root.dataset.n = SHEET.name + (SHEET.etape || '');
+  root.innerHTML = '<div class="scrim" data-a="close"></div><section class="sheet" role="dialog" aria-modal="true" aria-label="' + esc(c.t) + '"><header class="sheet-h">'
+    + (c.back ? '<button class="ibtn" data-a="' + c.back + '" aria-label="Retour">' + ic('chevron-left') + '</button>' : '')
+    + '<h2>' + esc(c.t) + '</h2><button class="ibtn" data-a="close" aria-label="Fermer">' + ic('x') + '</button></header><div class="sheet-b">' + c.h + '</div>'
+    + (c.f ? '<footer class="sheet-f">' + c.f + '</footer>' : '') + '</section>';
+  mount(root);
+  const nb = $('.sheet-b', root); if (nb) nb.scrollTop = y;
+}
+ACTIONS.close = () => closeSheet();
+let toastT = 0;
+function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 2600); }
+/* Demande de confirmation, dans la page. */
+function confirmer(t, texte, oui, cb) { openSheet('confirm', { t, texte, oui, cb }); }
+SHEETS.confirm = s => ({ t: s.t, h: '<p style="padding:10px 0">' + esc(s.texte) + '</p>', f: '<button class="btn line" data-a="close">Annuler</button><button class="btn" data-a="confirm-oui">' + esc(s.oui) + '</button>' });
+ACTIONS['confirm-oui'] = () => { const cb = SHEET && SHEET.cb; closeSheet(true); if (cb) cb(); scheduleRender(); };
+
+/* ---------- Petits composants ---------- */
+const fld = (id, label, val, o) => { o = o || {}; return '<div class="f"><label for="' + id + '">' + label + '</label><input class="in" id="' + id + '" name="' + id + '" type="' + (o.type || 'text') + '"' + (o.mode ? ' inputmode="' + o.mode + '"' : '') + ' value="' + esc(val == null ? '' : val) + '"' + (o.ph ? ' placeholder="' + esc(o.ph) + '"' : '') + (o.max ? ' max="' + o.max + '"' : '') + (o.min ? ' min="' + o.min + '"' : '') + (o.list ? ' list="' + o.list + '"' : '') + (o.c ? ' data-c="' + o.c + '"' : '') + (o.i ? ' data-i="' + o.i + '"' : '') + ' autocomplete="off">' + (o.hint ? '<span class="hint">' + o.hint + '</span>' : '') + '</div>'; };
+const sel = (id, label, val, opts, c) => '<div class="f"><label for="' + id + '">' + label + '</label><select class="in" id="' + id + '" name="' + id + '"' + (c ? ' data-c="' + c + '"' : '') + '>' + opts.map(o => '<option value="' + esc(o[0]) + '"' + (String(o[0]) === String(val) ? ' selected' : '') + '>' + esc(o[1]) + '</option>').join('') + '</select></div>';
+const seg = (k, opts) => '<div class="seg" role="group">' + opts.map(o => '<button data-a="sub" data-k="' + k + '" data-v="' + o[0] + '" aria-pressed="' + (UI[k] === o[0]) + '">' + o[1] + '</button>').join('') + '</div>';
+const TON = { ok: ['circle-check', 't-ok'], info: ['info', 't-info'], warn: ['triangle-alert', 't-warn'], crit: ['circle-alert', 't-crit'] };
+const pill = (ton, txt) => '<span class="pill ' + TON[ton][1] + '">' + ic(TON[ton][0]) + esc(txt) + '</span>';
+function meterRow(label, val, cible, unit, color) {
+  const pct = cible ? clamp(val / cible * 100, 0, 100) : 0;
+  return '<div class="mrow"><div class="mrow-h"><span><i class="sw" style="background:' + color + '"></i>' + label + '</span><span class="num"><b>' + nf(Math.round(val)) + '</b> sur ' + nf(cible) + ' ' + unit + '</span></div>'
+    + '<span class="meter" style="--c:' + color + ';--v:' + pct.toFixed(1) + '" role="img" aria-label="' + label + ' : ' + nf(Math.round(val)) + ' sur ' + nf(cible) + ' ' + unit + '"><i></i></span></div>';
+}
+function typeOf(d) { const dd = S.days[d]; return (dd && dd.type) || (S.profile.jours || {})[jourKey(d)] || 'repos'; }
+function planJour(d) { const t = typeOf(d); return appliquerAj(buildDay(S.plan, jourKey(d), t, t === 'repos' ? TG.repos : TG.sport), (S.days[d] || {}).aj); }
+function brouillon() { return Object.values(S.workouts).find(w => w && !w.done) || null; }
+
+/* Résumé des apports : énergie restante, répartition, puis une jauge par macronutriment. */
+function apports(tot, cj) {
+  const reste = Math.round(cj.k - tot.k), pct = clamp(tot.k / cj.k * 100, 0, 100), haut = tot.k > cj.k * 1.1;
+  let h = '<div class="energy"><p class="energy-n">';
+  h += reste >= 0 ? '<b class="big num">' + nf(reste) + '</b><span>kcal restantes</span>' : '<b class="big num">' + nf(-reste) + '</b><span>kcal au-dessus de la cible</span>';
+  h += '</p><p class="sub num">' + nf(Math.round(tot.k)) + ' mangées sur ' + nf(cj.k) + (haut ? ' ' + pill('warn', 'au-dessus de la cible') : '') + '</p>';
+  h += '<span class="meter thick" style="--v:' + pct.toFixed(1) + (haut ? ';--c:var(--serious)' : '') + '" role="img" aria-label="Énergie : ' + nf(Math.round(tot.k)) + ' sur ' + nf(cj.k) + ' kcal"><i></i></span></div>';
+  const kp = tot.p * 4, kg = tot.g * 4, kl = tot.l * 9, kt = kp + kg + kl;
+  if (kt > 20) h += '<div class="split" role="img" aria-label="Répartition de l’énergie : protéines ' + Math.round(kp / kt * 100) + ' %, glucides ' + Math.round(kg / kt * 100) + ' %, lipides ' + Math.round(kl / kt * 100) + ' %">'
+    + '<i style="flex:' + kp.toFixed(0) + ';background:var(--s1)"></i><i style="flex:' + kg.toFixed(0) + ';background:var(--s2)"></i><i style="flex:' + kl.toFixed(0) + ';background:var(--s3)"></i></div>';
+  h += '<div class="mlist">' + meterRow('Protéines', tot.p, cj.p, 'g', 'var(--s1)') + meterRow('Glucides', tot.g, cj.g, 'g', 'var(--s2)') + meterRow('Lipides', tot.l, cj.l, 'g', 'var(--s3)') + '</div>';
+  return h;
+}
+function eauBloc(d, day, cj) {
+  const ml = (day && day.eau) || 0, n = Math.round(cj.eau / 250);
+  let h = '<div class="water"><div class="mrow-h"><span>Eau</span><span class="num"><b>' + nf(ml / 1000, 2).replace(/,?0+$/, '') + ' L</b> sur ' + nf(cj.eau / 1000, 1) + ' L</span></div><div class="glasses" role="group" aria-label="Verres d’eau de 25 cl">';
+  for (let i = 1; i <= n; i++) h += '<button class="glass" data-a="eau" data-d="' + d + '" data-n="' + i + '" aria-pressed="' + (ml >= i * 250) + '" aria-label="' + i + ' verre' + (i > 1 ? 's' : '') + '"></button>';
+  return h + '</div><span class="hint">Un verre vaut 25 cl. Touche le dernier verre plein pour le retirer.</span></div>';
+}
+function suppBloc(d, day, tot) {
+  const sv = S.profile.suivi || {}; if (!sv.whey && !sv.crea) return '';
+  let h = '<div class="supp">';
+  if (sv.crea) h += '<button class="chip" data-a="crea" data-d="' + d + '" aria-pressed="' + !!(day && day.crea) + '">' + (day && day.crea ? ic('check', 's') : '') + 'Créatine prise</button>';
+  if (sv.whey) h += '<button class="chip" data-a="whey" data-d="' + d + '">' + ic('plus', 's') + 'Whey' + (tot.whey ? ' (' + nf(tot.whey, tot.whey % 1 ? 1 : 0) + ' aujourd’hui)' : '') + '</button>';
+  return h + '</div>';
+}
+ACTIONS.eau = el => { const d = el.dataset.d, n = +el.dataset.n; mutate('days/' + d, day => { const cur = day.eau || 0; day.eau = cur === n * 250 ? (n - 1) * 250 : n * 250; }); };
+ACTIONS.crea = el => mutate('days/' + el.dataset.d, day => { day.crea = !day.crea; });
+ACTIONS.whey = el => { const f = F.whey; mutate('days/' + el.dataset.d, day => { day.meals = day.meals || {}; (day.meals.extra = day.meals.extra || []).push({ id: newId(), n: 'Whey (1 dose)', k: Math.round(f.k * 0.3), p: +(f.p * 0.3).toFixed(1), g: +(f.g * 0.3).toFixed(1), l: +(f.l * 0.3).toFixed(1), x: 1, w: 1 }); }); toast('Dose de whey ajoutée au journal'); };
+
+/* ---------- Mètre ruban ---------- */
+let tapeVu = false;
+function drawTape(el, o) {
+  const W = Math.max(240, el.clientWidth || 328), top = 15, th = 40, H = top + th + 22;
+  const vals = [o.start, o.cur, o.goal].filter(v => v != null);
+  let lo = Math.min(...vals), hi = Math.max(...vals); const span = Math.max(hi - lo, o.min || 2); const c = (lo + hi) / 2; lo = Math.min(lo, c - span / 2) - span * 0.1; hi = Math.max(hi, c + span / 2) + span * 0.1;
+  const rev = o.goal != null && o.start != null ? o.goal < o.start : true;
+  const X = v => (rev ? hi - v : v - lo) / (hi - lo) * W, px = W / (hi - lo);
+  const pas = [0.1, 0.2, 0.5, 1, 2, 5, 10].find(p => p * px >= 5) || 10, gros = [1, 2, 5, 10, 20, 50].find(p => p * px >= 36) || 50;
+  let g = '<rect class="body" x="0" y="' + top + '" width="' + W + '" height="' + th + '" rx="4"/>';
+  if (o.start != null && o.cur != null && Math.abs(X(o.start) - X(o.cur)) > 1) { const a = Math.min(X(o.start), X(o.cur)), b = Math.max(X(o.start), X(o.cur)); g += '<rect class="done" x="' + a.toFixed(1) + '" y="' + top + '" width="' + (b - a).toFixed(1) + '" height="' + th + '"/>'; }
+  for (let i = Math.ceil(lo / pas); i * pas <= hi; i++) {
+    const v = +(i * pas).toFixed(2), x = X(v); if (x < 3 || x > W - 3) continue;
+    const maj = Math.abs(v / gros - Math.round(v / gros)) < 1e-6, mid = !maj && Math.abs(v * 2 / gros - Math.round(v * 2 / gros)) < 1e-6;
+    g += '<line class="tk" x1="' + x.toFixed(1) + '" x2="' + x.toFixed(1) + '" y1="' + top + '" y2="' + (top + (maj ? 15 : mid ? 10 : 6)) + '"/>';
+    if (maj && x > 12 && x < W - 12) g += '<text class="tn" x="' + x.toFixed(1) + '" y="' + (top + 30) + '" text-anchor="middle">' + nf(v) + '</text>';
+  }
+  const rep = (v, t) => { const x = X(v), a = x < 70 ? 'start' : x > W - 70 ? 'end' : 'middle'; return '<line class="mk" x1="' + x.toFixed(1) + '" x2="' + x.toFixed(1) + '" y1="' + (top + th - 9) + '" y2="' + (top + th + 5) + '"/><text class="ml" x="' + x.toFixed(1) + '" y="' + (H - 3) + '" text-anchor="' + a + '">' + t + '</text>'; };
+  const loin = o.start != null && o.goal != null ? Math.abs(X(o.start) - X(o.goal)) > 150 : true;
+  if (o.start != null && (loin || o.goal == null)) g += rep(o.start, 'Départ ' + nf(o.start, 1));
+  if (o.goal != null) g += rep(o.goal, 'Objectif ' + nf(o.goal, 1));
+  const xc = o.cur != null ? X(o.cur) : null, x0 = o.start != null && !tapeVu ? X(o.start) : xc;
+  if (xc != null) g += '<path class="ptr" d="M-8,0 L8,0 L0,13 Z" style="transform:translate(' + x0.toFixed(1) + 'px,3px)"/>';
+  el.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(o.label) + '">' + g + '</svg>';
+  if (xc != null && x0 !== xc) requestAnimationFrame(() => requestAnimationFrame(() => { const p = $('.ptr', el); if (p) p.style.transform = 'translate(' + xc.toFixed(1) + 'px,3px)'; }));
+  tapeVu = true;
+}
+function depart(champ) { const a = serie(S.body, champ); if (!a.length) return null; const d0 = S.profile.depart; return (d0 && a.find(x => x.d >= d0)) || a[0]; }
+function mountTape(el) {
+  const k = el.dataset.tape, champ = k === 'taille' ? 't' : 'p', a = serie(S.body, champ); if (!a.length) return;
+  const st = depart(champ), cur = a[a.length - 1], obj = (S.profile.obj || {})[k === 'taille' ? 'taille' : 'poids'];
+  const u = k === 'taille' ? 'cm' : 'kg';
+  drawTape(el, { start: st.v, cur: cur.v, goal: obj || null, min: k === 'taille' ? 4 : 2, label: (k === 'taille' ? 'Tour de taille' : 'Poids') + ' : départ ' + nf(st.v, 1) + ' ' + u + ', actuel ' + nf(cur.v, 1) + ' ' + u + (obj ? ', objectif ' + nf(obj, 1) + ' ' + u : '') });
+}
+
+/* ---------- Graphiques ---------- */
+const CHARTS = {};
+function ticksY(lo, hi, n) {
+  const brut = (hi - lo) / n, p = Math.pow(10, Math.floor(Math.log10(brut))), f = brut / p, st = (f < 1.5 ? 1 : f < 3.5 ? 2 : f < 7.5 ? 5 : 10) * p, a = [];
+  for (let v = Math.ceil(lo / st - 1e-9) * st; v <= hi + 1e-9; v += st) a.push(+v.toFixed(6));
+  return a;
+}
+const fmtTick = v => (v < 0 ? '−' : '') + nf(Math.abs(v), Math.abs(v % 1) > 1e-6 ? 1 : 0);
+function tableVue(el, tetes, lignes) {
+  const d = document.createElement('details'); d.className = 'tbl';
+  const s = document.createElement('summary'); s.textContent = 'Voir les valeurs'; d.appendChild(s);
+  const w = document.createElement('div'); w.className = 'tscroll'; const t = document.createElement('table');
+  const tr = t.insertRow(); for (const x of tetes) { const th = document.createElement('th'); th.textContent = x; tr.appendChild(th); }
+  for (const l of lignes) { const r = t.insertRow(); for (const x of l) r.insertCell().textContent = x; }
+  w.appendChild(t); d.appendChild(w); el.appendChild(d);
+}
+function infobulle(el, x, lignes, titre) {
+  let t = $('.tip', el); if (!t) { t = document.createElement('div'); t.className = 'tip'; el.appendChild(t); }
+  t.textContent = '';
+  const h = document.createElement('div'); h.textContent = titre; t.appendChild(h);
+  for (const l of lignes) { const r = document.createElement('div'); if (l.c) { const k = document.createElement('i'); k.style.background = l.c; r.appendChild(k); } const b = document.createElement('b'); b.textContent = l.v; r.appendChild(b); r.appendChild(document.createTextNode(' ' + l.n)); t.appendChild(r); }
+  const w = el.clientWidth, half = t.offsetWidth / 2; t.style.left = clamp(x, half + 2, w - half - 2) + 'px';
+}
+/* Courbe dans le temps. series : [{name, color, pts:[{x: numéro de jour, y}], line, faint}] */
+function lineChart(el, cfg) {
+  el.textContent = '';
+  const ser = cfg.series.filter(s => s.pts.length); if (!ser.length) return;
+  const W = Math.max(240, el.clientWidth || 328), H = cfg.h || 200, fmt = cfg.fmt || (v => nf(v, 1));
+  const traces = ser.filter(s => s.line !== false);
+  const m = { l: 40, r: 14 + Math.max(0, ...traces.map(s => fmt(s.pts[s.pts.length - 1].y).length)) * 7.4, t: 14, b: 24 };
+  const xs = [...new Set(ser.flatMap(s => s.pts.map(p => p.x)))].sort((a, b) => a - b);
+  let x0 = xs[0], x1 = xs[xs.length - 1]; if (x1 === x0) { x0 -= 3; x1 += 3; }
+  const yv = ser.flatMap(s => s.pts.map(p => p.y)).concat((cfg.refs || []).map(r => r.y)); if (cfg.band) yv.push(cfg.band.lo, cfg.band.hi);
+  let y0 = Math.min(...yv), y1 = Math.max(...yv); const pad = (y1 - y0) * 0.16 || Math.max(0.5, Math.abs(y1) * 0.01); y0 -= pad; y1 += pad;
+  const X = x => m.l + (x - x0) / (x1 - x0) * (W - m.l - m.r), Y = y => m.t + (y1 - y) / (y1 - y0) * (H - m.t - m.b);
+  let g = '';
+  for (const t of ticksY(y0, y1, 4)) g += '<line class="gr" x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + Y(t).toFixed(1) + '" y2="' + Y(t).toFixed(1) + '"/><text x="' + (m.l - 7) + '" y="' + (Y(t) + 4).toFixed(1) + '" text-anchor="end">' + fmtTick(t) + '</text>';
+  if (cfg.band) g += '<rect x="' + m.l + '" y="' + Y(cfg.band.hi).toFixed(1) + '" width="' + (W - m.l - m.r) + '" height="' + (Y(cfg.band.lo) - Y(cfg.band.hi)).toFixed(1) + '" fill="var(--ink2)" opacity=".13"/><text x="' + (m.l + 5) + '" y="' + (Y(cfg.band.hi) + 13).toFixed(1) + '">' + esc(cfg.band.label) + '</text>';
+  const xt = xs.length > 2 ? [xs[0], xs[Math.floor(xs.length / 2)], xs[xs.length - 1]] : xs;
+  [...new Set(xt)].forEach((x, i, a) => { g += '<text x="' + X(x).toFixed(1) + '" y="' + (H - 6) + '" text-anchor="' + (i === 0 ? 'start' : i === a.length - 1 ? 'end' : 'middle') + '">' + esc(fmtJ(isoOf(new Date(x * 864e5)))) + '</text>'; });
+  g += '<line class="ax" x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + (H - m.b) + '" y2="' + (H - m.b) + '"/>';
+  for (const r of cfg.refs || []) g += '<line class="ref" x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + Y(r.y).toFixed(1) + '" y2="' + Y(r.y).toFixed(1) + '"/><text x="' + (W - m.r) + '" y="' + (Y(r.y) - 5).toFixed(1) + '" text-anchor="end">' + esc(r.label) + '</text>';
+  for (const s of ser) {
+    const P = s.pts.map(p => [X(p.x), Y(p.y)]);
+    if (s.line === false) { for (const q of P) g += '<circle cx="' + q[0].toFixed(1) + '" cy="' + q[1].toFixed(1) + '" r="2.5" fill="var(--base)"/>'; continue; }
+    const dpath = P.map((q, i) => (i ? 'L' : 'M') + q[0].toFixed(1) + ',' + q[1].toFixed(1)).join('');
+    if (s.dash) {                                       // ligne de repère (le plan) : tirets neutres, sans points
+      if (P.length > 1) g += '<path d="' + dpath + '" fill="none" stroke="var(--ink2)" stroke-width="2" stroke-dasharray="6 5" stroke-linecap="round"/>';
+      const f = P[P.length - 1]; g += '<text class="end" x="' + (f[0] + 7).toFixed(1) + '" y="' + (f[1] + 4).toFixed(1) + '">' + fmt(s.pts[s.pts.length - 1].y) + '</text>';
+      continue;
+    }
+    if (cfg.area && traces.filter(t => !t.dash).length === 1 && P.length > 1) g += '<path d="' + dpath + 'L' + P[P.length - 1][0].toFixed(1) + ',' + (H - m.b) + 'L' + P[0][0].toFixed(1) + ',' + (H - m.b) + 'Z" fill="' + s.color + '" opacity=".1"/>';
+    if (P.length > 1) g += '<path d="' + dpath + '" fill="none" stroke="' + s.color + '" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>';
+    if (P.length <= 16) for (const q of P.slice(0, -1)) g += '<circle class="dot" cx="' + q[0].toFixed(1) + '" cy="' + q[1].toFixed(1) + '" r="3.5" fill="' + s.color + '"/>';
+    const e = P[P.length - 1];
+    g += '<circle class="dot" cx="' + e[0].toFixed(1) + '" cy="' + e[1].toFixed(1) + '" r="5" fill="' + s.color + '"/><text class="end" x="' + (e[0] + 9).toFixed(1) + '" y="' + (e[1] + 4).toFixed(1) + '">' + fmt(s.pts[s.pts.length - 1].y) + '</text>';
+  }
+  g += '<line class="cross" y1="' + m.t + '" y2="' + (H - m.b) + '" visibility="hidden"/><rect class="hit" x="' + m.l + '" y="0" width="' + (W - m.l - m.r) + '" height="' + H + '" fill="transparent"/>';
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); svg.setAttribute('role', 'img'); svg.setAttribute('tabindex', '0'); svg.setAttribute('aria-label', cfg.label || 'Graphique');
+  svg.innerHTML = g; el.appendChild(svg);
+  if (ser.length > 1) { const lg = document.createElement('div'); lg.className = 'legend'; for (const s of ser) { const sp = document.createElement('span'); const k = document.createElement('i'); if (s.dash) k.className = 'tir'; else k.style.background = s.line === false ? 'var(--base)' : s.color; sp.appendChild(k); sp.appendChild(document.createTextNode(s.name)); lg.appendChild(sp); } el.appendChild(lg); }
+  let idx = -1; const cross = $('.cross', svg);
+  const montrer = i => {
+    idx = clamp(i, 0, xs.length - 1); const x = xs[idx], px = X(x);
+    cross.setAttribute('x1', px); cross.setAttribute('x2', px); cross.setAttribute('visibility', 'visible');
+    infobulle(el, px / W * el.clientWidth, ser.map(s => { const p = s.pts.find(q => q.x === x); return p ? { c: s.dash ? 'var(--ink2)' : s.line === false ? 'var(--base)' : s.color, v: fmt(p.y) + (cfg.unit ? ' ' + cfg.unit : ''), n: s.name } : null; }).filter(Boolean), fmtJ(isoOf(new Date(x * 864e5)), { weekday: 'short', day: 'numeric', month: 'short' }));
+  };
+  const cacher = () => { cross.setAttribute('visibility', 'hidden'); const t = $('.tip', el); if (t) t.remove(); idx = -1; };
+  const proche = ev => { const r = svg.getBoundingClientRect(), vx = (ev.clientX - r.left) / r.width * W; let b = 0, bd = 1e9; xs.forEach((x, i) => { const d = Math.abs(X(x) - vx); if (d < bd) { bd = d; b = i; } }); montrer(b); };
+  svg.addEventListener('pointermove', proche); svg.addEventListener('pointerdown', proche); svg.addEventListener('pointerleave', ev => { if (ev.pointerType === 'mouse') cacher(); });
+  svg.addEventListener('blur', cacher);
+  svg.addEventListener('keydown', ev => { if (ev.key === 'ArrowRight') { montrer(idx < 0 ? xs.length - 1 : idx + 1); ev.preventDefault(); } else if (ev.key === 'ArrowLeft') { montrer(idx < 0 ? xs.length - 1 : idx - 1); ev.preventDefault(); } else if (ev.key === 'Escape') cacher(); });
+  tableVue(el, ['Date'].concat(ser.map(s => s.name + (cfg.unit ? ' (' + cfg.unit + ')' : ''))), xs.slice().reverse().map(x => [fmtJ(isoOf(new Date(x * 864e5)), { day: 'numeric', month: 'short', year: 'numeric' })].concat(ser.map(s => { const p = s.pts.find(q => q.x === x); return p ? fmt(p.y) : ''; }))));
+}
+/* Barres par jour, avec une ligne de repère (la cible). items : [{label, v, long}] */
+function barChart(el, cfg) {
+  el.textContent = '';
+  const it = cfg.items, W = Math.max(240, el.clientWidth || 328), H = cfg.h || 170, m = { l: 40, r: 14, t: 16, b: 24 };
+  const max = Math.max(...it.map(i => i.v || 0), cfg.ref ? cfg.ref.y : 0) * 1.14 || 1;
+  const Y = v => m.t + (1 - v / max) * (H - m.t - m.b), pas = (W - m.l - m.r) / it.length, bw = Math.min(24, pas - 6);
+  let g = '';
+  for (const t of ticksY(0, max, 3)) g += '<line class="gr" x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + Y(t).toFixed(1) + '" y2="' + Y(t).toFixed(1) + '"/><text x="' + (m.l - 7) + '" y="' + (Y(t) + 4).toFixed(1) + '" text-anchor="end">' + nf(t) + '</text>';
+  it.forEach((i, n) => {
+    const cx = m.l + pas * (n + 0.5), y = Y(i.v || 0), b = H - m.b;
+    if (i.v > 0) { const r = Math.min(4, (b - y) / 2); g += '<path d="M' + (cx - bw / 2).toFixed(1) + ',' + b + 'V' + (y + r).toFixed(1) + 'q0,-' + r + ' ' + r + ',-' + r + 'h' + (bw - 2 * r).toFixed(1) + 'q' + r + ',0 ' + r + ',' + r + 'V' + b + 'Z" fill="' + cfg.color + '"/>'; }
+    g += '<text x="' + cx.toFixed(1) + '" y="' + (H - 6) + '" text-anchor="middle">' + esc(i.label) + '</text><rect class="hit" data-n="' + n + '" x="' + (cx - pas / 2).toFixed(1) + '" y="0" width="' + pas.toFixed(1) + '" height="' + (H - m.b) + '" fill="transparent"/>';
+  });
+  g += '<line class="ax" x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + (H - m.b) + '" y2="' + (H - m.b) + '"/>';
+  if (cfg.ref) g += '<line class="ref" x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + Y(cfg.ref.y).toFixed(1) + '" y2="' + Y(cfg.ref.y).toFixed(1) + '"/><text x="' + (W - m.r) + '" y="' + (Y(cfg.ref.y) - 5).toFixed(1) + '" text-anchor="end">' + esc(cfg.ref.label) + '</text>';
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); svg.setAttribute('role', 'img'); svg.setAttribute('tabindex', '0'); svg.setAttribute('aria-label', cfg.label || 'Graphique');
+  svg.innerHTML = g; el.appendChild(svg);
+  let idx = -1;
+  const montrer = n => { idx = clamp(n, 0, it.length - 1); const i = it[idx]; infobulle(el, (m.l + pas * (idx + 0.5)) / W * el.clientWidth, [{ v: i.v ? nf(Math.round(i.v)) + ' ' + cfg.unit : 'rien de noté', n: '' }], i.long); };
+  const cacher = () => { const t = $('.tip', el); if (t) t.remove(); idx = -1; };
+  const sur = ev => { const r = ev.target.closest('.hit'); if (r) montrer(+r.dataset.n); };
+  svg.addEventListener('pointermove', sur); svg.addEventListener('pointerdown', sur); svg.addEventListener('pointerleave', ev => { if (ev.pointerType === 'mouse') cacher(); }); svg.addEventListener('blur', cacher);
+  svg.addEventListener('keydown', ev => { if (ev.key === 'ArrowRight') { montrer(idx + 1); ev.preventDefault(); } else if (ev.key === 'ArrowLeft') { montrer(idx < 0 ? it.length - 1 : idx - 1); ev.preventDefault(); } else if (ev.key === 'Escape') cacher(); });
+  tableVue(el, ['Jour', cfg.name + ' (' + cfg.unit + ')'], it.slice().reverse().map(i => [i.long, i.v ? nf(Math.round(i.v)) : 'rien de noté']));
+}
+
+/* =====================================================================
+   Première ouverture
+   ===================================================================== */
+function viewBienvenue() {
+  const an = new Date().getFullYear();
+  return '<section class="welcome"><h2>Bienvenue</h2><p class="sub" style="margin-top:6px;max-width:60ch">Quelques repères pour calculer tes cibles. Tout reste modifiable ensuite, et tes données ' + (AUTONOME ? 'restent sur ce téléphone.' : 'ne sont visibles que par toi.') + '</p>'
+    + '<form data-f="bienvenue">' + fld('prenom', 'Prénom (facultatif)', '') + '<div class="grid2">' + sel('sexe', 'Sexe', 'h', [['h', 'Homme'], ['f', 'Femme']]) + fld('naissance', 'Année de naissance', '', { mode: 'numeric', ph: String(an - 30) }) + '</div>'
+    + '<div class="grid2">' + fld('taille', 'Taille (cm)', '', { mode: 'numeric', ph: '170' }) + fld('poids', 'Poids actuel (kg)', '', { mode: 'decimal', ph: '80,0' }) + '</div>'
+    + fld('obj', 'Poids visé (kg, facultatif)', '', { mode: 'decimal' })
+    + '<button class="btn wide" style="margin-top:10px">Créer mon carnet</button></form>'
+    + (Sync.mode === 'local' ? '<p class="hint" style="margin-top:22px">Tu as déjà un carnet ailleurs ?</p><div class="acts" style="margin-top:8px"><button class="btn line" data-a="importer">Importer une sauvegarde</button></div>' : '') + '</section>';
+}
+FORMS.bienvenue = f => {
+  const v = { prenom: f.prenom.value.trim().slice(0, 30), sexe: f.sexe.value, naissance: num(f.naissance.value), taille: num(f.taille.value), poids: num(f.poids.value), obj: num(f.obj.value) };
+  const an = new Date().getFullYear();
+  if (!v.naissance || v.naissance < an - 100 || v.naissance > an - 14) return toast('Indique une année de naissance valide.');
+  if (!v.taille || v.taille < 120 || v.taille > 230) return toast('Indique ta taille en centimètres.');
+  if (!v.poids || v.poids < 35 || v.poids > 300) return toast('Indique ton poids en kilos.');
+  if (!canWrite()) return toast('Tes données se chargent. Réessaie dans un instant.');
+  mutate('body', b => { b.m = b.m || {}; b.m[TODAY] = { p: v.poids }; }, { quiet: true });
+  mutate('profile', p => Object.assign(p, { v: 1, prenom: v.prenom, sexe: v.sexe, naissance: v.naissance, taille: v.taille, activite: 'assis', jours: {}, rythme: 'progressif', adj: 0, adjLog: [], obj: { poids: v.obj || null }, prefs: '', eau: 2500, suivi: { whey: true, crea: true }, famille: 1, marges: {}, repos: 90, depart: TODAY }));
+};
+
+/* =====================================================================
+   Accueil
+   ===================================================================== */
+function deltaTxt(d, dec, unite, bonSens, marge) {
+  if (d == null) return '';
+  const nul = Math.abs(d) < Math.pow(10, -dec) / 2, bon = nul || !bonSens || Math.abs(d) <= (marge || 0) + 1e-9 ? null : (d < 0) === (bonSens === 'bas');
+  return '<span class="pill ' + (bon == null ? 't-info' : bon ? 't-ok' : 't-warn') + '">' + ic(nul ? 'equal' : d < 0 ? 'trending-down' : 'trending-up') + '<span class="num">' + sgn(d, dec) + ' ' + unite + '</span></span>';
+}
+const liste = a => (a.length > 1 ? a.slice(0, -1).join(', ') + ' et ' + a[a.length - 1] : a[0] || '');
+
+/* La case du jour : ce qu'il reste à manger, en grand, puis les trois jauges. */
+function caseDuJour(d, type, tot, cj) {
+  const reste = Math.round(cj.k - tot.k), pct = clamp(tot.k / cj.k * 100, 0, 100);
+  return '<section class="today"><div class="today-a"><i class="today-fx" aria-hidden="true"></i><div class="today-h"><span class="plate">' + (type === 'repos' ? 'Jour de repos' : 'Jour de séance ' + TYPES_L[type]) + '</span><button class="chip" data-a="type" data-d="' + d + '">Changer' + ic('chevron-down', 's') + '</button></div>'
+    + '<p class="today-n"><b class="fig num">' + nf(Math.abs(reste)) + '</b><span class="plate">' + (reste >= 0 ? 'kcal restantes' : 'kcal au-dessus de la cible') + '</span></p>'
+    + '<span class="meter thick" style="--c:var(--yellow);--v:' + pct.toFixed(1) + '" role="img" aria-label="Énergie : ' + nf(Math.round(tot.k)) + ' sur ' + nf(cj.k) + ' kcal"><i></i></span>'
+    + '<p class="today-s"><span class="plate num" style="font-size:13px;font-weight:700">' + nf(Math.round(tot.k)) + ' mangées sur ' + nf(cj.k) + '</span></p></div>'
+    + '<div class="today-b">' + meterRow('Protéines', tot.p, cj.p, 'g', 'var(--s1)') + meterRow('Glucides', tot.g, cj.g, 'g', 'var(--s2)') + meterRow('Lipides', tot.l, cj.l, 'g', 'var(--s3)') + '</div>' + resteBloc(d) + '</section>';
+}
+
+/* Après ce qui a été noté aujourd'hui : ce qu'il reste, et les repas à venir adaptés si besoin. */
+function resteBloc(d) {
+  if (d !== TODAY || !TG) return '';
+  const day = S.days[d], cj = cibleJour(TG, typeOf(d)), pj = planJour(d), r = resteDuJour(day, pj, cj);
+  if (r.cas === 'debut') return '';
+  const noms = liste(r.aVenir.map(s => SLOTS_L[s].toLowerCase())), plusieurs = r.aVenir.length > 1, adapte = !!(day && day.aj && pj.aj);
+  let t, p, corps = '';
+  if (r.cas === 'fini') {
+    if (r.reste >= -60) { t = 'Journée bouclée'; p = r.reste > 150 ? 'Il te reste ' + nf(Math.round(r.reste)) + ' kcal. Si tu as encore faim, un fruit ou un skyr passent sans problème.' : 'Tu termines dans ta cible.'; }
+    else { t = 'Journée au-dessus de la cible'; p = 'Tu dépasses de ' + nf(r.depasse) + ' kcal. Rien à rattraper : un jour au-dessus ne change pas la tendance. Reprends simplement ton plan demain.'; }
+  } else if (r.cas === 'ok' || r.cas === 'marge') {
+    t = 'Pour finir la journée';
+    p = 'Il te reste ' + nf(Math.round(r.reste)) + ' kcal et ' + (plusieurs ? 'tes repas à venir (' + noms + ') en comptent ' : 'ton ' + noms + ' en compte ') + nf(Math.round(r.prevu)) + '. '
+      + (r.cas === 'marge' ? 'Tu gardes environ ' + nf(Math.round(r.reste - r.prevu)) + ' kcal de marge : un fruit ou un skyr en plus si tu as faim.' : r.prevu - r.reste > 20 ? 'Tu termines dans ta cible, à ' + nf(Math.round(r.prevu - r.reste)) + ' kcal près.' : 'Tu termines dans ta cible.');
+  } else {
+    t = r.cas === 'ajuste' ? 'Ce que tu peux encore manger' : 'Journée un peu au-dessus';
+    p = (r.reste > 0 ? 'Il te reste ' + nf(Math.round(r.reste)) + ' kcal pour ' + (plusieurs ? 'tes repas à venir (' + noms + '), qui en comptent ' : 'ton ' + noms + ', qui en compte ') + nf(Math.round(r.prevu)) + '. ' : 'Ta cible du jour est atteinte, et il reste ' + (plusieurs ? 'des repas prévus (' + noms + '). ' : 'ton ' + noms + '. '))
+      + (r.cas === 'ajuste' ? 'Avec des féculents allégés, tu termines dans ta cible' + (r.depasse > 20 ? ', à ' + nf(r.depasse) + ' kcal près' : '') + ', sans toucher aux protéines ni aux légumes.' : (r.aj ? 'Même avec des féculents allégés, la' : 'La') + ' journée finira environ ' + nf(r.depasse) + ' kcal au-dessus. Ce n’est pas grave : garde tes repas, sans en sauter, et reprends ton plan demain.');
+    if (r.lignes.length) corps += '<ul>' + r.lignes.map(l => '<li>' + SLOTS_L[l.s] + ' : ' + (l.apres > 0 ? esc(F[l.f].n.toLowerCase()) + ', ' + esc(qtyText(l.f, l.apres)) + ' au lieu de ' + esc(qtyText(l.f, l.avant)) : 'sans ' + esc(F[l.f].n.toLowerCase()) + ' cette fois (' + esc(qtyText(l.f, l.avant)) + ' prévu)') + '</li>').join('') + '</ul>';
+    if (r.aj) corps += '<div class="acts"><button class="btn sm" data-a="aj-ok">Adapter mes repas</button></div>';
+  }
+  if (r.aVenir.length && r.protReste > 25) p += ' Il te manque encore ' + nf(Math.round(r.protReste)) + ' g de protéines : garde la viande, les œufs ou le skyr de tes repas.';
+  if (adapte) corps += '<p>' + pill('ok', 'Portions adaptées à ce que tu as noté') + ' <button class="link" data-a="aj-raz">Revenir aux portions prévues</button></p>';
+  return '<div class="today-c"><h3>' + t + '</h3><p>' + p + '</p>' + corps + '</div>';
+}
+ACTIONS['aj-ok'] = () => {
+  const d = TODAY, r = resteDuJour(S.days[d], planJour(d), cibleJour(TG, typeOf(d))); if (!r.aj) return;
+  if (mutate('days/' + d, day => { day.aj = Object.assign({}, day.aj, r.aj); })) toast('Repas adaptés');
+};
+ACTIONS['aj-raz'] = () => { if (mutate('days/' + TODAY, day => { delete day.aj; })) toast('Portions prévues rétablies'); };
+
+/* Rang de régularité */
+function ligneRang(label, val, sur, txt, color) {
+  return '<div class="mrow"><div class="mrow-h"><span><i class="sw" style="background:' + color + '"></i>' + label + '</span><span class="num">' + txt + '</span></div><span class="meter" style="--c:' + color + ';--v:' + (sur ? clamp(val / sur * 100, 0, 100) : 0).toFixed(1) + '" role="img" aria-label="' + label + ' : ' + txt.replace(/<[^>]+>/g, '') + '"><i></i></span></div>';
+}
+function semaineRangHtml(s) {
+  return ligneRang('Jours notés', s.j, 7, '<b>' + s.j + '</b> sur 7', 'var(--s1)') + ligneRang('Séances', s.s, s.n, '<b>' + s.s + '</b> sur ' + s.n, 'var(--s2)') + ligneRang('Pesée de la semaine', s.p, 1, s.p ? '<b>faite</b>' : 'à faire', 'var(--s3)');
+}
+function rangBloc() {
+  const r = RANG, pop = rangMonte; rangMonte = false;
+  return '<section class="sec"><div class="sec-h"><h2>Rang</h2><button class="link" data-a="rang">Les règles</button></div>'
+    + '<button class="rank" data-a="rang" aria-label="Rang ' + r.lettre + ', ' + nf(r.total) + ' points. Voir le détail"><span class="stamp r-' + r.lettre + (pop ? ' pop' : '') + '" aria-hidden="true"><b>' + r.lettre + '</b></span><span class="rank-m"><span class="row-t">Rang ' + r.lettre + ' <small class="sub num" style="font-style:normal;font-weight:600">' + nf(r.total) + ' points</small></span>'
+    + '<span class="meter" style="--c:var(--orange);--v:' + r.pct.toFixed(1) + '"><i></i></span><span class="sub num">' + (r.suivant ? 'Encore ' + nf(r.suivant.manque) + ' points avant le rang ' + r.suivant.lettre : 'Le plus haut rang. Tu peux être fier de ta régularité.') + '</span></span></button>'
+    + '<div class="mlist" style="margin-top:4px">' + semaineRangHtml(r.semaine) + '</div><p class="hint num" style="margin-top:10px">Cette semaine : ' + r.semaine.pts + ' points sur 100.</p></section>';
+}
+ACTIONS.rang = () => openSheet('rang');
+SHEETS.rang = () => {
+  const r = RANG || rangEtat(S, TODAY), s = r.semaine;
+  let h = '<span class="stamp xl pop r-' + r.lettre + '" aria-hidden="true"><b>' + r.lettre + '</b></span><p style="text-align:center"><b class="big num">' + nf(r.total) + '</b> points</p>'
+    + '<p class="sub num" style="text-align:center;margin-top:2px">' + (r.suivant ? 'Encore ' + nf(r.suivant.manque) + ' points avant le rang ' + r.suivant.lettre : 'Le plus haut rang') + '</p>';
+  h += '<div class="ladder" role="img" aria-label="Échelle des rangs : ' + RANGS.map(x => x[0] + ' à ' + x[1] + ' points').join(', ') + '">' + RANGS.map((x, i) => '<span class="' + (i <= r.idx ? 'fait r-' + x[0] : '') + (i === r.idx ? ' ici' : '') + '"><b>' + x[0] + '</b>' + nf(x[1]) + '</span>').join('') + '</div>';
+  h += '<h3 style="margin-top:20px">Cette semaine</h3><div class="mlist" style="margin-top:10px">' + semaineRangHtml(s) + '</div><p class="hint num" style="margin-top:10px">' + s.pts + ' points sur 100 pour l’instant.</p>';
+  h += '<h3 style="margin-top:20px">Les règles</h3><p style="margin-top:6px;max-width:62ch">Chaque semaine rapporte jusqu’à 100 points : 6 par jour où tu notes au moins deux repas, 38 pour tes séances prévues, 20 pour une pesée. Les points s’additionnent d’une semaine à l’autre.</p>'
+    + '<p style="margin-top:8px;max-width:62ch">Le rang récompense la régularité, jamais la vitesse. Un écart noté compte autant qu’un repas du plan, et manger moins ou perdre plus vite ne rapporte rien.</p>';
+  return { t: 'Rang de régularité', h, f: '<button class="btn" data-a="close">Fermer</button>' };
+};
+
+VIEWS.accueil = () => {
+  const d = TODAY, type = typeOf(d), cj = cibleJour(TG, type), day = S.days[d], tot = totalJour(day);
+  const lw = latestWeight(S.body), st = depart('p'), obj = (S.profile.obj || {}).poids, tr = tendance(serie(S.body, 'p'), d, 21), plan = TG.plan;
+  let h = caseDuJour(d, type, tot, cj);
+  h += '<section class="sec" style="margin-top:26px"><div class="sec-h"><h2>Eau et compléments</h2></div>' + eauBloc(d, day, cj) + suppBloc(d, day, tot) + '</section>';
+
+  /* À suivre : prochain repas prévu et séance du jour */
+  const pj = planJour(d), meals = (day && day.meals) || {};
+  const hh = new Date().getHours() + new Date().getMinutes() / 60, rang = hh < 10.5 ? 0 : hh < 15 ? 1 : hh < 18.5 ? 2 : 3;
+  const prochain = SLOTS.slice(rang).concat(SLOTS.slice(0, rang)).find(s => !(meals[s] && meals[s].length));
+  h += '<section class="sec"><div class="sec-h"><h2>À suivre</h2><button class="link" data-a="go" data-tab="repas" data-sub="journal">Ouvrir le journal</button></div><div class="rows">';
+  if (prochain && pj.slots[prochain]) {
+    const sl = pj.slots[prochain];
+    h += '<div class="plan"><button class="plan-n" data-a="recette" data-j="' + jourKey(d) + '" data-s="' + prochain + '" data-d="' + d + '"><span class="sub">' + SLOTS_L[prochain] + ' prévu' + (sl.aj ? ', portions adaptées' : '') + '</span><span class="row-t">' + esc(sl.meal.n) + '</span><span class="sub num">' + nf(Math.round(sl.tot.k)) + ' kcal, ' + nf(Math.round(sl.tot.p)) + ' g de protéines</span></button><button class="btn sm" data-a="mange" data-d="' + d + '" data-s="' + prochain + '">Mangé</button></div>'
+      + '<div class="plan"><div class="row-m"><span class="sub">Tu as mangé autre chose ?</span></div><button class="btn sm line" data-a="ajout" data-d="' + d + '" data-s="' + prochain + '">' + ic(aiImg() ? 'camera' : 'pencil', 's') + 'Noter un écart</button></div>';
+  } else h += '<div class="row"><div class="row-m"><span class="row-t">Les quatre repas du jour sont notés</span><span class="sub">Ajoute un extra depuis le journal si besoin.</span></div></div>';
+  const br = brouillon(), faite = Object.values(S.workouts).some(w => w.done && w.date === d);
+  if (br) h += '<div class="plan"><div class="row-m"><span class="sub">Séance en cours</span><span class="row-t">' + TYPES_L[br.type] + '</span></div><button class="btn sm" data-a="go" data-tab="sport" data-sub="seance">Reprendre</button></div>';
+  else if (type !== 'repos' && !faite) h += '<div class="plan"><div class="row-m"><span class="sub">Séance du jour</span><span class="row-t">' + TYPES_L[type] + '</span><span class="sub">' + pl(((S.program && S.program[type]) || []).length, 'exercice', 'exercices') + ' au programme</span></div><button class="btn sm" data-a="seance-go" data-t="' + type + '">Démarrer</button></div>';
+  else if (faite) h += '<div class="row"><div class="row-m"><span class="row-t">Séance du jour faite</span></div>' + pill('ok', 'notée') + '</div>';
+  h += '</div></section>';
+
+  h += rangBloc();
+
+  /* Objectif : poids, plan daté, mètre ruban */
+  h += '<section class="sec"><div class="sec-h"><h2>Objectif</h2><button class="link" data-a="objectifs">' + (obj ? 'Modifier' : 'Fixer un objectif') + '</button></div>';
+  h += '<div class="goal-n"><div><span class="lbl">Poids</span><div class="big num">' + nf(lw.v, 1) + '<small>kg</small></div><span class="sub">pesée du ' + fmtJ(lw.d) + '</span></div><dl class="hero-k">';
+  h += '<div><dt>Depuis le ' + fmtJ(st.d) + '</dt><dd class="num">' + (lw.d === st.d ? 'point de départ' : sgn(lw.v - st.v, 1) + ' kg') + '</dd></div>';
+  if (obj) h += '<div><dt>Jusqu’à l’objectif</dt><dd class="num">' + (Math.abs(lw.v - obj) < 0.05 ? 'atteint' : nf(Math.abs(lw.v - obj), 1) + ' kg') + '</dd></div>';
+  h += '<div><dt>Tendance</dt><dd class="num">' + (tr ? sgn(tr.semaine, 1) + ' kg par semaine' : 'lisible dès 4 pesées') + '</dd></div></dl></div>';
+  h += '<div class="tape" data-tape="poids"></div>';
+  if (plan && !plan.atteint && !plan.passe) h += '<p class="sub num" style="margin-top:4px">Plan : ' + nf(plan.cible, 1) + ' kg le ' + fmtJ(plan.fin, { day: 'numeric', month: 'long', year: 'numeric' }) + ', soit ' + nf(TG.parSemaine, 2) + ' kg par semaine' + (plan.limite ? ' (rythme plafonné)' : '') + '.</p>';
+  if (serie(S.body, 'p').length > 1 || (plan && !plan.passe)) h += '<div class="chart" data-chart="poids-accueil" style="margin-top:10px"></div>';
+  h += '<div class="acts"><button class="btn" data-a="mesure">Noter une pesée</button></div></section>';
+
+  /* Composition */
+  const bl = bilans(S.body), b = bl[bl.length - 1], bp = bl[bl.length - 2], ta = serie(S.body, 't'), tl = ta[ta.length - 1], tp = ta[ta.length - 2], MG = Object.assign({}, MARGES, S.profile.marges || {});
+  h += '<section class="sec"><div class="sec-h"><h2>Composition</h2><button class="link" data-a="go" data-tab="corps" data-sub="suivi">Voir le suivi</button></div>';
+  if (b) {
+    const quand = bp ? 'depuis le ' + fmtJ(bp.d) : 'bilan du ' + fmtJ(b.d);
+    h += '<div class="tiles"><button class="tile" data-a="go" data-tab="corps" data-sub="bilans"><span class="lbl">Masse grasse</span><b class="num">' + nf(b.mg, 1) + '<small> kg</small></b><span class="sub num">' + (b.tg != null ? nf(b.tg, 1) + ' %' : '') + '</span>' + (bp ? deltaTxt(b.mg - bp.mg, 1, 'kg', 'bas', MG.mg) : '') + '</button>'
+      + '<button class="tile" data-a="go" data-tab="corps" data-sub="bilans"><span class="lbl">Muscle</span><b class="num">' + nf(b.mm, 1) + '<small> kg</small></b><span class="sub">' + quand + '</span>' + (bp ? deltaTxt(b.mm - bp.mm, 1, 'kg', 'haut', MG.mm) : '') + '</button>'
+      + '<button class="tile" data-a="' + (tl ? 'go' : 'mesure') + '" data-tab="corps"><span class="lbl">Tour de taille</span>' + (tl ? '<b class="num">' + nf(tl.v, 1) + '<small> cm</small></b><span class="sub">le ' + fmtJ(tl.d) + '</span>' + (tp ? deltaTxt(tl.v - tp.v, 1, 'cm', 'bas') : '') : '<b>à mesurer</b><span class="sub">au niveau du nombril</span>') + '</button></div>';
+  } else h += '<p class="empty">Ajoute ton premier bilan de composition corporelle pour suivre la graisse et le muscle séparément.</p><div class="acts"><button class="btn line" data-a="go" data-tab="corps" data-sub="bilans">Ajouter un bilan</button></div>';
+  h += '</section>';
+
+  const an = analyse(S, d), c = an.cartes[0];
+  h += '<section class="sec"><div class="sec-h"><h2>Coach</h2></div><div class="bulle"><button class="note" data-a="go" data-tab="coach"><span class="' + TON[c.ton][1] + '">' + ic(TON[c.ton][0]) + '</span><b>' + esc(c.titre) + '</b><p>' + esc(c.texte) + '</p></button></div></section>';
+  return h;
+};
+
+/* Type de jour (repos, Push, Pull) pour une date */
+ACTIONS.type = el => openSheet('type', { d: el.dataset.d });
+SHEETS.type = s => {
+  const cur = typeOf(s.d);
+  return { t: 'Quel jour est-ce ?', h: '<p class="sub" style="padding:8px 0">Les jours de séance, la cible monte de 200 kcal et la collation se place autour de l’entraînement.</p>'
+    + ['repos', 'push', 'pull'].map(t => '<button class="opt" data-a="type-set" data-t="' + t + '" aria-pressed="' + (cur === t) + '"><span class="row-m"><span class="row-t">' + (t === 'repos' ? 'Jour de repos' : 'Séance ' + TYPES_L[t]) + '</span><span class="sub num">' + nf(cibleJour(TG, t).k) + ' kcal</span></span>' + (cur === t ? ic('check') : '') + '</button>').join('') };
+};
+ACTIONS['type-set'] = el => { const d = SHEET.d, t = el.dataset.t; closeSheet(true); mutate('days/' + d, day => { day.type = t; }); };
+
+/* =====================================================================
+   INTERFACE (2/3) : repas (journal, menus, courses)
+   ===================================================================== */
+VIEWS.repas = () => seg('repas', [['journal', 'Journal'], ['menus', 'Menus'], ['courses', 'Courses']]) + ({ journal: vJournal, menus: vMenus, courses: vCourses }[UI.repas] || vJournal)();
+
+function facts(t) {
+  return '<div class="facts"><div class="kv"><b>Énergie</b><b class="num">' + nf(Math.round(t.k)) + ' kcal</b></div><div class="kv"><span>Protéines</span><span class="num">' + nf(Math.round(t.p)) + ' g</span></div>'
+    + '<div class="kv"><span>Glucides</span><span class="num">' + nf(Math.round(t.g)) + ' g</span></div><div class="kv"><span>Lipides</span><span class="num">' + nf(Math.round(t.l)) + ' g</span></div></div>';
+}
+const typeChip = (d, type) => '<button class="chip" data-a="type" data-d="' + d + '">' + (type === 'repos' ? 'Jour de repos' : 'Jour ' + TYPES_L[type]) + ic('chevron-down', 's') + '</button>';
+
+/* ---------- Journal ---------- */
+function slotBloc(d, s, items, sl) {
+  const k = items.reduce((a, it) => a + (it.k || 0) * (it.x || 1), 0);
+  let h = '<article class="slot"><header><h3>' + SLOTS_L[s] + '</h3>' + (items.length ? '<span class="sub num">' + nf(Math.round(k)) + ' kcal</span>' : '') + '</header>';
+  for (const it of items) {
+    const x = it.x || 1, fr = fracText(x, 0.02);
+    h += '<button class="item" data-a="item" data-d="' + d + '" data-s="' + s + '" data-i="' + esc(it.id) + '">' + ic('check', 's') + '<span>' + esc(it.n) + (x !== 1 ? ' <small class="sub">× ' + (fr ? fr.t : fv(x)) + '</small>' : '') + '</span><span class="num sub">' + nf(Math.round((it.p || 0) * x)) + ' g prot.</span><span class="num">' + nf(Math.round((it.k || 0) * x)) + ' kcal</span></button>';
+  }
+  if (!items.length && sl) h += '<div class="plan"><button class="plan-n" data-a="recette" data-j="' + jourKey(d) + '" data-s="' + s + '" data-d="' + d + '"><span class="row-t">' + esc(sl.meal.n) + '</span><span class="sub num">' + (sl.aj ? 'Portions adaptées : ' : 'Prévu : ') + nf(Math.round(sl.tot.k)) + ' kcal, ' + nf(Math.round(sl.tot.p)) + ' g de protéines</span></button><button class="btn sm" data-a="mange" data-d="' + d + '" data-s="' + s + '">Mangé</button></div>';
+  h += '<button class="link" data-a="ajout" data-d="' + d + '" data-s="' + s + '">' + (s === 'extra' ? 'Ajouter un extra' : items.length ? 'Ajouter autre chose' : 'J’ai mangé autre chose') + '</button></article>';
+  return h;
+}
+function ressenti(d, day) {
+  const ci = (day && day.ci) || {};
+  const q = [['f', 'Faim', 'aucune', 'constante'], ['e', 'Énergie', 'à plat', 'en pleine forme'], ['r', 'Récupération et sommeil', 'mauvais', 'excellents']];
+  return '<section class="sec"><div class="sec-h"><h2>Ressenti du jour</h2></div><p class="hint">Facultatif. Le coach s’en sert pour ajuster tes apports.</p>'
+    + q.map(x => '<div class="f"><span class="flabel">' + x[1] + ' <small class="sub">de 1 (' + x[2] + ') à 5 (' + x[3] + ')</small></span><div class="dots" role="group" aria-label="' + x[1] + '">'
+      + [1, 2, 3, 4, 5].map(n => '<button data-a="ci" data-d="' + d + '" data-k="' + x[0] + '" data-n="' + n + '" aria-pressed="' + (ci[x[0]] === n) + '">' + n + '</button>').join('') + '</div></div>').join('') + '</section>';
+}
+function vJournal() {
+  const d = UI.jour || TODAY, type = typeOf(d), cj = cibleJour(TG, type), day = S.days[d], tot = totalJour(day), pj = planJour(d), meals = (day && day.meals) || {};
+  const titre = d === TODAY ? 'Aujourd’hui' : d === addDays(TODAY, -1) ? 'Hier' : d === addDays(TODAY, 1) ? 'Demain' : cap(fmtJ(d, { weekday: 'long' }));
+  let h = '<div class="dnav"><button class="ibtn" data-a="jour" data-n="-1" aria-label="Jour précédent">' + ic('chevron-left') + '</button><button class="dnav-c" data-a="jour-auj" aria-label="Revenir à aujourd’hui"><b>' + titre + '</b><span class="sub">' + fmtJ(d, { day: 'numeric', month: 'long' }) + '</span></button><button class="ibtn" data-a="jour" data-n="1" aria-label="Jour suivant"' + (d >= addDays(TODAY, 7) ? ' disabled' : '') + '>' + ic('chevron-right') + '</button></div>';
+  const rb = resteBloc(d);
+  h += '<section class="sec" style="margin-top:8px"><div class="sec-h"><h2>Apports</h2>' + typeChip(d, type) + '</div>' + apports(tot, cj) + (rb ? '<div class="reste">' + rb + '</div>' : '') + '</section>';
+  h += '<section class="sec"><div class="sec-h"><h2>Repas</h2></div><div class="rows">';
+  for (const s of SLOTS) h += slotBloc(d, s, meals[s] || [], pj.slots[s]);
+  h += slotBloc(d, 'extra', meals.extra || [], null) + '</div></section>';
+  h += '<section class="sec"><div class="sec-h"><h2>Eau et compléments</h2></div>' + eauBloc(d, day, cj) + suppBloc(d, day, tot) + '</section>';
+  return h + ressenti(d, day);
+}
+const joursVus = new Set();
+async function chargerJour(d) {
+  if (Sync.mode !== 'cloud' || !Sync.synced || S.days[d] || joursVus.has(d) || d > addDays(TODAY, -60)) return;
+  joursVus.add(d);
+  try { const snap = await refOf('days/' + d).get(); if (snap.exists && !Sync.dirty.has('days/' + d)) { S.days[d] = clone(snap.data()); scheduleRender(); } } catch (e) { joursVus.delete(d); }
+}
+ACTIONS.jour = el => { const d = addDays(UI.jour || TODAY, +el.dataset.n); if (d > addDays(TODAY, 7)) return; UI.jour = d === TODAY ? null : d; chargerJour(d); render(); };
+ACTIONS['jour-auj'] = () => { UI.jour = null; render(); };
+ACTIONS.ci = el => mutate('days/' + el.dataset.d, day => { day.ci = day.ci || {}; const n = +el.dataset.n; if (day.ci[el.dataset.k] === n) delete day.ci[el.dataset.k]; else day.ci[el.dataset.k] = n; });
+
+function itemDuCreneau(sl) {
+  const w = sl.ing.filter(i => i.f === 'whey').reduce((a, i) => a + i.q / 30, 0);
+  const it = { id: newId(), n: sl.meal.n, k: Math.round(sl.tot.k), p: +sl.tot.p.toFixed(1), g: +sl.tot.g.toFixed(1), l: +sl.tot.l.toFixed(1), x: 1, mid: sl.meal.id };
+  if (w) it.w = +w.toFixed(2);
+  return it;
+}
+ACTIONS.mange = el => {
+  const d = el.dataset.d, s = el.dataset.s, sl = planJour(d).slots[s]; if (!sl) return;
+  if (SHEET) closeSheet(true);
+  if (mutate('days/' + d, day => { day.meals = day.meals || {}; (day.meals[s] = day.meals[s] || []).push(itemDuCreneau(sl)); })) toast(SLOTS_L[s] + ' noté');
+};
+
+/* Élément du journal : portion, retrait */
+ACTIONS.item = el => openSheet('item', { d: el.dataset.d, s: el.dataset.s, i: el.dataset.i });
+function itemCourant() { const day = SHEET && S.days[SHEET.d]; return day && day.meals && (day.meals[SHEET.s] || []).find(x => x.id === SHEET.i); }
+SHEETS.item = () => {
+  const it = itemCourant(); if (!it) return { t: 'Journal', h: '<p class="empty">Cet élément n’est plus dans le journal.</p>' };
+  const x = it.x || 1;
+  return { t: it.n, h: facts({ k: it.k * x, p: it.p * x, g: it.g * x, l: it.l * x }) + '<div class="f"><span class="flabel">Portion mangée</span><div class="chips">'
+    + [0.5, 0.75, 1, 1.25, 1.5, 2].map(v => '<button class="chip" data-a="item-x" data-x="' + v + '" aria-pressed="' + (x === v) + '">' + fracText(v, 0.02).t + '</button>').join('') + '</div></div>',
+    f: '<button class="btn line" data-a="item-del">Retirer du journal</button><button class="btn" data-a="close">Terminé</button>' };
+};
+ACTIONS['item-x'] = el => { const { d, s, i } = SHEET, x = +el.dataset.x; mutate('days/' + d, day => { const it = (day.meals[s] || []).find(q => q.id === i); if (it) it.x = x; }); renderSheet(); };
+ACTIONS['item-del'] = () => { const { d, s, i } = SHEET; closeSheet(true); mutate('days/' + d, day => { day.meals[s] = (day.meals[s] || []).filter(q => q.id !== i); }); toast('Retiré du journal'); };
+
+/* ---------- Ajouter un aliment, noter un écart ---------- */
+const plat = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+ACTIONS.ajout = el => openSheet('ajout', { d: el.dataset.d, s: el.dataset.s, etape: 'liste', q: '' });
+function resultats(q) {
+  const k = plat(q.trim()), ok = n => !k || plat(n).includes(k), out = [];
+  const mes = ((S.foods && S.foods.list) || []).filter(f => ok(f.n)).slice(0, k ? 12 : 6);
+  if (mes.length) out.push(['Mes aliments', mes.map(f => ['c:' + f.id, f.n, nf(Math.round(f.k)) + ' kcal, ' + nf(Math.round(f.p)) + ' g de protéines'])]);
+  if (k) {
+    const pl = MEALS.filter(m => ok(m.n)).slice(0, 8);
+    if (pl.length) out.push(['Plats du carnet', pl.map(m => { const t = macrosRepas(m.id); return ['m:' + m.id, m.n, nf(Math.round(t.k)) + ' kcal, ' + nf(Math.round(t.p)) + ' g de protéines']; })]);
+    const fo = Object.values(F).filter(f => ok(f.n)).slice(0, 10);
+    if (fo.length) out.push(['Aliments', fo.map(f => ['f:' + f.id, f.n, qtyText(f.id, f.ug) + ' : ' + nf(Math.round(f.k * f.ug / 100)) + ' kcal'])]);
+  }
+  const ho = HORS.map((x, i) => [x, i]).filter(x => ok(x[0][0])).slice(0, k ? 10 : 30);
+  if (ho.length) out.push(['Hors plan, valeurs approximatives', ho.map(x => ['h:' + x[1], x[0][0], nf(x[0][1]) + ' kcal, ' + nf(Math.round(x[0][2])) + ' g de protéines'])]);
+  if (!out.length) return '<p class="empty">Rien ne correspond. Note les calories toi-même' + (aiOk() ? ', ou fais estimer ton repas' : '') + '.</p>';
+  return out.map(g => '<h3 style="margin-top:14px">' + g[0] + '</h3>' + g[1].map(r => '<button class="opt" data-a="ajout-sel" data-k="' + esc(r[0]) + '"><span class="row-m"><span class="row-t">' + esc(r[1]) + '</span><span class="sub num">' + esc(r[2]) + '</span></span>' + ic('plus') + '</button>').join('')).join('');
+}
+function selection(k) {
+  const t = k.slice(0, 1), id = k.slice(2);
+  if (t === 'f') { const f = F[id]; return { type: 'f', id, n: f.n, pas: f.m === 'f' ? 0.25 : f.half ? 0.5 : 1 }; }
+  if (t === 'm') { const m = MEAL[id], x = macrosRepas(id); return { type: 'x', n: m.n, k: x.k, p: x.p, g: x.g, l: x.l, mid: id, w: m.ing.filter(i => i[0] === 'whey').reduce((a, i) => a + i[1] / 30, 0) }; }
+  if (t === 'h') { const x = HORS[+id]; return { type: 'x', n: x[0], k: x[1], p: x[2], g: x[3], l: x[4] }; }
+  const c = ((S.foods && S.foods.list) || []).find(f => f.id === id); return c ? { type: 'x', n: c.n, k: c.k, p: c.p, g: c.g, l: c.l, cid: c.id } : null;
+}
+const totalEst = res => res.filter(x => x.on).reduce((a, x) => { a.k += x.k; a.p += x.p * x.f; return a; }, { k: 0, p: 0 });
+const totalEstTxt = res => { const t = totalEst(res); return nf(Math.round(t.k)) + ' kcal, ' + nf(Math.round(t.p)) + ' g de protéines'; };
+SHEETS.ajout = s => {
+  if (s.etape === 'portion') {
+    const c = s.sel; let t, corps;
+    if (c.type === 'f') {
+      const f = F[c.id], q = s.g != null ? s.g : s.n * f.ug; t = { k: f.k * q / 100, p: f.p * q / 100, g: f.g * q / 100, l: f.l * q / 100 };
+      corps = '<div class="kv"><span>Quantité</span><span class="step"><button class="ibtn" data-a="ajout-n" data-n="-1" aria-label="Moins">' + ic('minus') + '</button><b class="num" id="ajout-qte" style="min-width:150px">' + esc(s.g != null ? (f.liq ? clText(q) : grText(q)) : qtyText(c.id, q)) + '</b><button class="ibtn" data-a="ajout-n" data-n="1" aria-label="Plus">' + ic('plus') + '</button></span></div>'
+        + fld('ajout-g', f.liq ? 'Ou une quantité précise (ml)' : 'Ou une quantité précise (g)', s.g != null ? fv(s.g) : '', { mode: 'decimal', i: 'ajout-g' });
+    } else {
+      const x = s.n; t = { k: c.k * x, p: c.p * x, g: c.g * x, l: c.l * x };
+      corps = '<div class="f"><span class="flabel">Portion</span><div class="chips">' + [0.5, 0.75, 1, 1.25, 1.5, 2].map(v => '<button class="chip" data-a="ajout-x" data-x="' + v + '" aria-pressed="' + (x === v) + '">' + fracText(v, 0.02).t + '</button>').join('') + '</div></div>';
+    }
+    return { t: c.n, back: 'ajout-retour', h: '<div id="ajout-facts">' + facts(t) + '</div>' + corps, f: '<button class="btn" data-a="ajout-ok">Ajouter au journal</button>' };
+  }
+  if (s.etape === 'libre') {
+    const v = s.val || {};
+    return { t: 'Noter les calories', back: 'ajout-retour', h: '<form data-f="ajout-libre" id="f-libre">' + fld('k', 'Énergie (kcal)', fv(v.k), { mode: 'decimal', ph: '650' }) + fld('n', 'Nom (facultatif)', v.n || '', { ph: 'Sandwich du midi' })
+      + '<div class="grid3">' + fld('p', 'Protéines (g)', fv(v.p), { mode: 'decimal' }) + fld('g', 'Glucides (g)', fv(v.g), { mode: 'decimal' }) + fld('l', 'Lipides (g)', fv(v.l), { mode: 'decimal' }) + '</div>'
+      + '<p class="hint">Seules les calories sont nécessaires. Les protéines, glucides et lipides se lisent sur l’emballage quand il y en a un.</p>'
+      + '<label class="check"><input type="checkbox" id="garder" name="garder"><span>Garder dans mes aliments pour la prochaine fois</span></label></form>',
+      f: '<button class="btn" form="f-libre">Ajouter au journal</button>' };
+  }
+  if (s.etape === 'ia') {
+    const photo = s.url ? '<img class="photo" src="' + esc(s.url) + '" alt="Photo du repas à estimer">' : '';
+    return { t: s.img ? 'Photo du repas' : 'Décrire le repas', back: 'ajout-retour', h: photo + '<form data-f="ajout-ia" id="f-ia"><div class="f"><label for="desc">' + (s.img ? 'Précision (facultatif)' : 'Qu’as-tu mangé ?') + '</label><textarea class="in" id="desc" name="desc" data-i="ajout-desc" placeholder="' + (s.img ? 'J’ai mangé la moitié de l’assiette, sans le pain' : 'Une assiette de spaghetti bolognaise au restaurant et une eau pétillante') + '">' + esc(s.desc || '') + '</textarea>'
+      + '<span class="hint">Claude estime les calories, tu vérifies avant d’ajouter.' + (AUTONOME ? ' La photo part directement chez Anthropic avec ta clé API.' : '') + '</span></div></form>' + (s.msg ? '<p class="empty">' + esc(s.msg) + '</p>' : ''),
+      f: (aiImg() ? '<label class="btn line filebtn">' + ic('camera', 's') + (s.img ? 'Changer' : 'Photo') + '<input type="file" accept="image/*" id="ajout-photo2" data-c="ajout-photo"' + (s.busy ? ' disabled' : '') + '></label>' : '') + '<button class="btn" form="f-ia"' + (s.busy ? ' disabled' : '') + '>' + (s.busy ? 'Estimation en cours…' : 'Estimer') + '</button>' };
+  }
+  if (s.etape === 'est') {
+    const conf = { haute: 'Estimation assez sûre', moyenne: 'Estimation moyenne, à vérifier', faible: 'Estimation incertaine, à vérifier de près' }[s.conf] || 'Estimation à vérifier';
+    return { t: 'Vérifie l’estimation', back: 'ajout-est-retour', h: (s.url ? '<img class="photo" src="' + esc(s.url) + '" alt="Photo du repas estimé" style="max-height:22vh">' : '')
+      + '<p style="padding:8px 0 2px">' + pill(s.conf === 'haute' ? 'ok' : 'info', conf) + '</p>' + (s.rem ? '<p class="hint">' + esc(s.rem) + '</p>' : '')
+      + '<div class="rows" style="margin-top:6px">' + s.res.map((x, i) => '<div class="est"><input type="checkbox" class="okc" id="est-on-' + i + '" data-c="est-on" data-n="' + i + '"' + (x.on ? ' checked' : '') + ' aria-label="Compter ' + esc(x.n) + '"><label for="est-on-' + i + '" class="row-m"><span class="row-t">' + esc(x.n) + '</span><span class="sub">' + esc(x.portion) + '</span></label><input class="nin" id="est-k-' + i + '" inputmode="numeric" value="' + Math.round(x.k) + '" data-i="est-k" data-n="' + i + '" aria-label="Calories de ' + esc(x.n) + '"></div>').join('') + '</div>'
+      + '<div class="kv" style="border-top:3px solid var(--line);margin-top:4px"><b>Total</b><b class="num" id="est-total">' + totalEstTxt(s.res) + '</b></div><p class="hint">Corrige les calories d’une ligne ou décoche ce que tu n’as pas mangé. Une estimation sur photo peut s’écarter d’un quart de la réalité.</p>',
+      f: '<button class="btn" data-a="est-ok">Ajouter au journal</button>' };
+  }
+  const titre = { pdj: 'Ajouter au petit-déjeuner', dej: 'Ajouter au déjeuner', col: 'Ajouter à la collation', din: 'Ajouter au dîner', extra: 'Ajouter un extra' }[s.s];
+  let rapide = '<div class="quick">';
+  if (aiImg()) rapide += '<label class="btn filebtn">' + ic('camera') + 'Photo du repas<input type="file" accept="image/*" id="ajout-photo" data-c="ajout-photo"></label>';
+  if (aiOk()) rapide += '<button class="btn line" data-a="ajout-etape" data-e="ia">' + ic('message-circle') + 'Décrire</button>';
+  rapide += '<button class="btn line" data-a="ajout-etape" data-e="libre">' + ic('pencil') + 'Noter les calories</button></div>';
+  if (AUTONOME && !aiOk()) rapide += '<p class="hint" style="margin-top:8px">Pour estimer un repas en photo, <button class="link" data-a="reglages" style="padding:0">ajoute ta clé API dans les réglages</button>.</p>';
+  return { t: titre, h: rapide + '<div class="f" style="margin-top:16px"><label for="ajout-q">Ou cherche un aliment, un plat</label><input class="in" id="ajout-q" data-i="ajout-q" value="' + esc(s.q) + '" placeholder="poulet, pizza, skyr" autocomplete="off"></div><div id="ajout-res">' + resultats(s.q) + '</div>' };
+};
+INPUTS['ajout-q'] = el => { SHEET.q = el.value; $('#ajout-res').innerHTML = resultats(el.value); };
+INPUTS['ajout-desc'] = el => { SHEET.desc = el.value; };
+ACTIONS['ajout-sel'] = el => { const c = selection(el.dataset.k); if (!c) return; SHEET.sel = c; SHEET.n = 1; SHEET.g = null; SHEET.etape = 'portion'; renderSheet(); };
+ACTIONS['ajout-retour'] = () => { if (SHEET.ctl) { try { SHEET.ctl.abort(); } catch (e) { /* rien */ } } if (SHEET.url) { try { URL.revokeObjectURL(SHEET.url); } catch (e) { /* rien */ } } Object.assign(SHEET, { etape: 'liste', msg: '', busy: false, img: null, url: null, res: null }); renderSheet(); };
+ACTIONS['ajout-est-retour'] = () => { SHEET.etape = 'ia'; SHEET.msg = ''; renderSheet(); };
+ACTIONS['ajout-etape'] = el => { SHEET.etape = el.dataset.e; SHEET.val = null; SHEET.msg = ''; renderSheet(); };
+ACTIONS['ajout-n'] = el => { const c = SHEET.sel; SHEET.g = null; SHEET.n = Math.max(c.pas, +(SHEET.n + c.pas * +el.dataset.n).toFixed(2)); renderSheet(); };
+ACTIONS['ajout-x'] = el => { SHEET.n = +el.dataset.x; renderSheet(); };
+INPUTS['ajout-g'] = el => {
+  const g = num(el.value), f = F[SHEET.sel.id]; SHEET.g = g && g > 0 ? Math.min(g, 3000) : null;
+  const q = SHEET.g != null ? SHEET.g : SHEET.n * f.ug;
+  $('#ajout-facts').innerHTML = facts({ k: f.k * q / 100, p: f.p * q / 100, g: f.g * q / 100, l: f.l * q / 100 });
+  $('#ajout-qte').textContent = SHEET.g != null ? (f.liq ? clText(q) : grText(q)) : qtyText(f.id, q);
+};
+function ajouterAuJournal(items, message) {
+  const { d, s } = SHEET, a = Array.isArray(items) ? items : [items]; closeSheet(true);
+  if (mutate('days/' + d, day => { day.meals = day.meals || {}; const l = (day.meals[s] = day.meals[s] || []); for (const it of a) l.push(Object.assign({ id: newId(), x: 1 }, it)); })) toast(message || 'Ajouté au journal');
+}
+ACTIONS['ajout-ok'] = () => {
+  const c = SHEET.sel;
+  if (c.type === 'f') { const f = F[c.id], q = SHEET.g != null ? SHEET.g : SHEET.n * f.ug; const it = { n: f.n + ', ' + (SHEET.g != null ? (f.liq ? clText(q) : grText(q)) : qtyText(c.id, q)), k: Math.round(f.k * q / 100), p: +(f.p * q / 100).toFixed(1), g: +(f.g * q / 100).toFixed(1), l: +(f.l * q / 100).toFixed(1) }; if (c.id === 'whey') it.w = +(q / 30).toFixed(2); return ajouterAuJournal(it); }
+  const it = { n: c.n, k: Math.round(c.k), p: +c.p.toFixed(1), g: +c.g.toFixed(1), l: +c.l.toFixed(1), x: SHEET.n }; if (c.mid) it.mid = c.mid; if (c.w) it.w = +c.w.toFixed(2);
+  ajouterAuJournal(it);
+};
+FORMS['ajout-libre'] = f => {
+  const nom = f.n.value.trim().slice(0, 80), it = { n: nom || 'Repas hors plan', k: num(f.k.value), p: num(f.p.value) || 0, g: num(f.g.value) || 0, l: num(f.l.value) || 0 };
+  if (it.k == null || it.k <= 0 || it.k > 5000) return toast('Indique les calories, en kcal.');
+  it.k = Math.round(it.k);
+  if (f.garder.checked && !nom) return toast('Donne un nom à cet aliment pour le garder.');
+  if (f.garder.checked) mutate('foods', fo => { fo.list = (fo.list || []).filter(x => plat(x.n) !== plat(it.n)); fo.list.unshift(Object.assign({ id: newId() }, it)); fo.list = fo.list.slice(0, 80); }, { quiet: true });
+  ajouterAuJournal(it);
+};
+
+/* Estimation par photo ou par description : Claude propose, la personne valide ligne par ligne. */
+CHANGES['ajout-photo'] = async el => {
+  const file = el.files && el.files[0]; el.value = ''; if (!file || !SHEET || SHEET.name !== 'ajout') return;
+  const sh = SHEET; let img;
+  try { img = await reduire(file, 1280); } catch (e) { if (SHEET === sh) { sh.etape = 'ia'; sh.msg = 'Cette image n’est pas lisible. Essaie une autre photo.'; renderSheet(); } return; }
+  if (SHEET !== sh) return;
+  if (sh.url) { try { URL.revokeObjectURL(sh.url); } catch (e) { /* rien */ } }
+  sh.img = img; sh.url = URL.createObjectURL(img); sh.etape = 'ia'; sh.msg = ''; renderSheet();
+};
+const PROMPT_REPAS = 'Tu estimes les valeurs nutritionnelles d’un repas pour un journal alimentaire. '
+  + 'S’il y a une photo, identifie chaque aliment ou plat visible et estime la quantité servie d’après la taille de l’assiette, des couverts et des contenants. Si la photo montre une étiquette nutritionnelle ou un emballage, relève les valeurs imprimées et applique-les à la quantité indiquée. '
+  + 'Si la personne ajoute une description, elle prime sur ce que tu crois voir. Donne une estimation réaliste, ni basse ni haute, en comptant l’huile, le beurre, les sauces et les boissons sucrées visibles ou probables. Pour une quantité non précisée, prends une portion courante. '
+  + 'Réponds avec un seul objet JSON, sans texte autour : {"plats":[{"nom":"libellé court en français","portion":"quantité estimée, par exemple 1 assiette (300 g)","kcal":nombre,"p":protéines en g,"g":glucides en g,"l":lipides en g}],"confiance":"haute, moyenne ou faible","remarque":"ce qui rend l’estimation incertaine, en une courte phrase, ou une chaîne vide"}. Huit plats au plus. Si rien ne correspond à de la nourriture, renvoie une liste "plats" vide et explique-le dans "remarque".';
+FORMS['ajout-ia'] = async f => {
+  const desc = f.desc.value.trim().slice(0, 600), sh = SHEET;
+  if (!aiOk() || sh.busy) return;
+  if (!desc && !sh.img) return toast('Ajoute une photo ou décris ton repas.');
+  sh.desc = desc; sh.busy = true; sh.msg = ''; sh.ctl = new AbortController(); renderSheet();
+  try {
+    const r = await aiJson(PROMPT_REPAS + (desc ? '\n\nDescription de la personne : « ' + desc + ' »' : ''), { images: sh.img ? [sh.img] : null, signal: sh.ctl.signal });
+    if (SHEET !== sh) return;
+    const res = (r && Array.isArray(r.plats) ? r.plats : []).slice(0, 8).map(x => { const k = num(x && x.kcal); return k != null && k > 0 && k <= 5000 ? { n: String((x && x.nom) || 'Plat').slice(0, 60), portion: String((x && x.portion) || '').slice(0, 60), k: Math.round(k), k0: Math.round(k), p: clamp(num(x.p) || 0, 0, 400), g: clamp(num(x.g) || 0, 0, 800), l: clamp(num(x.l) || 0, 0, 400), f: 1, on: true } : null; }).filter(Boolean);
+    sh.busy = false;
+    if (!res.length) sh.msg = (r && r.remarque ? String(r.remarque).slice(0, 200) + ' ' : '') + 'Aucun aliment reconnu. Reprends la photo de plus près, ou note les calories toi-même.';
+    else { sh.res = res; sh.conf = ['haute', 'moyenne', 'faible'].includes(r.confiance) ? r.confiance : 'moyenne'; sh.rem = String(r.remarque || '').slice(0, 200); sh.etape = 'est'; }
+  } catch (e) { if (SHEET !== sh) return; sh.busy = false; sh.msg = aiErr(e) || 'Estimation interrompue.'; }
+  renderSheet();
+};
+/* Corriger les calories d'une ligne garde ses proportions de protéines, glucides et lipides. */
+INPUTS['est-k'] = el => { const x = SHEET.res[+el.dataset.n], k = num(el.value); if (!x) return; x.k = k != null && k >= 0 ? Math.min(Math.round(k), 5000) : 0; x.f = x.k0 ? x.k / x.k0 : 1; $('#est-total').textContent = totalEstTxt(SHEET.res); };
+CHANGES['est-on'] = el => { const x = SHEET.res[+el.dataset.n]; if (!x) return; x.on = el.checked; $('#est-total').textContent = totalEstTxt(SHEET.res); };
+ACTIONS['est-ok'] = () => {
+  const a = SHEET.res.filter(x => x.on && x.k > 0).map(x => ({ n: x.n + (x.portion ? ', ' + x.portion : ''), k: x.k, p: +(x.p * x.f).toFixed(1), g: +(x.g * x.f).toFixed(1), l: +(x.l * x.f).toFixed(1), est: 1 }));
+  if (!a.length) return toast('Garde au moins une ligne, avec ses calories.');
+  ajouterAuJournal(a, a.length > 1 ? a.length + ' éléments ajoutés au journal' : 'Ajouté au journal');
+};
+
+/* ---------- Menus de la semaine ---------- */
+function typeSemaine(j) { return (S.profile.jours || {})[j] || 'repos'; }
+function vMenus() {
+  const j = UI.menuJour || jourKey(TODAY), type = typeSemaine(j), day = buildDay(S.plan, j, type, type === 'repos' ? TG.repos : TG.sport), auj = jourKey(TODAY);
+  const veille = idsDuJour(S.plan, JOURS[(JOURS.indexOf(j) + 6) % 7], 'repos').din;
+  let h = '<div class="week" role="group" aria-label="Jour de la semaine">' + JOURS.map(x => { const t = typeSemaine(x); return '<button data-a="menu-jour" data-j="' + x + '" aria-pressed="' + (x === j) + '"' + (x === auj ? ' class="auj"' : '') + ' aria-label="' + JOURS_L[x] + (t !== 'repos' ? ', séance ' + TYPES_L[t] : '') + '">' + JOURS_L[x].slice(0, 3) + '<small>' + (t !== 'repos' ? TYPES_L[t] : 'repos') + '</small></button>'; }).join('') + '</div>';
+  h += '<section class="sec" style="margin-top:16px"><div class="sec-h"><h2>' + JOURS_L[j] + '</h2><button class="chip" data-a="type-sem" data-j="' + j + '">' + (type === 'repos' ? 'Repos' : 'Séance ' + TYPES_L[type]) + ic('chevron-down', 's') + '</button></div>';
+  h += '<p class="sub num">' + nf(Math.round(day.tot.k)) + ' kcal prévues pour une cible de ' + nf(day.cible) + '. Protéines ' + nf(Math.round(day.tot.p)) + ' g, glucides ' + nf(Math.round(day.tot.g)) + ' g, lipides ' + nf(Math.round(day.tot.l)) + ' g.</p><div class="rows" style="margin-top:6px">';
+  for (const s of SLOTS) {
+    const sl = day.slots[s];
+    h += '<div class="row"><button class="plan-n" data-a="recette" data-j="' + j + '" data-s="' + s + '"><span class="sub">' + SLOTS_L[s] + (s === 'dej' && sl.id === veille ? ', reste de la veille' : '') + '</span><span class="row-t">' + esc(sl.meal.n) + '</span><span class="sub num">' + nf(Math.round(sl.tot.k)) + ' kcal, ' + nf(Math.round(sl.tot.p)) + ' g de protéines, ' + sl.meal.t + ' min</span></button><button class="ibtn" data-a="swap" data-j="' + j + '" data-s="' + s + '" aria-label="Remplacer ce repas">' + ic('arrow-left-right') + '</button></div>';
+  }
+  h += '</div></section><div class="acts"><button class="btn line" data-a="sem-nouvelle">Tirer une nouvelle semaine</button>' + (S.plan && S.plan.sem ? '<button class="btn quiet" data-a="sem-type">Revenir à la semaine type</button>' : '') + '</div>';
+  return h + '<p class="hint" style="margin-top:14px;max-width:62ch">Les féculents s’ajustent tout seuls à ta cible du jour, par crans simples : un quart de verre, une tranche, une demi-pomme de terre. Un verre, c’est un verre de cuisine de 20 cl.</p>';
+}
+ACTIONS['menu-jour'] = el => { UI.menuJour = el.dataset.j; render(); };
+ACTIONS['sem-nouvelle'] = () => { if (mutate('plan', p => { p.sem = nouvelleSemaine(); })) toast('Nouvelle semaine de menus'); };
+ACTIONS['sem-type'] = () => { if (mutate('plan', p => { delete p.sem; })) toast('Semaine type rétablie'); };
+ACTIONS['type-sem'] = el => openSheet('typesem', { j: el.dataset.j });
+SHEETS.typesem = s => {
+  const cur = typeSemaine(s.j);
+  return { t: JOURS_L[s.j] + ', chaque semaine', h: '<p class="sub" style="padding:8px 0">Ton rythme habituel. Pour un jour précis, change-le depuis l’accueil ou le journal.</p>'
+    + ['repos', 'push', 'pull'].map(t => '<button class="opt" data-a="typesem-set" data-t="' + t + '" aria-pressed="' + (cur === t) + '"><span class="row-m"><span class="row-t">' + (t === 'repos' ? 'Jour de repos' : 'Séance ' + TYPES_L[t]) + '</span></span>' + (cur === t ? ic('check') : '') + '</button>').join('') };
+};
+ACTIONS['typesem-set'] = el => { const j = SHEET.j, t = el.dataset.t; closeSheet(true); mutate('profile', p => { p.jours = Object.assign({}, p.jours); if (t === 'repos') delete p.jours[j]; else p.jours[j] = t; }); };
+
+ACTIONS.recette = el => openSheet('recette', { j: el.dataset.j, s: el.dataset.s, d: el.dataset.d || null });
+function typeFeuille(s) { return s.d ? typeOf(s.d) : typeSemaine(s.j); }
+SHEETS.recette = s => {
+  const type = typeFeuille(s), day = s.d ? planJour(s.d) : buildDay(S.plan, s.j, type, type === 'repos' ? TG.repos : TG.sport), sl = day.slots[s.s], m = sl.meal;
+  let h = '<p class="sub" style="padding-top:8px">' + SLOTS_L[s.s] + ' du ' + JOURS_L[s.j].toLowerCase() + ', ' + m.t + ' min</p><div class="tags">' + m.tags.map(t => '<span class="tag">' + esc(t) + '</span>').join('') + '</div>' + facts(sl.tot);
+  h += '<h3 style="margin-top:16px">Pour une personne</h3><div class="rows">' + sl.ing.map(i => '<div class="kv"><span>' + esc(F[i.f].n) + (i.lv && Math.abs(i.q - i.base) > 1 ? ' <small class="sub">' + (sl.aj ? 'adapté à ta journée' : 'ajusté à ta cible') + '</small>' : '') + '</span><b class="num" style="text-align:right">' + (i.q > 0 ? esc(qtyText(i.f, i.q)) : 'laissé de côté') + '</b></div>').join('') + '</div>';
+  if (m.st.length) h += '<p class="hint" style="margin-top:8px">Du placard : ' + esc(m.st.join(', ')) + '.</p>';
+  h += '<h3 style="margin-top:18px">Préparation</h3><ol class="steps">' + m.steps.map(x => '<li>' + esc(x) + '</li>').join('') + '</ol>';
+  if (m.tip) h += '<p class="hint" style="margin-top:12px;max-width:62ch">' + esc(m.tip) + '</p>';
+  return { t: m.n, h, f: '<button class="btn line" data-a="swap" data-j="' + s.j + '" data-s="' + s.s + '">Remplacer</button>' + (s.d ? '<button class="btn" data-a="mange" data-d="' + s.d + '" data-s="' + s.s + '">Mangé</button>' : '<button class="btn" data-a="close">Fermer</button>') };
+};
+ACTIONS.swap = el => openSheet('swap', { j: el.dataset.j, s: el.dataset.s, d: (SHEET && SHEET.d) || null });
+SHEETS.swap = s => {
+  const type = typeFeuille(s), cle = s.s === 'col' && type !== 'repos' ? 'cols' : s.s, cur = idsDuJour(S.plan, s.j, type)[s.s];
+  return { t: 'Autres idées de ' + SLOTS_L[s.s].toLowerCase(), h: '<p class="sub" style="padding:8px 0">Pour le ' + JOURS_L[s.j].toLowerCase() + ', chaque semaine. Du plus proche au plus éloigné en énergie et en protéines.</p>'
+    + alternatives(cle, cur).map(a => '<button class="opt" data-a="swap-set" data-id="' + a.m.id + '" aria-pressed="' + (a.m.id === cur) + '"><span class="row-m"><span class="row-t">' + esc(a.m.n) + '</span><span class="sub num">' + nf(Math.round(a.t.k)) + ' kcal, ' + nf(Math.round(a.t.p)) + ' g de protéines, ' + a.m.t + ' min</span></span></button>').join('') };
+};
+ACTIONS['swap-set'] = el => {
+  const j = SHEET.j, type = typeFeuille(SHEET), cle = SHEET.s === 'col' && type !== 'repos' ? 'cols' : SHEET.s, id = el.dataset.id;
+  closeSheet(true);
+  if (mutate('plan', p => { p.sem = p.sem || {}; p.sem[j] = Object.assign({}, p.sem[j]); p.sem[j][cle] = id; })) toast('Menu du ' + JOURS_L[j].toLowerCase() + ' mis à jour');
+};
+
+/* ---------- Liste de courses ---------- */
+function vCourses() {
+  const shop = (S.plan && S.plan.shop) || {}, ck = shop.ck || {}, extra = shop.extra || [], fam = Math.max(1, S.profile.famille || 1);
+  const ray = courses(S.plan, S.profile, TG);
+  const total = ray.reduce((a, r) => a + r.items.length, 0) + extra.length, fait = ray.reduce((a, r) => a + r.items.filter(i => ck[i.id]).length, 0) + extra.filter(e => e.ck).length;
+  let h = '<section class="sec" style="margin-top:16px"><div class="sec-h"><h2>Courses de la semaine</h2><span class="sub num">' + fait + ' sur ' + total + '</span></div>';
+  h += '<div class="kv" style="align-items:center"><span>Dîners cuisinés pour</span><span class="step"><button class="ibtn" data-a="fam" data-n="-1" aria-label="Une personne de moins">' + ic('minus') + '</button><b class="num">' + fam + '</b><button class="ibtn" data-a="fam" data-n="1" aria-label="Une personne de plus">' + ic('plus') + '</button></span></div>';
+  h += '<p class="hint" style="max-width:62ch">Calculée d’après tes menus : tes portions pour sept jours, et les dîners multipliés par le nombre de personnes à table.</p></section>';
+  for (const r of ray) h += '<section class="sec"><div class="sec-h"><h2>' + r.nom + '</h2></div><div class="rows">' + r.items.map(i => '<label class="check barre"><input type="checkbox" id="ck-' + esc(i.id.replace(/[^a-z0-9]/gi, '-')) + '" data-c="course" data-id="' + esc(i.id) + '"' + (ck[i.id] ? ' checked' : '') + '><span>' + esc(i.n) + '</span><em class="num">' + esc(i.q) + '</em></label>').join('') + '</div></section>';
+  h += '<section class="sec"><div class="sec-h"><h2>Autres articles</h2></div><div class="rows">' + extra.map(e => '<label class="check barre"><input type="checkbox" id="cx-' + esc(e.id) + '" data-c="course-x" data-id="' + esc(e.id) + '"' + (e.ck ? ' checked' : '') + '><span>' + esc(e.n) + '</span><button class="ibtn" data-a="course-del" data-id="' + esc(e.id) + '" aria-label="Retirer ' + esc(e.n) + '">' + ic('x') + '</button></label>').join('')
+    + '</div><form data-f="course-add" class="ask"><input class="in" name="n" id="course-n" placeholder="Ajouter un article" aria-label="Ajouter un article" autocomplete="off"><button class="btn">Ajouter</button></form></section>';
+  return h + '<div class="acts"><button class="btn line" data-a="course-copie">Copier la liste</button><button class="btn quiet" data-a="course-raz">Tout décocher</button></div>';
+}
+ACTIONS.fam = el => mutate('profile', p => { p.famille = clamp((p.famille || 1) + +el.dataset.n, 1, 10); });
+CHANGES.course = el => mutate('plan', p => { p.shop = p.shop || {}; p.shop.ck = Object.assign({}, p.shop.ck); if (el.checked) p.shop.ck[el.dataset.id] = true; else delete p.shop.ck[el.dataset.id]; }, { wait: true });
+CHANGES['course-x'] = el => mutate('plan', p => { const e = ((p.shop || {}).extra || []).find(x => x.id === el.dataset.id); if (e) e.ck = el.checked; }, { wait: true });
+ACTIONS['course-del'] = (el, ev) => { ev.preventDefault(); mutate('plan', p => { p.shop.extra = (p.shop.extra || []).filter(x => x.id !== el.dataset.id); }); };
+FORMS['course-add'] = f => { const n = f.n.value.trim().slice(0, 60); if (!n) return; f.n.value = ''; f.n.blur(); mutate('plan', p => { p.shop = p.shop || {}; (p.shop.extra = p.shop.extra || []).push({ id: newId(), n, ck: false }); }); };
+ACTIONS['course-raz'] = () => { if (mutate('plan', p => { p.shop = p.shop || {}; p.shop.ck = {}; (p.shop.extra || []).forEach(e => { e.ck = false; }); })) toast('Liste remise à zéro'); };
+ACTIONS['course-copie'] = async () => {
+  const shop = (S.plan && S.plan.shop) || {}, ck = shop.ck || {}, lignes = ['Courses, semaine du ' + fmtJ(mondayOf(TODAY))];
+  for (const r of courses(S.plan, S.profile, TG)) { const it = r.items.filter(i => !ck[i.id]); if (!it.length) continue; lignes.push('', r.nom); for (const i of it) lignes.push('- ' + i.n + (i.q ? ' : ' + i.q : '')); }
+  const ex = (shop.extra || []).filter(e => !e.ck); if (ex.length) { lignes.push('', 'Autres articles'); for (const e of ex) lignes.push('- ' + e.n); }
+  const txt = lignes.join('\n');
+  try { await navigator.clipboard.writeText(txt); toast('Liste copiée'); } catch (e) { openSheet('texte', { t: 'Liste de courses', txt }); }
+};
+SHEETS.texte = s => ({ t: s.t, h: '<p class="hint" style="padding:8px 0">La copie automatique n’est pas permise ici. Sélectionne le texte et copie-le.</p><textarea class="in" style="min-height:50vh" readonly>' + esc(s.txt) + '</textarea>' });
+
+/* =====================================================================
+   INTERFACE (3/3) : sport, corps, coach, réglages, démarrage
+   ===================================================================== */
+const heure = t => new Date(t).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+const kgTxt = v => nf(v, Math.abs(v % 1) > 1e-6 ? (Math.abs(v * 10 % 1) > 1e-6 ? 2 : 1) : 0);
+/* « 4 × 8 à 57,5 kg » si toutes les séries sont identiques, sinon la liste « 10 × 65, 10 × 72,5 kg » */
+function resumeSets(sets) {
+  const a = (sets || []).filter(s => s.ok !== false); if (!a.length) return 'aucune série';
+  if (a.every(s => s.kg === a[0].kg && s.reps === a[0].reps)) return a.length + ' × ' + a[0].reps + ' à ' + kgTxt(a[0].kg || 0) + ' kg';
+  return a.map(s => s.reps + ' × ' + kgTxt(s.kg || 0)).join(', ') + ' kg';
+}
+
+/* ---------- Sport ---------- */
+VIEWS.sport = () => seg('sport', [['seance', 'Séance'], ['programme', 'Programme'], ['historique', 'Historique']]) + ({ seance: vSeance, programme: vProgramme, historique: vHistorique }[UI.sport] || vSeance)();
+
+function ficheSeance(w) {
+  const r = resumeSeance(w);
+  return '<div class="rows">' + (w.dur ? '<div class="kv"><span>Temps total</span><b class="num">' + w.dur + ' min</b></div>' : '')
+    + (w.cardio ? '<div class="kv"><span>Cardio</span><b class="num">' + esc(w.cardio.type || 'Cardio') + ', ' + (w.cardio.min || 0) + ' min</b></div>' : '')
+    + '<div class="kv"><span>Poids déplacés</span><b class="num">' + kgTxt(r.vol) + ' kg</b></div><div class="kv"><span>Exercices de musculation</span><b class="num">' + r.exos + '</b></div>'
+    + '<div class="kv"><span>Séries</span><b class="num">' + r.series + '</b></div><div class="kv"><span>Répétitions</span><b class="num">' + r.reps + '</b></div></div>';
+}
+function vSeance() {
+  const br = brouillon(); if (br) return vEnCours(br);
+  const prog = S.program || DEFAUT.program(), done = seancesFaites(S.workouts), last = done[done.length - 1];
+  if (!(prog.push || []).length && !(prog.pull || []).length) {
+    return '<section class="sec" style="margin-top:16px"><div class="sec-h"><h2>Ton programme est vide</h2></div><p class="empty">Ajoute tes exercices Push et Pull pour démarrer une séance.</p><div class="acts">'
+      + (aiImg() ? '<button class="btn" data-a="prog-import">Importer une capture d’écran</button>' : '') + '<button class="btn line" data-a="prog-modele">Partir d’un modèle</button><button class="btn line" data-a="sub" data-k="sport" data-v="programme">Créer à la main</button></div></section>';
+  }
+  const tj = typeOf(TODAY), suiv = tj !== 'repos' ? tj : last && last.type === 'push' ? 'pull' : 'push';
+  let h = '<section class="sec" style="margin-top:16px"><div class="sec-h"><h2>Démarrer une séance</h2></div><div class="rows">';
+  for (const t of [suiv, suiv === 'push' ? 'pull' : 'push']) {
+    const l = done.filter(w => w.type === t).pop();
+    h += '<div class="row"><div class="row-m"><span class="row-t">' + TYPES_L[t] + (t === suiv ? ' <small class="sub">la prochaine</small>' : '') + '</span><span class="sub">' + pl((prog[t] || []).length, 'exercice', 'exercices') + (l ? ', dernière fois le ' + fmtJ(l.date) : '') + '</span></div><button class="btn sm' + (t === suiv ? '' : ' line') + '" data-a="seance-go" data-t="' + t + '">Démarrer</button></div>';
+  }
+  h += '</div><p class="hint" style="max-width:62ch">Les charges et répétitions de ta dernière séance sont déjà remplies : tu valides chaque série, ou tu corriges ce qui change. Une charge modifiée se reporte sur les séries suivantes.</p></section>';
+  if (last) h += '<section class="sec"><div class="sec-h"><h2>Dernière séance</h2><span class="sub">' + TYPES_L[last.type] + ', ' + fmtJ(last.date, { weekday: 'short', day: 'numeric', month: 'short' }) + '</span></div>' + ficheSeance(last) + '</section>';
+  return h;
+}
+ACTIONS['seance-go'] = el => {
+  const t = el.dataset.t;
+  if (!brouillon()) {
+    const prog = S.program || DEFAUT.program(), id = newId();
+    const ex = (prog[t] || []).map(e => ({ id: newId(), n: e.n, sets: (e.sets && e.sets.length ? e.sets : [{ kg: 0, reps: 10 }]).map(s => ({ kg: s.kg || 0, reps: s.reps || 0, ok: false })) }));
+    if (!mutate('workouts/' + id, w => { Object.assign(w, { id, date: TODAY, type: t, done: false, t0: Date.now(), cardio: Object.assign({ type: 'Vélo', min: 20 }, prog.cardio, { ok: false }), ex }); }, { quiet: true })) return;
+    if (typeOf(TODAY) !== t) mutate('days/' + TODAY, day => { day.type = t; }, { quiet: true });
+  }
+  UI.sport = 'seance'; go('sport');
+};
+function vEnCours(w) {
+  const r = resumeSeance({ ex: w.ex.map(e => ({ sets: e.sets.filter(s => s.ok) })) }), c = w.cardio || {};
+  let h = '<section class="sec" style="margin-top:16px"><div class="sec-h"><h2>Séance ' + TYPES_L[w.type] + '</h2><button class="btn sm" data-a="seance-fin">Terminer</button></div>';
+  h += '<p class="sub num">Commencée à ' + heure(w.t0) + '. ' + pl(r.series, 'série validée', 'séries validées') + ', ' + kgTxt(r.vol) + ' kg déplacés.</p><div class="rows">';
+  h += '<article class="exo"><header><h3>Cardio</h3></header><div class="setrow' + (c.ok ? ' ok' : '') + '" style="grid-template-columns:1.6fr 1fr auto 46px"><select class="nin" id="c-type" data-c="cardio" data-k="type" aria-label="Appareil de cardio">'
+    + [...new Set(CARDIOS.concat(c.type ? [c.type] : []))].map(x => '<option' + (x === c.type ? ' selected' : '') + '>' + esc(x) + '</option>').join('') + '</select><input class="nin" id="c-min" inputmode="numeric" value="' + fv(c.min) + '" data-c="cardio" data-k="min" aria-label="Minutes de cardio"><span class="sub">min</span><button class="okb" data-a="cardio-ok" aria-pressed="' + !!c.ok + '" aria-label="Valider le cardio">' + ic('check') + '</button></div></article>';
+  w.ex.forEach((e, ei) => {
+    const d = dernierExo(S.workouts, e.n, w.type);
+    h += '<article class="exo"><header><h3>' + esc(e.n) + '</h3><button class="ibtn" data-a="exo-menu" data-e="' + ei + '" aria-label="Modifier ' + esc(e.n) + '">' + ic('pencil') + '</button></header>';
+    if (d) h += '<p class="sub num">Le ' + fmtJ(d.d) + ' : ' + esc(resumeSets(d.e.sets)) + '</p>';
+    e.sets.forEach((s, si) => {
+      h += '<div class="setrow' + (s.ok ? ' ok' : '') + '" style="grid-template-columns:22px 1fr auto 1fr auto 46px"><span class="sn">' + (si + 1) + '</span><input class="nin" id="s' + ei + '-' + si + '-r" inputmode="numeric" value="' + fv(s.reps) + '" data-c="set" data-e="' + ei + '" data-s="' + si + '" data-k="reps" aria-label="Répétitions, série ' + (si + 1) + '"><span class="sub">×</span>'
+        + '<input class="nin" id="s' + ei + '-' + si + '-k" inputmode="decimal" value="' + fv(s.kg) + '" data-c="set" data-e="' + ei + '" data-s="' + si + '" data-k="kg" aria-label="Charge en kilos, série ' + (si + 1) + '"><span class="sub">kg</span><button class="okb" data-a="set-ok" data-e="' + ei + '" data-s="' + si + '" aria-pressed="' + !!s.ok + '" aria-label="Valider la série ' + (si + 1) + '">' + ic('check') + '</button></div>';
+    });
+    h += '<div class="exo-f"><button class="link" data-a="set-add" data-e="' + ei + '">Ajouter une série</button>' + (e.sets.length > 1 ? '<button class="link" data-a="set-del" data-e="' + ei + '">Retirer la dernière</button>' : '') + '</div></article>';
+  });
+  return h + '</div><div class="acts"><button class="btn line" data-a="exo-add">Ajouter un exercice</button></div><div class="acts"><button class="btn wide" data-a="seance-fin">Terminer la séance</button></div><p style="text-align:center;margin-top:6px"><button class="link" data-a="seance-abandon">Abandonner cette séance</button></p></section>';
+}
+function majSeance(fn, o) { const w = brouillon(); return w ? mutate('workouts/' + w.id, fn, o) : false; }
+CHANGES.set = el => {
+  const brut = num(el.value), k = el.dataset.k, ei = +el.dataset.e, si = +el.dataset.s, suivies = [];
+  const v = brut == null || brut < 0 ? 0 : k === 'reps' ? Math.round(brut) : Math.min(brut, 999);
+  majSeance(w => {
+    const sets = w.ex[ei] && w.ex[ei].sets; if (!sets || !sets[si]) return;
+    const avant = sets[si][k]; sets[si][k] = v;
+    for (let j = si + 1; j < sets.length; j++) if (!sets[j].ok && sets[j][k] === avant) { sets[j][k] = v; suivies.push(j); }
+  }, { quiet: true });
+  for (const j of suivies) { const i = $('#s' + ei + '-' + j + '-' + (k === 'kg' ? 'k' : 'r')); if (i) i.value = fv(v); }
+};
+CHANGES.cardio = el => majSeance(w => { w.cardio = w.cardio || {}; w.cardio[el.dataset.k] = el.dataset.k === 'min' ? clamp(Math.round(num(el.value) || 0), 0, 300) : el.value; }, { quiet: true });
+ACTIONS['set-ok'] = el => { let on = false; if (majSeance(w => { const s = w.ex[+el.dataset.e].sets[+el.dataset.s]; s.ok = !s.ok; on = s.ok; }) && on) lancerRepos(); };
+ACTIONS['cardio-ok'] = () => majSeance(w => { w.cardio = w.cardio || {}; w.cardio.ok = !w.cardio.ok; });
+ACTIONS['set-add'] = el => majSeance(w => { const e = w.ex[+el.dataset.e], l = e.sets[e.sets.length - 1] || { kg: 0, reps: 10 }; e.sets.push({ kg: l.kg, reps: l.reps, ok: false }); });
+ACTIONS['set-del'] = el => majSeance(w => { const e = w.ex[+el.dataset.e]; if (e.sets.length > 1) e.sets.pop(); });
+ACTIONS['seance-abandon'] = () => confirmer('Abandonner la séance ?', 'Les séries déjà validées ne seront pas gardées.', 'Abandonner', () => { const w = brouillon(); if (w) mutate('workouts/' + w.id, () => null); stopRepos(); });
+ACTIONS['seance-fin'] = () => {
+  const w = brouillon(); if (!w) return;
+  if (!w.ex.some(e => e.sets.some(s => s.ok)) && !(w.cardio && w.cardio.ok)) return toast('Valide au moins une série ou le cardio avant de terminer.');
+  openSheet('fin', { dur: clamp(Math.round((Date.now() - w.t0) / 60000), 1, 600), feel: null });
+};
+SHEETS.fin = s => {
+  const w = brouillon(); if (!w) return { t: 'Séance', h: '' };
+  const fait = { cardio: w.cardio && w.cardio.ok ? w.cardio : null, ex: w.ex.map(e => ({ sets: e.sets.filter(x => x.ok) })) };
+  return { t: 'Terminer la séance ' + TYPES_L[w.type], h: ficheSeance(fait) + '<form data-f="fin" id="f-fin">' + fld('dur', 'Durée (min)', s.dur, { mode: 'numeric' })
+    + '<div class="f"><span class="flabel">Ressenti <small class="sub">de 1 (très dur) à 5 (très facile)</small></span><div class="dots">' + [1, 2, 3, 4, 5].map(n => '<button type="button" data-a="fin-feel" data-n="' + n + '" aria-pressed="' + (s.feel === n) + '">' + n + '</button>').join('') + '</div></div>'
+    + '<div class="f"><label for="note">Note (facultatif)</label><textarea class="in" id="note" name="note" data-i="fin-note">' + esc(s.note || '') + '</textarea></div></form>', f: '<button class="btn" form="f-fin">Enregistrer la séance</button>' };
+};
+INPUTS['fin-note'] = el => { SHEET.note = el.value; };
+ACTIONS['fin-feel'] = el => { const f = $('#dur'); if (f) SHEET.dur = f.value; SHEET.feel = SHEET.feel === +el.dataset.n ? null : +el.dataset.n; renderSheet(); };
+FORMS.fin = f => {
+  const w = brouillon(); if (!w) return closeSheet();
+  const dur = clamp(Math.round(num(f.dur.value) || 0), 1, 600), note = f.note.value.trim().slice(0, 400), feel = SHEET.feel;
+  closeSheet(true);
+  mutate('workouts/' + w.id, x => {
+    x.ex = x.ex.map(e => ({ id: e.id, n: e.n, sets: e.sets.filter(s => s.ok && s.reps > 0).map(s => ({ kg: s.kg || 0, reps: s.reps })) })).filter(e => e.sets.length);
+    if (x.cardio && x.cardio.ok) x.cardio = { type: x.cardio.type, min: x.cardio.min }; else delete x.cardio;
+    x.done = true; x.dur = dur; x.t1 = Date.now(); if (feel) x.feel = feel; if (note) x.note = note;
+  }, { quiet: true });
+  const faits = (S.workouts[w.id] || {}).ex || [];
+  mutate('program', p => { for (const e of faits) { const pe = (p[w.type] || []).find(x => norm(x.n) === norm(e.n)); if (pe) pe.sets = e.sets.map(s => ({ kg: s.kg, reps: s.reps })); } }, { quiet: true });
+  stopRepos(); toast('Séance enregistrée'); UI.sport = 'historique'; UI.top = true; render();
+};
+
+/* Minuteur de repos entre deux séries */
+let repos = null;
+function lancerRepos() { const s = S.profile.repos == null ? 90 : S.profile.repos; if (!s) return; if (repos) clearInterval(repos.id); repos = { fin: Date.now() + s * 1000, id: setInterval(renderRest, 500) }; renderRest(); }
+function stopRepos() { if (repos) clearInterval(repos.id); repos = null; renderRest(); }
+function renderRest() {
+  const el = $('#rest');
+  if (!repos || UI.tab !== 'sport') { if (el.firstChild) el.textContent = ''; return; }
+  const r = Math.ceil((repos.fin - Date.now()) / 1000);
+  if (r <= 0) { stopRepos(); toast('Repos terminé'); return; }
+  if (!el.firstChild) el.innerHTML = '<div class="restbar" role="timer" aria-label="Minuteur de repos"><b></b><span>de repos</span><button data-a="repos-plus">+ 30 s</button><button data-a="repos-stop">Passer</button></div>';
+  $('b', el).textContent = Math.floor(r / 60) + ':' + String(r % 60).padStart(2, '0');
+}
+ACTIONS['repos-plus'] = () => { if (repos) { repos.fin += 30000; renderRest(); } };
+ACTIONS['repos-stop'] = () => stopRepos();
+
+/* Exercice : dans la séance en cours (ctx « seance ») ou dans le programme (ctx « prog ») */
+ACTIONS['exo-add'] = () => openSheet('exo', { ctx: 'seance' });
+ACTIONS['exo-menu'] = el => openSheet('exo', { ctx: 'seance', e: +el.dataset.e });
+ACTIONS['prog-add'] = el => openSheet('exo', { ctx: 'prog', type: el.dataset.t });
+ACTIONS['prog-exo'] = el => openSheet('exo', { ctx: 'prog', type: el.dataset.t, e: +el.dataset.e });
+SHEETS.exo = s => {
+  const neuf = s.e == null;
+  if (s.nom == null) {
+    if (neuf) { s.nom = ''; s.sets = [{ kg: 0, reps: 10 }, { kg: 0, reps: 10 }, { kg: 0, reps: 10 }]; }
+    else if (s.ctx === 'seance') { s.nom = brouillon().ex[s.e].n; s.sets = null; }
+    else { const e = S.program[s.type][s.e]; s.nom = e.n; s.sets = clone(e.sets && e.sets.length ? e.sets : [{ kg: 0, reps: 10 }]); }
+  }
+  let h = '<form data-f="exo" id="f-exo">' + fld('exo-n', 'Exercice', s.nom, { list: 'exos', ph: 'Presse pour les pectoraux', i: 'exo-n' }) + '<datalist id="exos">' + EXERCICES.map(x => '<option value="' + esc(x) + '">').join('') + '</datalist>';
+  if (s.ctx === 'prog') {
+    h += '<span class="flabel">Séries prévues</span>' + s.sets.map((x, i) => '<div class="setrow" style="grid-template-columns:22px 1fr auto 1fr auto"><span class="sn">' + (i + 1) + '</span><input class="nin" id="ps' + i + '-r" inputmode="numeric" value="' + fv(x.reps) + '" data-c="pset" data-s="' + i + '" data-k="reps" aria-label="Répétitions, série ' + (i + 1) + '"><span class="sub">×</span><input class="nin" id="ps' + i + '-k" inputmode="decimal" value="' + fv(x.kg) + '" data-c="pset" data-s="' + i + '" data-k="kg" aria-label="Charge en kilos, série ' + (i + 1) + '"><span class="sub">kg</span></div>').join('')
+      + '<div class="exo-f"><button type="button" class="link" data-a="pset-add">Ajouter une série</button>' + (s.sets.length > 1 ? '<button type="button" class="link" data-a="pset-del">Retirer la dernière</button>' : '') + '</div>';
+  }
+  h += '</form>';
+  if (!neuf) h += '<div class="acts">' + (s.ctx === 'prog' ? '<button class="btn quiet sm" data-a="exo-bouge" data-n="-1">Monter</button><button class="btn quiet sm" data-a="exo-bouge" data-n="1">Descendre</button>' : '') + '<button class="btn line sm" data-a="exo-suppr">Retirer</button></div>';
+  return { t: neuf ? 'Nouvel exercice' : 'Modifier l’exercice', h, f: '<button class="btn" form="f-exo">' + (neuf ? 'Ajouter' : 'Enregistrer') + '</button>' };
+};
+INPUTS['exo-n'] = el => { SHEET.nom = el.value; };
+CHANGES.pset = el => { const v = num(el.value), k = el.dataset.k; SHEET.sets[+el.dataset.s][k] = v == null || v < 0 ? 0 : k === 'reps' ? Math.round(v) : Math.min(v, 999); };
+ACTIONS['pset-add'] = () => { const l = SHEET.sets[SHEET.sets.length - 1]; SHEET.sets.push({ kg: l.kg, reps: l.reps }); renderSheet(); };
+ACTIONS['pset-del'] = () => { if (SHEET.sets.length > 1) SHEET.sets.pop(); renderSheet(); };
+FORMS.exo = () => {
+  const s = SHEET, nom = String(s.nom || '').trim().slice(0, 80); if (!nom) return toast('Donne un nom à l’exercice.');
+  closeSheet(true);
+  if (s.ctx === 'seance') {
+    majSeance(w => {
+      if (s.e != null) { w.ex[s.e].n = nom; return; }
+      const d = dernierExo(S.workouts, nom), src = d ? d.e.sets.filter(x => x.ok !== false) : [{ kg: 0, reps: 10 }, { kg: 0, reps: 10 }, { kg: 0, reps: 10 }];
+      w.ex.push({ id: newId(), n: nom, sets: src.map(x => ({ kg: x.kg || 0, reps: x.reps || 0, ok: false })) });
+    });
+  } else {
+    mutate('program', p => { p[s.type] = p[s.type] || []; const e = { n: nom, sets: s.sets.filter(x => x.reps > 0).map(x => ({ kg: x.kg || 0, reps: x.reps })) }; if (!e.sets.length) e.sets = [{ kg: 0, reps: 10 }]; if (s.e != null) p[s.type][s.e] = e; else p[s.type].push(e); });
+  }
+};
+ACTIONS['exo-suppr'] = () => { const s = SHEET; closeSheet(true); if (s.ctx === 'seance') majSeance(w => { w.ex.splice(s.e, 1); }); else mutate('program', p => { p[s.type].splice(s.e, 1); }); };
+ACTIONS['exo-bouge'] = el => { const s = SHEET, n = +el.dataset.n, a = S.program[s.type], j = s.e + n; if (j < 0 || j >= a.length) return; mutate('program', p => { const l = p[s.type], x = l[s.e]; l[s.e] = l[j]; l[j] = x; }); s.e = j; toast(n < 0 ? 'Monté d’un rang' : 'Descendu d’un rang'); };
+
+function vProgramme() {
+  const prog = S.program || DEFAUT.program(), c = prog.cardio || { type: 'Vélo', min: 20 }; let h = '';
+  for (const t of ['push', 'pull']) {
+    const l = prog[t] || [];
+    h += '<section class="sec" style="margin-top:' + (t === 'push' ? 16 : 28) + 'px"><div class="sec-h"><h2>' + TYPES_L[t] + '</h2><span class="sub">' + pl(l.length, 'exercice', 'exercices') + '</span></div><div class="rows">'
+      + (l.length ? l.map((e, i) => '<button class="row" data-a="prog-exo" data-t="' + t + '" data-e="' + i + '"><span class="row-m"><span class="row-t">' + esc(e.n) + '</span><span class="sub num">' + esc(resumeSets(e.sets)) + '</span></span>' + ic('chevron-right') + '</button>').join('') : '<p class="empty">Aucun exercice pour l’instant.</p>')
+      + '</div><div class="acts"><button class="btn line sm" data-a="prog-add" data-t="' + t + '">Ajouter un exercice</button></div></section>';
+  }
+  h += '<p class="hint" style="margin-top:14px;max-width:62ch">Après chaque séance, les charges et répétitions réalisées remplacent celles du programme : il reste toujours à jour.</p><section class="sec"><div class="sec-h"><h2>Avant chaque séance</h2></div><div class="grid2"><div class="f"><label for="pc-type">Cardio</label><select class="in" id="pc-type" data-c="prog-cardio" data-k="type">' + [...new Set(CARDIOS.concat([c.type]))].map(x => '<option' + (x === c.type ? ' selected' : '') + '>' + esc(x) + '</option>').join('') + '</select></div>'
+    + '<div class="f"><label for="pc-min">Durée (min)</label><input class="in" id="pc-min" inputmode="numeric" value="' + fv(c.min) + '" data-c="prog-cardio" data-k="min"></div></div></section>';
+  h += '<section class="sec"><div class="sec-h"><h2>Mettre à jour depuis une capture</h2></div><p class="hint" style="max-width:62ch">Quand ton programme change dans l’appli de ta salle, importe une capture d’écran de la séance : les exercices, charges et répétitions sont relus, puis tu valides.</p><div class="acts">'
+    + (aiImg() ? '<button class="btn line" data-a="prog-import">Importer une capture d’écran</button>' : '<span class="hint">La lecture d’images n’est pas disponible dans cette vue.</span>') + '</div></section>';
+  return h;
+}
+CHANGES['prog-cardio'] = el => mutate('program', p => { p.cardio = Object.assign({ type: 'Vélo', min: 20 }, p.cardio); p.cardio[el.dataset.k] = el.dataset.k === 'min' ? clamp(Math.round(num(el.value) || 0), 0, 300) : el.value; }, { quiet: true });
+ACTIONS['prog-modele'] = () => {
+  const m = n => ({ n, sets: [{ kg: 0, reps: 10 }, { kg: 0, reps: 10 }, { kg: 0, reps: 10 }] });
+  if (mutate('program', p => { p.push = ['Presse pour les pectoraux', 'Développé couché avec haltères sur banc incliné', 'Machine papillon', 'Élévation latérale avec haltères', 'Extensions des triceps avec poulie', 'Machine à dips'].map(m); p.pull = ['Cable Lat Pulldown', 'Seated cable row', 'Face Pull - Cable - Rope', 'Seated bicep curl', 'Curl marteau'].map(m); })) { UI.sport = 'programme'; toast('Modèle chargé : règle tes charges'); }
+};
+const PROMPT_PROG = 'Tu lis une ou plusieurs captures d’écran d’une application de salle de sport montrant une séance de musculation. Relève les exercices dans l’ordre, avec chaque série (répétitions et charge en kg). Ignore les boutons, la publicité et les statistiques globales. Les appareils de cardio (vélo, tapis, rameur, elliptique) vont dans "cardio" et pas dans "exercices". Si une même série apparaît sur deux captures qui se chevauchent, ne la compte qu’une fois. Ne devine rien : ce qui est illisible est laissé de côté. Réponds avec un seul objet JSON, sans texte autour : {"titre":"nom de la séance s’il est visible, sinon vide","cardio":{"type":"Vélo","min":20},"exercices":[{"nom":"Machine papillon","series":[{"reps":10,"kg":65}]}]} (cardio vaut null s’il n’y en a pas).';
+ACTIONS['prog-import'] = () => openSheet('progimport', { dest: 'push' });
+SHEETS.progimport = s => {
+  if (s.res) {
+    return { t: 'Vérifie la lecture', h: '<p class="hint" style="padding:8px 0">' + pl(s.res.exercices.length, 'exercice lu', 'exercices lus') + (s.res.cardio ? ', cardio : ' + esc(s.res.cardio.type) + ' ' + s.res.cardio.min + ' min' : '') + '. Tu pourras corriger chaque ligne ensuite dans le programme.</p><div class="rows">'
+      + s.res.exercices.map(e => '<div class="kv"><span>' + esc(e.n) + '</span><b class="num" style="text-align:right">' + esc(resumeSets(e.sets)) + '</b></div>').join('') + '</div><div class="f"><span class="flabel">Ranger dans</span><div class="chips">'
+      + ['push', 'pull'].map(t => '<button class="chip" data-a="progimport-dest" data-t="' + t + '" aria-pressed="' + (s.dest === t) + '">' + TYPES_L[t] + '</button>').join('') + '</div></div>',
+      f: '<button class="btn" data-a="progimport-ok">Remplacer le programme ' + TYPES_L[s.dest] + '</button>' };
+  }
+  return { t: 'Importer un programme', h: '<p style="padding:10px 0;max-width:62ch">Choisis une ou plusieurs captures d’écran d’une même séance. Claude relit les exercices, les charges et les répétitions, puis tu vérifies avant d’enregistrer.</p>' + (s.msg ? '<p class="empty">' + esc(s.msg) + '</p>' : '')
+    + '<label class="btn wide filebtn">' + (s.busy ? 'Lecture en cours…' : 'Choisir les captures') + '<input type="file" id="progimport-f" accept="image/*" multiple data-c="progimport-f"' + (s.busy ? ' disabled' : '') + '></label>' };
+};
+CHANGES['progimport-f'] = async el => {
+  const max = (AI.lim && AI.lim.images && AI.lim.images.maxCount) || 4, files = Array.from(el.files || []).slice(0, max);
+  if (!files.length || !aiImg()) return;
+  const sh = SHEET; sh.busy = true; sh.msg = ''; sh.ctl = new AbortController(); renderSheet();
+  try {
+    const r = await aiJson(PROMPT_PROG, { images: files, signal: sh.ctl.signal });
+    if (SHEET !== sh) return;
+    const ex = (r && Array.isArray(r.exercices) ? r.exercices : []).map(e => ({ n: String((e && e.nom) || '').trim().slice(0, 80), sets: (e && Array.isArray(e.series) ? e.series : []).map(x => ({ kg: clamp(num(x && x.kg) || 0, 0, 999), reps: clamp(Math.round(num(x && x.reps) || 0), 0, 200) })).filter(x => x.reps > 0).slice(0, 12) })).filter(e => e.n && e.sets.length).slice(0, 30);
+    if (!ex.length) throw { code: 'invalid_json' };
+    sh.res = { exercices: ex, cardio: r.cardio && r.cardio.type ? { type: String(r.cardio.type).slice(0, 30), min: clamp(Math.round(num(r.cardio.min) || 20), 1, 300) } : null };
+    sh.dest = /pull|tirage|dos/i.test(String(r.titre || '')) ? 'pull' : 'push';
+  } catch (e) { if (SHEET !== sh) return; sh.msg = aiErr(e); }
+  sh.busy = false; renderSheet();
+};
+ACTIONS['progimport-dest'] = el => { SHEET.dest = el.dataset.t; renderSheet(); };
+ACTIONS['progimport-ok'] = () => { const s = SHEET; closeSheet(true); if (mutate('program', p => { p[s.dest] = s.res.exercices; if (s.res.cardio) p.cardio = s.res.cardio; })) { UI.sport = 'programme'; toast('Programme ' + TYPES_L[s.dest] + ' mis à jour'); } };
+
+function vHistorique() {
+  const done = seancesFaites(S.workouts);
+  if (!done.length) return '<p class="empty" style="margin-top:16px">Tes séances terminées apparaîtront ici, avec la progression de chaque exercice.</p>';
+  const noms = [...new Set(done.flatMap(w => (w.ex || []).map(e => e.n)))];
+  if (!noms.includes(UI.exo)) UI.exo = noms[0];
+  let h = '';
+  if (UI.exo) {
+    const hx = histoExo(S.workouts, UI.exo), zero = hx.every(x => !x.kg), l = hx[hx.length - 1], best = hx.reduce((a, x) => (x.v > a.v ? x : a), hx[0]);
+    h += '<section class="sec" style="margin-top:16px"><div class="sec-h"><h2>Progression</h2></div><div class="f"><label for="exo-choix">Exercice</label><select class="in" id="exo-choix" data-c="exo-choix">' + noms.map(n => '<option' + (n === UI.exo ? ' selected' : '') + '>' + esc(n) + '</option>').join('') + '</select></div>';
+    h += '<div class="rows"><div class="kv"><span>Meilleure série, le ' + fmtJ(l.d) + '</span><b class="num">' + l.reps + ' × ' + kgTxt(l.kg) + ' kg</b></div>' + (zero ? '' : '<div class="kv"><span>Force estimée sur une répétition</span><b class="num">' + nf(l.v, 1) + ' kg</b></div>') + (hx.length > 1 ? '<div class="kv"><span>Record</span><b class="num">' + best.reps + ' × ' + kgTxt(best.kg) + ' kg, le ' + fmtJ(best.d) + '</b></div>' : '') + '</div>';
+    h += hx.length > 1 ? '<div class="chart" data-chart="exo"></div>' : '<p class="hint">La courbe se dessine à partir de la deuxième séance avec cet exercice.</p>';
+    if (!zero) h += '<p class="hint" style="max-width:62ch">La force estimée est la charge que tu soulèverais une seule fois, calculée d’après ta meilleure série (formule d’Epley). Elle permet de comparer des séries de longueurs différentes.</p>';
+    h += '</section>';
+  }
+  h += '<section class="sec"><div class="sec-h"><h2>Séances</h2><span class="sub num">' + done.length + '</span></div><div class="rows">' + done.slice().reverse().slice(0, 60).map(w => { const r = resumeSeance(w); return '<button class="row" data-a="seance-voir" data-id="' + esc(w.id) + '"><span class="row-m"><span class="row-t">' + TYPES_L[w.type] + ', ' + fmtJ(w.date, { weekday: 'short', day: 'numeric', month: 'short' }) + '</span><span class="sub num">' + (w.dur ? w.dur + ' min, ' : '') + pl(r.series, 'série', 'séries') + ', ' + kgTxt(r.vol) + ' kg déplacés</span></span>' + ic('chevron-right') + '</button>'; }).join('') + '</div></section>';
+  return h;
+}
+CHANGES['exo-choix'] = el => { UI.exo = el.value; scheduleRender(60); el.blur(); };
+CHARTS.exo = el => {
+  const hx = histoExo(S.workouts, UI.exo), zero = hx.every(x => !x.kg);
+  lineChart(el, { series: [{ name: zero ? 'Répétitions' : 'Force estimée', color: 'var(--s1)', pts: hx.map(x => ({ x: dayNum(x.d), y: zero ? x.reps : +x.v.toFixed(1) })) }], fmt: v => nf(v, zero ? 0 : 1), unit: zero ? 'rép.' : 'kg', area: true, h: 180, label: 'Progression de ' + UI.exo });
+};
+ACTIONS['seance-voir'] = el => openSheet('seance', { id: el.dataset.id });
+SHEETS.seance = s => {
+  const w = S.workouts[s.id]; if (!w) return { t: 'Séance', h: '<p class="empty">Cette séance n’existe plus.</p>' };
+  let h = ficheSeance(w) + (w.note ? '<p class="hint" style="margin-top:8px">' + esc(w.note) + '</p>' : '') + '<h3 style="margin-top:18px">Exercices</h3><div class="rows">' + (w.ex || []).map(e => '<div class="kv"><span>' + esc(e.n) + '</span><b class="num" style="text-align:right">' + esc(resumeSets(e.sets)) + '</b></div>').join('') + '</div>';
+  return { t: TYPES_L[w.type] + ', ' + fmtJ(w.date, { weekday: 'short', day: 'numeric', month: 'short' }), h, f: '<button class="btn line" data-a="seance-suppr">Supprimer</button><button class="btn" data-a="close">Fermer</button>' };
+};
+ACTIONS['seance-suppr'] = () => { const id = SHEET.id; confirmer('Supprimer cette séance ?', 'Elle disparaîtra de l’historique et des courbes de progression.', 'Supprimer', () => mutate('workouts/' + id, () => null)); };
+
+/* ---------- Corps ---------- */
+VIEWS.corps = () => seg('corps', [['suivi', 'Suivi'], ['bilans', 'Bilans']]) + (UI.corps === 'bilans' ? vBilans() : vSuivi());
+function dansPlage(a) { const n = UI.plage === '1m' ? 31 : UI.plage === '3m' ? 92 : 1e6, t = dayNum(TODAY) - n; return a.filter(x => dayNum(x.d) >= t); }
+function vSuivi() {
+  const pts = dansPlage(serie(S.body, 'p')), ta = serie(S.body, 't'), tp = dansPlage(ta), obj = S.profile.obj || {}, bl = dansPlage(bilans(S.body)), lw = latestWeight(S.body);
+  let h = '<div class="chips" style="margin-top:14px" role="group" aria-label="Période affichée">' + [['1m', '1 mois'], ['3m', '3 mois'], ['tout', 'Tout']].map(o => '<button class="chip" data-a="sub" data-k="plage" data-v="' + o[0] + '" aria-pressed="' + (UI.plage === o[0]) + '">' + o[1] + '</button>').join('') + '</div>';
+  h += '<section class="sec" style="margin-top:14px"><div class="sec-h"><h2>Poids</h2><span class="sub num">' + nf(lw.v, 1) + ' kg le ' + fmtJ(lw.d) + '</span></div>' + (pts.length > 1 ? '<div class="chart" data-chart="poids"></div>' : '<p class="empty">Une seule pesée sur la période : la courbe se dessine à partir de la deuxième. Pèse-toi 2 à 3 fois par semaine, le matin à jeun.</p>') + '<div class="acts"><button class="btn" data-a="mesure">Noter une mesure</button></div></section>';
+  h += '<section class="sec"><div class="sec-h"><h2>Tour de taille</h2>' + (ta.length ? '<span class="sub num">' + nf(ta[ta.length - 1].v, 1) + ' cm le ' + fmtJ(ta[ta.length - 1].d) + '</span>' : '') + '</div>';
+  if (!ta.length) h += '<p class="empty">Pas encore de mesure. Mesure-toi au niveau du nombril, debout, en fin d’expiration, sans serrer le mètre.</p>';
+  else h += (obj.taille ? '<div class="tape" data-tape="taille"></div>' : '') + (tp.length > 1 ? '<div class="chart" data-chart="taille"></div>' : '<p class="hint">La courbe se dessine à partir de la deuxième mesure.</p>');
+  h += '<p class="hint" style="max-width:62ch">Repère santé : moins de 94 cm chez l’homme, moins de 80 cm chez la femme.</p></section>';
+  h += '<section class="sec"><div class="sec-h"><h2>Graisse et muscle</h2></div>' + (bl.length > 1 ? '<p class="sub">Écart depuis le bilan du ' + fmtJ(bl[0].d) + '</p><div class="chart" data-chart="compo"></div>' : '<p class="empty">Ce graphique compare tes bilans : il apparaîtra au deuxième. Il montrera si le poids perdu vient bien de la graisse, en tenant compte de la marge d’erreur de la balance.</p>') + '</section>';
+  /* Objectifs */
+  const lb = latestBilan(S.body), tr = tendance(serie(S.body, 'p'), TODAY, 21);
+  h += '<section class="sec"><div class="sec-h"><h2>Objectifs</h2><button class="link" data-a="objectifs">Modifier</button></div><div class="rows">'
+    + '<div class="kv"><span>Poids</span><b class="num">' + (obj.poids ? nf(obj.poids, 1) + ' kg' : 'à définir') + '</b></div><div class="kv"><span>Taux de masse grasse</span><b class="num">' + (obj.graisse ? nf(obj.graisse, 1) + ' %' + (lb && lb.tg != null ? ' <small class="sub">(' + nf(lb.tg, 1) + ' % au dernier bilan)</small>' : '') : 'à définir') + '</b></div>'
+    + '<div class="kv"><span>Tour de taille</span><b class="num">' + (obj.taille ? nf(obj.taille, 1) + ' cm' : 'à définir') + '</b></div>'
+    + (obj.date ? '<div class="kv"><span>Date visée pour le poids</span><b class="num">' + fmtJ(obj.date, { day: 'numeric', month: 'long', year: 'numeric' }) + '</b></div>' : '') + '</div>';
+  if (TG.plan && !TG.plan.atteint && !TG.plan.passe) h += '<p class="hint" style="max-width:62ch">Ton plan demande ' + nf(TG.plan.parSemaine, 2) + ' kg par semaine' + (TG.plan.limite ? ', mais l’appli plafonne à ' + nf(TG.parSemaine, 2) + ' kg pour protéger ton muscle' + (TG.plan.arrivee ? ' : arrivée vers le ' + fmtJ(TG.plan.arrivee, { day: 'numeric', month: 'long', year: 'numeric' }) : '') : ' : tes calories sont calculées pour tenir ce rythme') + '.</p>';
+  else if (obj.poids && lw.v > obj.poids + 0.2) {
+    const v = tr && tr.semaine < -0.1 ? -tr.semaine : TG.parSemaine;
+    if (v > 0.05) { const d = addDays(TODAY, Math.round((lw.v - obj.poids) / v * 7)); h += '<p class="hint" style="max-width:62ch">' + (tr && tr.semaine < -0.1 ? 'À ton rythme actuel' : 'Au rythme prévu') + ' (' + nf(v, 1) + ' kg par semaine), tu atteindrais ' + nf(obj.poids, 1) + ' kg vers le ' + fmtJ(d, { day: 'numeric', month: 'long', year: 'numeric' }) + '.</p>'; }
+  }
+  h += '</section>';
+  const ms = mesures(S.body).reverse().slice(0, 12);
+  h += '<section class="sec"><div class="sec-h"><h2>Mesures notées</h2></div><div class="rows">' + ms.map(m => '<button class="row" data-a="mesure" data-d="' + esc(m.d) + '"><span class="row-m"><span class="row-t">' + cap(fmtJ(m.d, { weekday: 'short', day: 'numeric', month: 'long' })) + '</span></span><span class="row-v num">' + (m.p != null ? nf(m.p, 1) + ' kg' : '') + (m.p != null && m.t != null ? ', ' : '') + (m.t != null ? nf(m.t, 1) + ' cm' : '') + '</span>' + ic('chevron-right') + '</button>').join('') + '</div></section>';
+  return h;
+}
+const jx = a => a.map(x => ({ x: dayNum(x.d), y: x.v }));
+/* Ligne du plan daté, aux dates données (et bornée au plan). */
+function lignePlan(dates) {
+  const plan = TG && TG.plan; if (!plan || plan.passe || plan.atteint) return null;
+  const xs = [...new Set(dates.filter(d => d >= plan.de.d && d <= plan.fin))].sort();
+  return xs.length > 1 ? { name: 'Plan', dash: true, pts: xs.map(d => ({ x: dayNum(d), y: +poidsPlan(plan, d).toFixed(2) })) } : null;
+}
+CHARTS.poids = el => {
+  const all = serie(S.body, 'p'), pts = dansPlage(all), obj = (S.profile.obj || {}).poids, dates = new Set(pts.map(p => p.d));
+  const series = pts.length >= 8 ? [{ name: 'Moyenne sur 7 jours', color: 'var(--s1)', pts: jx(lissage(all).filter(x => dates.has(x.d))) }, { name: 'Pesées', line: false, pts: jx(pts) }] : [{ name: 'Poids', color: 'var(--s1)', pts: jx(pts) }];
+  const lp = lignePlan(pts.map(p => p.d)); if (lp) series.push(lp);
+  lineChart(el, { series, refs: obj ? [{ y: obj, label: 'Objectif ' + nf(obj, 1) + ' kg' }] : [], unit: 'kg', area: pts.length < 8, label: 'Évolution du poids' });
+};
+/* Accueil : avec un plan daté, la courbe va du départ à la date visée, pour voir le chemin entier. */
+CHARTS['poids-accueil'] = el => {
+  const all = serie(S.body, 'p'), plan = TG && TG.plan && !TG.plan.passe && !TG.plan.atteint ? TG.plan : null, obj = (S.profile.obj || {}).poids;
+  if (plan) {
+    const pts = all.filter(x => x.d >= plan.de.d), lp = lignePlan(pts.map(p => p.d).concat([plan.de.d, plan.fin]));
+    return lineChart(el, { series: [{ name: 'Poids', color: 'var(--s1)', pts: jx(pts.length ? pts : all.slice(-1)) }].concat(lp ? [lp] : []), unit: 'kg', area: true, h: 190, label: 'Poids depuis le départ du plan, et ligne du plan jusqu’à l’objectif' });
+  }
+  const t = dayNum(TODAY) - 92, pts = all.filter(x => dayNum(x.d) >= t), src = pts.length > 1 ? pts : all.slice(-2);
+  lineChart(el, { series: [{ name: 'Poids', color: 'var(--s1)', pts: jx(src) }], refs: obj ? [{ y: obj, label: 'Objectif ' + nf(obj, 1) + ' kg' }] : [], unit: 'kg', area: true, h: 170, label: 'Évolution du poids sur trois mois' });
+};
+CHARTS.taille = el => { const obj = (S.profile.obj || {}).taille; lineChart(el, { series: [{ name: 'Tour de taille', color: 'var(--s1)', pts: jx(dansPlage(serie(S.body, 't'))) }], refs: obj ? [{ y: obj, label: 'Objectif ' + nf(obj, 1) + ' cm' }] : [], unit: 'cm', area: true, h: 180, label: 'Évolution du tour de taille' }); };
+CHARTS.compo = el => {
+  const bl = dansPlage(bilans(S.body)), b0 = bl[0], M = Object.assign({}, MARGES, S.profile.marges || {}), mg = Math.max(M.mg, M.mm);
+  lineChart(el, { series: [{ name: 'Masse grasse', color: 'var(--s1)', pts: bl.filter(b => b.mg != null).map(b => ({ x: dayNum(b.d), y: +(b.mg - b0.mg).toFixed(2) })) }, { name: 'Masse musculaire', color: 'var(--s2)', pts: bl.filter(b => b.mm != null).map(b => ({ x: dayNum(b.d), y: +(b.mm - b0.mm).toFixed(2) })) }],
+    band: { lo: -mg, hi: mg, label: 'marge d’erreur ±' + nf(mg, 1) + ' kg' }, fmt: v => sgn(v, 1), unit: 'kg', label: 'Écart de masse grasse et de masse musculaire depuis le premier bilan affiché' });
+};
+
+/* Mesure rapide : poids et tour de taille */
+ACTIONS.mesure = el => openSheet('mesure', { d: (el && el.dataset.d) || TODAY });
+SHEETS.mesure = s => {
+  const m = (S.body && S.body.m && S.body.m[s.d]) || {};
+  return { t: 'Noter une mesure', h: '<form data-f="mesure" id="f-mesure">' + fld('date', 'Date', s.d, { type: 'date', max: TODAY, c: 'mesure-date' }) + '<div class="grid2">' + fld('poids', 'Poids (kg)', fv(m.p), { mode: 'decimal', ph: '80,0' }) + fld('tour', 'Tour de taille (cm)', fv(m.t), { mode: 'decimal', ph: 'facultatif' }) + '</div>'
+    + '<p class="hint" style="max-width:62ch">Toujours dans les mêmes conditions : le matin à jeun, après les toilettes. Le tour de taille se prend au niveau du nombril, en fin d’expiration.</p></form>',
+    f: (m.p != null || m.t != null ? '<button class="btn line" data-a="mesure-suppr">Supprimer</button>' : '') + '<button class="btn" form="f-mesure">Enregistrer</button>' };
+};
+CHANGES['mesure-date'] = el => { if (!el.value || el.value > TODAY) return; SHEET.d = el.value; const f = el.form, m = (S.body && S.body.m && S.body.m[el.value]) || {}; if (!f.poids.value && !f.tour.value) { f.poids.value = fv(m.p); f.tour.value = fv(m.t); } };
+FORMS.mesure = f => {
+  const d = f.date.value, p = num(f.poids.value), t = num(f.tour.value);
+  if (!d || d > TODAY) return toast('Choisis une date passée ou aujourd’hui.');
+  if (p == null && t == null) return toast('Indique au moins une valeur.');
+  if (p != null && (p < 30 || p > 300)) return toast('Ce poids ne semble pas correct.');
+  if (t != null && (t < 40 || t > 200)) return toast('Ce tour de taille ne semble pas correct.');
+  closeSheet(true);
+  if (mutate('body', b => { b.m = b.m || {}; const m = {}; if (p != null) m.p = p; if (t != null) m.t = t; b.m[d] = m; })) toast('Mesure enregistrée');
+};
+ACTIONS['mesure-suppr'] = () => { const d = SHEET.d; if (serie(S.body, 'p').length <= 1 && S.body.m[d] && S.body.m[d].p != null) return toast('Garde au moins une pesée : elle sert au calcul de tes cibles.'); closeSheet(true); mutate('body', b => { delete b.m[d]; }); };
+
+ACTIONS.objectifs = () => openSheet('objectifs');
+/* Point de départ d'un plan daté : gardé tant que le poids visé et la date ne changent pas, sinon repris à aujourd'hui. */
+function departPlan(poids, date) {
+  const o = S.profile.obj || {}; if (o.de && o.poids === poids && o.date === date) return o.de;
+  const li = lissage(serie(S.body, 'p')), cur = li[li.length - 1];
+  return cur ? { d: TODAY, v: +cur.v.toFixed(1) } : null;
+}
+function apercuPlan(v) {
+  const poids = num(v.poids), date = v.date;
+  if (!poids || !date) return '<p class="hint">Indique un poids et une date : l’appli calcule le rythme et les calories qui vont avec.</p>';
+  const de = departPlan(poids, date), prof = Object.assign(clone(S.profile), { rythme: 'date', obj: { poids, date, de } }), T = computeTargets(prof, S.body, TODAY), plan = T && T.plan;
+  if (!plan) return '<p class="hint">Choisis une date à plus de deux semaines d’ici.</p>';
+  if (plan.atteint) return '<p class="hint">Ce poids est déjà atteint : tes cibles resteront au maintien.</p>';
+  let t = nf(plan.kg, 1) + ' kg à perdre en ' + Math.round(plan.jours / 7) + ' semaines, soit ' + nf(plan.parSemaine, 2) + ' kg par semaine. ';
+  if (plan.limite) t += 'C’est plus rapide que ce que l’appli accepte pour protéger ton muscle : elle plafonne à ' + nf(T.parSemaine, 2) + ' kg par semaine' + (plan.arrivee ? ', ce qui mène vers le ' + fmtJ(plan.arrivee, { day: 'numeric', month: 'long', year: 'numeric' }) : '') + '. ';
+  return '<p class="hint num">' + t + (v.auto ? 'Cibles : ' + nf(T.repos) + ' kcal les jours de repos, ' + nf(T.sport) + ' les jours de séance.' : 'Coche la case ci-dessous pour que tes calories suivent ce plan.') + '</p>';
+}
+SHEETS.objectifs = s => {
+  const o = S.profile.obj || {};
+  if (!s.val) s.val = { poids: fv(o.poids), date: o.date || '', auto: S.profile.rythme === 'date' || !o.date, graisse: fv(o.graisse), taille: fv(o.taille) };
+  const v = s.val;
+  return { t: 'Tes objectifs', h: '<form data-f="objectifs" id="f-obj"><div class="grid2">' + fld('poids', 'Poids visé (kg)', v.poids, { mode: 'decimal', i: 'obj' }) + fld('date', 'Pour le', v.date, { type: 'date', min: o.date && o.date < addDays(TODAY, 14) ? o.date : addDays(TODAY, 14), max: addDays(TODAY, 1095), c: 'obj' }) + '</div><div id="obj-plan">' + apercuPlan(v) + '</div>'
+    + '<label class="check"><input type="checkbox" id="auto" name="auto" data-c="obj"' + (v.auto ? ' checked' : '') + '><span>Calculer mes calories d’après cette date</span></label>'
+    + fld('graisse', 'Taux de masse grasse visé (%)', v.graisse, { mode: 'decimal', i: 'obj' }) + fld('taille', 'Tour de taille visé (cm)', v.taille, { mode: 'decimal', i: 'obj', hint: 'Repère santé : moins de 94 cm chez l’homme, moins de 80 cm chez la femme.' }) + '</form>'
+    + '<p class="hint" style="max-width:62ch">Laisse une case vide pour ne pas suivre cet objectif. L’appli ne dépasse jamais 1 % de ton poids par semaine ni 25 % de déficit, quelle que soit la date.</p>', f: '<button class="btn" form="f-obj">Enregistrer</button>' };
+};
+/* La saisie met à jour l'aperçu sur place, sans redessiner la feuille. */
+function majApercuPlan(el) { const f = el.form, v = SHEET.val; Object.assign(v, { poids: f.poids.value, date: f.date.value, auto: f.auto.checked, graisse: f.graisse.value, taille: f.taille.value }); $('#obj-plan').innerHTML = apercuPlan(v); }
+INPUTS.obj = majApercuPlan; CHANGES.obj = majApercuPlan;
+FORMS.objectifs = f => {
+  const o = { poids: num(f.poids.value), graisse: num(f.graisse.value), taille: num(f.taille.value) }, h = S.profile.taille / 100, date = f.date.value, auto = f.auto.checked;
+  if (o.poids != null && (o.poids < 35 || o.poids > 300)) return toast('Ce poids visé ne semble pas correct.');
+  if (o.poids != null && o.poids / (h * h) < 18.5) return toast('Ce poids correspond à un IMC sous 18,5. Choisis un objectif plus haut, ou parles-en à un médecin.');
+  if (o.graisse != null && (o.graisse < (S.profile.sexe === 'f' ? 14 : 8) || o.graisse > 60)) return toast('Ce taux de masse grasse est trop bas pour être un objectif sain.');
+  if (o.taille != null && (o.taille < 50 || o.taille > 200)) return toast('Ce tour de taille ne semble pas correct.');
+  if (date && date !== (S.profile.obj || {}).date && (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date < addDays(TODAY, 14) || date > addDays(TODAY, 1095))) return toast('Choisis une date entre deux semaines et trois ans d’ici.');
+  if (date && o.poids != null) { o.date = date; const de = departPlan(o.poids, date); if (de) o.de = de; }
+  const suit = auto && !!o.date;
+  closeSheet(true);
+  if (mutate('profile', p => { p.obj = o; if (suit) p.rythme = 'date'; else if (p.rythme === 'date') p.rythme = 'progressif'; })) toast(suit ? 'Objectif enregistré, calories recalculées' : 'Objectifs enregistrés');
+};
+
+/* Bilans de composition corporelle */
+const CHAMPS = [['poids', 'Poids', 'kg', 1], ['tg', 'Taux de masse grasse', '%', 1], ['mg', 'Masse grasse', 'kg', 1], ['mm', 'Masse musculaire', 'kg', 1], ['os', 'Masse osseuse', 'kg', 1], ['eau', 'Eau corporelle', '%', 1], ['visc', 'Graisse viscérale', 'niveau', 1], ['bmr', 'Métabolisme de base', 'kcal', 0], ['agem', 'Âge métabolique', 'ans', 0], ['imc', 'IMC', '', 1]];
+const SEGS = [['mt', 'Muscle du tronc', 'kg', 1], ['mb', 'Muscle des bras', 'kg', 2], ['mj', 'Muscle des jambes', 'kg', 2], ['gt', 'Graisse du tronc', '%', 1], ['gb', 'Graisse des bras', '%', 2], ['gj', 'Graisse des jambes', '%', 2]];
+function ficheBilan(b) {
+  let h = '<div class="rows">' + CHAMPS.filter(c => b[c[0]] != null).map(c => '<div class="kv"><span>' + c[1] + '</span><b class="num">' + nf(b[c[0]], c[0] === 'visc' && b.visc % 1 === 0 ? 0 : c[3]) + (c[2] && c[2] !== 'niveau' ? ' ' + c[2] : '') + '</b></div>').join('');
+  if (b.seg) h += SEGS.filter(c => b.seg[c[0]] != null).map(c => { const v = b.seg[c[0]]; return '<div class="kv"><span>' + c[1] + '</span><b class="num">' + (Array.isArray(v) ? v.map(x => nf(x, 1)).join(' et ') + ' ' + c[2] + (c[2] === 'kg' ? ' <small class="sub">(' + nf(segSomme(v), 1) + ' au total)</small>' : '') : nf(v, 1) + ' ' + c[2]) + '</b></div>'; }).join('');
+  return h + '</div>' + (b.visc != null ? '<p class="hint" style="margin-top:6px">Graisse viscérale : Tanita situe la zone saine entre les niveaux 1 et 12.</p>' : '');
+}
+function vBilans() {
+  const bl = bilans(S.body), M = Object.assign({}, MARGES, S.profile.marges || {});
+  let h = '<div class="acts" style="margin-top:14px"><label class="btn filebtn">Importer un bilan<input type="file" id="bilan-f" accept="image/*,application/pdf" data-c="bilan-f"></label><button class="btn line" data-a="bilan-new">Saisir à la main</button></div>';
+  h += '<p class="hint" style="margin-top:8px">Photo, capture d’écran ou PDF de la feuille Tanita : les valeurs sont relues, puis tu les valides.</p>';
+  if (!bl.length) return h + '<p class="empty">Aucun bilan pour l’instant.</p>';
+  const b = bl.find(x => x.d === UI.cmpB) || bl[bl.length - 1];
+  if (bl.length >= 2) {
+    const a = bl.find(x => x.d === UI.cmpA && x.d < b.d) || bl[Math.max(0, bl.indexOf(b) - 1)], lg = comparer(a, b, S.profile.marges);
+    const o = (id, cur, liste) => '<select class="in" id="' + id + '" data-c="cmp" data-k="' + id + '" aria-label="' + (id === 'cmpA' ? 'Premier bilan' : 'Second bilan') + '">' + liste.map(x => '<option value="' + esc(x.d) + '"' + (x.d === cur.d ? ' selected' : '') + '>' + fmtJ(x.d, { day: 'numeric', month: 'short', year: 'numeric' }) + '</option>').join('') + '</select>';
+    h += '<section class="sec"><div class="sec-h"><h2>Comparer deux bilans</h2></div><div class="grid2">' + o('cmpA', a, bl.filter(x => x.d < b.d)) + o('cmpB', b, bl.slice(1)) + '</div>';
+    const dg = lg.find(l => l.id === 'mg'), dm = lg.find(l => l.id === 'mm'), dp = lg.find(l => l.id === 'poids');
+    if (dg && dp && dp.d < -M.poids && dg.d < 0) h += '<p style="margin-top:10px;max-width:62ch">Sur ' + nf(-dp.d, 1) + ' kg perdus, ' + nf(Math.min(100, Math.round(dg.d / dp.d * 100))) + ' % viennent de la masse grasse' + (dm ? (dm.lec === 'marge' ? ', et ta masse musculaire est stable.' : dm.d < 0 ? ', mais ta masse musculaire recule aussi.' : ', et ta masse musculaire progresse.') : '.') + '</p>';
+    h += '<div class="rows" style="margin-top:6px">' + lg.map(l => {
+      const txt = l.lec === 'marge' ? 'dans la marge d’erreur (±' + nf(l.marge, 1) + ')' : (l.lec === 'baisse' ? 'baisse réelle' : 'hausse réelle');
+      return '<div class="row"><div class="row-m"><span class="row-t">' + l.nom + '</span>' + pill(l.lec === 'marge' || l.bon == null ? 'info' : l.bon ? 'ok' : 'warn', txt) + '</div><div class="row-v num"><b>' + sgn(l.d, 1) + (l.unite ? ' ' + l.unite : '') + '</b><br><span class="sub">' + nf(l.a, 1) + ' → ' + nf(l.b, 1) + '</span></div></div>';
+    }).join('') + '</div></section>';
+  }
+  h += '<section class="sec"><div class="sec-h"><h2>Bilan du ' + fmtJ(b.d, { day: 'numeric', month: 'long' }) + '</h2><button class="link" data-a="bilan-edit" data-d="' + esc(b.d) + '">Modifier</button></div>' + ficheBilan(b) + '</section>';
+  if (bl.length < 2) h += '<section class="sec"><div class="sec-h"><h2>Comparer deux bilans</h2></div><p class="empty">La comparaison apparaîtra au deuxième bilan. Un bilan par mois suffit.</p></section>';
+  h += '<section class="sec"><div class="sec-h"><h2>Lire un bilan sans se tromper</h2></div><p style="max-width:62ch">Une balance à impédance estime la graisse et le muscle à partir de l’eau du corps. D’un jour à l’autre, l’hydratation, un repas ou une séance déplacent le résultat. Tant qu’un écart reste sous la marge, il ne dit rien : ±'
+    + nf(M.mg, 1) + ' kg pour la masse grasse, ±' + nf(M.mm, 1) + ' kg pour la masse musculaire, ±' + nf(M.bras, 1) + ' kg pour les bras.</p><p class="hint" style="margin-top:8px;max-width:62ch">Pour des bilans comparables : même balance, même heure, à jeun ou à distance d’un repas, pas juste après une séance, et bien hydraté la veille. Les marges se règlent dans les réglages.</p></section>';
+  if (bl.length > 1) h += '<section class="sec"><div class="sec-h"><h2>Tous les bilans</h2></div><div class="rows">' + bl.slice().reverse().map(x => '<button class="row" data-a="bilan-edit" data-d="' + esc(x.d) + '"><span class="row-m"><span class="row-t">' + fmtJ(x.d, { day: 'numeric', month: 'long', year: 'numeric' }) + '</span><span class="sub num">' + nf(x.poids, 1) + ' kg' + (x.mg != null ? ', graisse ' + nf(x.mg, 1) + ' kg' : '') + (x.mm != null ? ', muscle ' + nf(x.mm, 1) + ' kg' : '') + '</span></span>' + ic('chevron-right') + '</button>').join('') + '</div></section>';
+  return h;
+}
+CHANGES.cmp = el => { UI[el.dataset.k] = el.value; scheduleRender(60); el.blur(); };
+ACTIONS['bilan-new'] = () => openSheet('bilan', { val: { date: TODAY } });
+ACTIONS['bilan-edit'] = el => { const b = S.body.b[el.dataset.d]; if (b) openSheet('bilan', { val: Object.assign({ date: el.dataset.d }, clone(b)), orig: el.dataset.d }); };
+SHEETS.bilan = s => {
+  const v = s.val || {}, sg = v.seg || {}, deux = k => { const a = Array.isArray(sg[k]) ? sg[k] : []; return [a[0], a[1]]; };
+  let h = (s.url ? '<img class="photo" src="' + esc(s.url) + '" alt="Bilan importé">' : '') + (s.busy ? '<p class="empty">Lecture du bilan en cours…</p>' : '') + (s.msg ? '<p class="empty">' + esc(s.msg) + '</p>' : '') + (s.lu ? '<p class="hint" style="padding-top:8px">Valeurs relues par Claude : compare-les à la feuille et corrige ce qui ne colle pas.</p>' : '');
+  h += '<form data-f="bilan" id="f-bilan">' + fld('date', 'Date du bilan', v.date || TODAY, { type: 'date', max: TODAY }) + '<div class="grid2">'
+    + CHAMPS.map(c => fld('b-' + c[0], c[1] + (c[2] ? ' (' + c[2] + ')' : ''), fv(v[c[0]]), { mode: 'decimal' })).join('') + '</div>'
+    + '<h3 style="margin-top:14px">Analyse par segment <small class="sub">facultatif</small></h3><div class="grid2">' + fld('s-mt', 'Muscle du tronc (kg)', fv(sg.mt), { mode: 'decimal' }) + fld('s-gt', 'Graisse du tronc (%)', fv(sg.gt), { mode: 'decimal' })
+    + fld('s-mb0', 'Muscle, bras 1 (kg)', fv(deux('mb')[0]), { mode: 'decimal' }) + fld('s-mb1', 'Muscle, bras 2 (kg)', fv(deux('mb')[1]), { mode: 'decimal' }) + fld('s-mj0', 'Muscle, jambe 1 (kg)', fv(deux('mj')[0]), { mode: 'decimal' }) + fld('s-mj1', 'Muscle, jambe 2 (kg)', fv(deux('mj')[1]), { mode: 'decimal' })
+    + fld('s-gb0', 'Graisse, bras 1 (%)', fv(deux('gb')[0]), { mode: 'decimal' }) + fld('s-gb1', 'Graisse, bras 2 (%)', fv(deux('gb')[1]), { mode: 'decimal' }) + fld('s-gj0', 'Graisse, jambe 1 (%)', fv(deux('gj')[0]), { mode: 'decimal' }) + fld('s-gj1', 'Graisse, jambe 2 (%)', fv(deux('gj')[1]), { mode: 'decimal' }) + '</div></form>';
+  return { t: s.orig ? 'Modifier le bilan' : 'Nouveau bilan', h, f: (s.orig ? '<button class="btn line" data-a="bilan-suppr">Supprimer</button>' : '') + '<button class="btn" form="f-bilan"' + (s.busy ? ' disabled' : '') + '>Enregistrer le bilan</button>' };
+};
+FORMS.bilan = f => {
+  const d = f.date.value, b = {}, g = id => num(f.elements[id].value);
+  if (!d || d > TODAY) return toast('Choisis la date du bilan.');
+  for (const c of CHAMPS) { const x = g('b-' + c[0]); if (x != null && x >= 0) b[c[0]] = x; }
+  if (b.poids == null || b.poids < 30 || b.poids > 300) return toast('Indique au moins le poids du bilan.');
+  if (b.tg != null && (b.tg < 2 || b.tg > 70)) return toast('Le taux de masse grasse ne semble pas correct.');
+  if (b.mg == null && b.tg != null) b.mg = +(b.poids * b.tg / 100).toFixed(1);
+  if (b.tg == null && b.mg != null) b.tg = +(b.mg / b.poids * 100).toFixed(1);
+  const seg = {}, un = k => { const x = g('s-' + k); if (x != null && x > 0) seg[k] = x; }, paire = k => { const a = g('s-' + k + '0'), c = g('s-' + k + '1'); if (a != null && c != null && a > 0 && c > 0) seg[k] = [a, c]; };
+  un('mt'); un('gt'); paire('mb'); paire('mj'); paire('gb'); paire('gj');
+  if (Object.keys(seg).length) b.seg = seg;
+  const orig = SHEET.orig; closeSheet(true);
+  if (mutate('body', bo => { bo.b = bo.b || {}; bo.m = bo.m || {}; if (orig && orig !== d) delete bo.b[orig]; bo.b[d] = b; bo.m[d] = Object.assign({}, bo.m[d], { p: b.poids }); })) { UI.cmpB = null; UI.cmpA = null; toast('Bilan enregistré'); }
+};
+ACTIONS['bilan-suppr'] = () => { const d = SHEET.orig; confirmer('Supprimer ce bilan ?', 'Les valeurs de ce bilan seront effacées. La pesée du même jour est conservée.', 'Supprimer', () => mutate('body', b => { delete b.b[d]; })); };
+
+const PROMPT_BILAN = 'Tu lis la photo, la capture ou le PDF d’une feuille de résultats de balance à impédance (Tanita ou équivalent). Relève uniquement les valeurs imprimées de la colonne des résultats, sans rien estimer ni calculer, et sans confondre avec les colonnes « désirable » ou « objectifs ». Réponds avec un seul objet JSON, sans texte autour, avec exactement ces clés, null quand la valeur n’apparaît pas : '
+  + '{"date":"AAAA-MM-JJ","poids":kg,"tg":taux de masse grasse en %,"mg":masse grasse en kg,"mm":masse musculaire en kg,"os":masse osseuse en kg,"imc":nombre,"agem":âge métabolique,"eau":eau corporelle totale en %,"bmr":métabolisme de base en kcal,"visc":niveau de graisse viscérale,"seg":{"mt":muscle du tronc en kg,"mb":[bras à gauche de la feuille, bras à droite],"mj":[jambe à gauche, jambe à droite],"gt":graisse du tronc en %,"gb":[bras à gauche, bras à droite],"gj":[jambe à gauche, jambe à droite]}} '
+  + 'Pièges fréquents : sur certaines feuilles, la ligne « Masse maigre » de 2 à 4 kg est en réalité la masse osseuse, à ranger dans "os". Le point peut servir de séparateur de milliers : « 1.850 kcal » vaut 1850 kcal. La date est au format jour/mois/année.';
+function chargerScript(src) { return new Promise((ok, ko) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => ko(new Error('script')); document.head.appendChild(s); }); }
+async function pdfVersImage(file) {
+  const base = AUTONOME ? 'vendor/' : 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';      // sur le téléphone, la bibliothèque est livrée avec l'appli
+  if (!window.pdfjsLib) await chargerScript(base + 'pdf.min.js');
+  const lib = window.pdfjsLib; lib.GlobalWorkerOptions.workerSrc = base + 'pdf.worker.min.js';
+  const pdf = await lib.getDocument({ data: new Uint8Array(await file.arrayBuffer()), isEvalSupported: false }).promise, page = await pdf.getPage(1);
+  const v0 = page.getViewport({ scale: 1 }), vp = page.getViewport({ scale: Math.min(3, 1900 / Math.max(v0.width, v0.height)) });
+  const cv = document.createElement('canvas'); cv.width = Math.round(vp.width); cv.height = Math.round(vp.height);
+  await page.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise;
+  return await new Promise((ok, ko) => cv.toBlob(b => (b ? ok(b) : ko(new Error('image'))), 'image/jpeg', 0.9));
+}
+function nettoyerBilan(r) {
+  const v = {}, n = (x, lo, hi) => { const y = num(x); return y != null && y >= lo && y <= hi ? y : null; };
+  if (r && /^\d{4}-\d{2}-\d{2}$/.test(r.date || '') && r.date <= TODAY) v.date = r.date;
+  const lim = { poids: [30, 300], tg: [2, 70], mg: [1, 200], mm: [10, 150], os: [0.5, 8], imc: [10, 70], agem: [10, 99], eau: [20, 80], bmr: [600, 5000], visc: [1, 59] };
+  for (const k of Object.keys(lim)) { const x = n(r && r[k], lim[k][0], lim[k][1]); if (x != null) v[k] = x; }
+  const sg = (r && r.seg) || {}, seg = {};
+  for (const k of ['mt', 'gt']) { const x = n(sg[k], 0.5, 90); if (x != null) seg[k] = x; }
+  for (const k of ['mb', 'mj', 'gb', 'gj']) if (Array.isArray(sg[k]) && sg[k].length === 2) { const a = n(sg[k][0], 0.3, 90), c = n(sg[k][1], 0.3, 90); if (a != null && c != null) seg[k] = [a, c]; }
+  if (Object.keys(seg).length) v.seg = seg;
+  return v;
+}
+CHANGES['bilan-f'] = async el => {
+  const file = el.files && el.files[0]; el.value = ''; if (!file) return;
+  openSheet('bilan', { val: { date: TODAY }, busy: true });
+  const sh = SHEET; let img = file;
+  try { if (file.type === 'application/pdf' || /\.pdf$/i.test(file.name)) img = await pdfVersImage(file); }
+  catch (e) { if (SHEET !== sh) return; sh.busy = false; sh.msg = 'Ce PDF ne peut pas être lu ici. Fais une capture d’écran du bilan et importe l’image, ou saisis les valeurs ci-dessous.'; return renderSheet(); }
+  if (SHEET !== sh) return;
+  sh.url = URL.createObjectURL(img);
+  if (!aiImg()) { sh.busy = false; sh.msg = 'La lecture automatique n’est pas disponible dans cette vue. Recopie les valeurs de la feuille ci-dessous.'; return renderSheet(); }
+  renderSheet(); sh.ctl = new AbortController();
+  try {
+    const r = await aiJson(PROMPT_BILAN, { images: [img], signal: sh.ctl.signal, cote: AUTONOME ? 2000 : 0 });
+    if (SHEET !== sh) return;
+    const v = nettoyerBilan(r); if (v.poids == null) throw { code: 'invalid_json' };
+    sh.val = Object.assign({ date: TODAY }, v); sh.lu = true;
+  } catch (e) { if (SHEET !== sh) return; sh.msg = aiErr(e) || 'Lecture interrompue.'; }
+  sh.busy = false; renderSheet();
+};
+
+/* ---------- Coach ---------- */
+function noteHtml(c) {
+  return '<div class="note"><span class="' + TON[c.ton][1] + '">' + ic(TON[c.ton][0]) + '</span><b>' + esc(c.titre) + '</b><p>' + esc(c.texte) + '</p>' + (c.action ? '<button class="btn sm" data-a="coach-act" data-id="' + c.id + '">' + esc(c.action.label) + '</button>' : '') + '</div>';
+}
+let chatLive = null;
+VIEWS.coach = () => {
+  const an = analyse(S, TODAY), T = an.T, st = an.st, tr = an.tr, d14 = addDays(TODAY, -14), nb = seancesFaites(S.workouts).filter(w => w.date > d14).length;
+  let h = '<section class="sec" style="margin-top:16px"><div class="sec-h"><h2>Où tu en es</h2></div><div class="rows">' + an.cartes.map(noteHtml).join('') + '</div></section>';
+  h += '<section class="sec"><div class="sec-h"><h2>Sept derniers jours</h2></div><div class="rows">'
+    + '<div class="kv"><span>Tendance du poids</span><b class="num">' + (tr ? sgn(tr.semaine, 1) + ' kg par semaine' : 'pas encore lisible') + '</b></div>'
+    + '<div class="kv"><span>Énergie moyenne</span><b class="num">' + (st.n ? nf(r10(st.k)) + ' kcal <small class="sub">sur ' + st.n + ' jour' + (st.n > 1 ? 's' : '') + '</small>' : 'journal vide') + '</b></div>'
+    + '<div class="kv"><span>Protéines moyennes</span><b class="num">' + (st.n ? nf(Math.round(st.p)) + ' g <small class="sub">pour ' + T.prot + '</small>' : 'journal vide') + '</b></div>'
+    + '<div class="kv"><span>Séances sur 14 jours</span><b class="num">' + nb + (T.seances ? ' <small class="sub">pour ' + T.seances * 2 + ' prévues</small>' : '') + '</b></div></div>'
+    + '<div class="chart" data-chart="semaine"></div></section>';
+  h += '<section class="sec"><div class="sec-h"><h2>Tes cibles</h2><button class="link" data-a="cibles">Le calcul</button></div><div class="rows">'
+    + '<div class="kv"><span>Jour de repos</span><b class="num">' + nf(T.repos) + ' kcal</b></div><div class="kv"><span>Jour de séance</span><b class="num">' + nf(T.sport) + ' kcal</b></div><div class="kv"><span>Protéines</span><b class="num">' + T.prot + ' g par jour</b></div>'
+    + '<div class="kv"><span>Perte prévue</span><b class="num">' + (T.def > 0 ? 'environ ' + nf(T.parSemaine, 1) + ' kg par semaine' : 'aucune, maintien') + '</b></div>'
+    + (S.profile.adj ? '<div class="kv" style="align-items:center"><span>Ajustement du coach</span><span><b class="num">' + sgn(S.profile.adj) + ' kcal</b> <button class="link" data-a="adj-zero">Annuler</button></span></div>' : '') + '</div></section>';
+  h += '<section class="sec"><div class="sec-h"><h2>Demander au coach</h2>' + (aiOk() && ((S.coach && S.coach.chat) || []).length ? '<button class="link" data-a="chat-raz">Effacer</button>' : '') + '</div>';
+  if (aiOk()) {
+    const chat = (S.coach && S.coach.chat) || [];
+    if (!chat.length && !chatLive) h += '<div class="chips">' + ['Une idée de dîner rapide ce soir', 'J’ai faim en soirée, que faire ?', 'Que manger avant ma séance ?', 'Fais le point sur ma semaine'].map(q => '<button class="chip" data-a="chat-sug">' + q + '</button>').join('') + '</div>';
+    h += '<div class="chat" id="chat" aria-live="polite">' + chat.map(m => '<div class="bubble ' + (m.r === 'u' ? 'u' : 'a') + '">' + esc(m.t) + '</div>').join('') + (chatLive ? '<div class="bubble a" id="chat-live">' + esc(chatLive.text || 'Réflexion en cours…') + '</div>' : '') + '</div>';
+    h += '<form data-f="chat" class="ask"><textarea class="in" name="q" id="chat-q" placeholder="Pose ta question" aria-label="Ta question au coach"></textarea>' + (chatLive ? '<button type="button" class="btn line" data-a="chat-stop">Arrêter</button>' : '<button class="btn" aria-label="Envoyer">' + ic('send') + '</button>') + '</form>';
+    h += '<p class="hint" style="margin-top:8px;max-width:62ch">Les réponses viennent de Claude, à partir de tes cibles, de ton journal et de tes préférences. ' + (AUTONOME ? 'Elles passent par ta clé API.' : 'Elles utilisent ton quota Claude.') + '</p>';
+  } else h += AUTONOME ? '<p class="empty">Pour poser tes questions au coach, ajoute ta clé API dans les réglages. L’analyse ci-dessus fonctionne sans elle.</p><div class="acts"><button class="btn line" data-a="reglages">Ouvrir les réglages</button></div>' : '<p class="empty">Les questions libres ne sont pas disponibles dans cette vue. L’analyse ci-dessus, elle, fonctionne toujours.</p>';
+  return h + '</section><p class="hint" style="margin-top:22px;max-width:62ch">Cette appli accompagne, elle ne remplace pas un avis médical. En cas de douleur, de malaise ou de maladie, vois un médecin ou un diététicien.</p>';
+};
+CHARTS.semaine = el => {
+  const it = []; for (let i = 6; i >= 0; i--) { const d = addDays(TODAY, -i), t = totalJour(S.days[d]); it.push({ label: cap(fmtJ(d, { weekday: 'narrow' })), long: cap(fmtJ(d, { weekday: 'long', day: 'numeric', month: 'long' })), v: t.k }); }
+  barChart(el, { items: it, ref: { y: TG.moyenne, label: 'Cible moyenne ' + nf(TG.moyenne) }, color: 'var(--s1)', unit: 'kcal', name: 'Énergie', label: 'Énergie notée par jour sur sept jours' });
+};
+ACTIONS['coach-act'] = el => {
+  const c = analyse(S, TODAY).cartes.find(x => x.id === el.dataset.id); if (!c || !c.action) return;
+  const a = c.action;
+  if (a.type === 'pause') return confirmer('Semaine de maintenance', 'Pendant 7 jours, tes cibles remontent à ton niveau de maintien (environ ' + nf(TG.tdee) + ' kcal). Le déficit reprend ensuite tout seul.', 'Lancer la semaine', () => { mutate('profile', p => { p.pause = addDays(TODAY, 6); p.pauses = (p.pauses || []).concat([TODAY]).slice(-10); }); toast('Semaine de maintenance lancée'); });
+  if (a.delta < 0 && !peutBaisser(S.profile, TG, TODAY)) return toast('Pas de baisse possible pour l’instant.');
+  const apres = computeTargets(appliquerAdj(clone(S.profile), a.delta, TODAY, a.pourquoi), S.body, TODAY);
+  confirmer(a.label + ' ?', 'Ta cible passe de ' + nf(TG.repos) + ' à ' + nf(apres.repos) + ' kcal les jours de repos, et de ' + nf(TG.sport) + ' à ' + nf(apres.sport) + ' kcal les jours de séance. Les menus et la liste de courses s’adaptent.', 'Appliquer', () => { mutate('profile', p => { appliquerAdj(p, a.delta, TODAY, a.pourquoi); }); toast('Cibles mises à jour'); });
+};
+ACTIONS['adj-zero'] = () => confirmer('Annuler l’ajustement ?', 'Tes cibles reviennent au calcul de base.', 'Annuler l’ajustement', () => mutate('profile', p => { p.adj = 0; }));
+ACTIONS.cibles = () => openSheet('cibles');
+SHEETS.cibles = () => {
+  const T = TG, kv = (a, b) => '<div class="kv"><span>' + a + '</span><b class="num" style="text-align:right">' + b + '</b></div>';
+  return { t: 'Le calcul de tes cibles', h: '<div class="rows">' + kv('Métabolisme de base, formule', nf(T.bmrM) + ' kcal') + (T.bmrT ? kv('Métabolisme de base, Tanita', nf(T.bmrT) + ' kcal') : '') + kv('Valeur retenue', nf(T.bmr) + ' kcal')
+    + kv('Dépense quotidienne estimée', nf(T.tdee) + ' kcal') + (T.plan && !T.plan.passe ? kv('Plan', nf(T.plan.cible, 1) + ' kg le ' + fmtJ(T.plan.fin, { day: 'numeric', month: 'long', year: 'numeric' })) : '') + kv('Rythme choisi', RYTHMES[T.rythme][1] + (T.def > 0 ? ', −' + Math.round(T.def * 100) + ' %' : '')) + (T.adj ? kv('Ajustement du coach', sgn(T.adj) + ' kcal') : '') + kv('Cible moyenne', nf(T.moyenne) + ' kcal')
+    + kv('Plancher', nf(T.plancher) + ' kcal') + kv('Protéines', T.prot + ' g') + kv('Lipides', T.lip + ' g') + kv('Glucides', T.glRepos + ' à ' + T.glSport + ' g') + '</div>'
+    + '<p class="hint" style="margin-top:12px;max-width:62ch">Métabolisme retenu : ' + esc(T.src) + '. La dépense quotidienne multiplie ce chiffre par ' + nf(T.fact, 2) + ' (activité de tous les jours et ' + T.seances + ' séance' + (T.seances > 1 ? 's' : '') + ' par semaine). Les jours de séance reçoivent 200 kcal de plus, surtout en glucides.</p>'
+    + '<p class="hint" style="margin-top:8px;max-width:62ch">Protéines : ' + (T.lbm ? '2,3 g par kilo de masse maigre' : '1,8 g par kilo de poids') + ', pour protéger le muscle pendant la perte. Garde-fous : jamais sous le plancher (le plus haut entre ton métabolisme de base et 75 % de ta dépense), jamais plus de 1 % de ton poids perdu par semaine, et pas de baisse des calories à moins de 14 jours d’intervalle.</p>' };
+};
+
+/* Questions libres au coach */
+function contexteCoach() {
+  const T = TG, p = S.profile, lb = latestBilan(S.body), an = analyse(S, TODAY), tot = totalJour(S.days[TODAY]), pj = planJour(TODAY), type = typeOf(TODAY), cj = cibleJour(T, type), prog = S.program || {};
+  return JSON.stringify({
+    date: TODAY, sexe: p.sexe === 'f' ? 'femme' : 'homme', age: T.age, taille_cm: p.taille, poids_kg: T.poids, objectif: { poids_kg: (p.obj || {}).poids || null, taux_graisse_pct: (p.obj || {}).graisse || null, tour_de_taille_cm: (p.obj || {}).taille || null, date: (p.obj || {}).date || null },
+    plan: T.plan && !T.plan.passe ? { depart: T.plan.de, rythme_demande_kg_par_semaine: +T.plan.parSemaine.toFixed(2), plafonne: !!T.plan.limite } : null, rang_de_regularite: RANG ? RANG.lettre : null, dernier_bilan: lb ? { date: lb.d, masse_grasse_kg: lb.mg, taux_pct: lb.tg, masse_musculaire_kg: lb.mm, graisse_viscerale: lb.visc } : null,
+    cibles: { repos_kcal: T.repos, seance_kcal: T.sport, proteines_g: T.prot, lipides_g: T.lip, plancher_kcal: T.plancher, maintien_kcal: T.tdee, perte_prevue_kg_par_semaine: +T.parSemaine.toFixed(2) },
+    aujourdhui: { type, cible_kcal: cj.k, mange_kcal: Math.round(tot.k), proteines_g: Math.round(tot.p), eau_ml: (S.days[TODAY] || {}).eau || 0, menu_prevu: SLOTS.map(s => SLOTS_L[s] + ' : ' + pj.slots[s].meal.n) },
+    sept_jours: { jours_notes: an.st.n, kcal_moyennes: an.st.k ? Math.round(an.st.k) : null, proteines_moyennes_g: an.st.p ? Math.round(an.st.p) : null, faim_sur_5: an.st.faim, energie_sur_5: an.st.ener, recuperation_sur_5: an.st.recup },
+    tendance_poids_kg_par_semaine: an.tr ? +an.tr.semaine.toFixed(2) : null, constats: an.cartes.map(c => c.titre),
+    seances_par_semaine: T.seances, programme: { push: (prog.push || []).map(e => e.n), pull: (prog.pull || []).map(e => e.n) }, complements: Object.keys(p.suivi || {}).filter(k => p.suivi[k]).map(k => (k === 'crea' ? 'créatine' : k)),
+    preferences_alimentaires: p.prefs || 'aucune indiquée',
+  });
+}
+const REGLES_COACH = 'Tu es le coach nutrition et musculation intégré à une application personnelle de suivi. Réponds en français, en tutoyant, en six phrases au plus ou en une courte liste à tirets, en texte simple : pas de Markdown, pas de titres, pas de gras.\n'
+  + 'Règles : conseils prudents, progressifs et concrets. Ne propose jamais un apport sous le plancher indiqué, ni un déficit de plus de 25 %, ni jeûne prolongé, régime très restrictif, produit « brûle-graisse » ou dopant. Tu ne donnes pas d’avis médical : pour un symptôme, une douleur, un traitement ou une maladie, renvoie vers un médecin ou un diététicien. Si la personne parle de se priver fortement, de se faire vomir ou de compenser ses repas, ne donne aucun chiffre et encourage-la avec douceur à en parler à un professionnel de santé.\n'
+  + 'Respecte strictement ses préférences alimentaires. Propose des aliments simples, peu chers, faciles à trouver en supermarché, en mesures ménagères (verre, cuillère, poignée, tranche) plutôt qu’en grammes. Appuie-toi sur ses données ci-dessous sans les réciter. Si une information te manque, dis-le au lieu d’inventer.\n';
+async function demander(q) {
+  if (!aiOk() || chatLive) return;
+  const hist = ((S.coach && S.coach.chat) || []).slice(-8);
+  if (!mutate('coach', c => { c.chat = (c.chat || []).concat([{ r: 'u', t: q }]).slice(-16); }, { quiet: true })) return;
+  chatLive = { text: '', ctl: new AbortController() }; render();
+  const turns = [{ role: 'user', content: REGLES_COACH + 'Données de la personne : ' + contexteCoach() }].concat(hist.map(m => ({ role: m.r === 'u' ? 'user' : 'assistant', content: m.t })), [{ role: 'user', content: q }]);
+  let fin = '';
+  try {
+    const r = await AI.fn(turns, { cache: false, signal: chatLive.ctl.signal, onText: u => { if (!chatLive) return; chatLive.text = u.text; const b = $('#chat-live'); if (b) { b.textContent = u.text; b.scrollIntoView({ block: 'nearest' }); } } });
+    fin = r.text + (r.truncated ? '\n(Réponse coupée : pose une question plus précise.)' : '');
+  } catch (e) { const m = aiErr(e); fin = (e && e.code !== 'refused' && e.text ? e.text + '\n' : '') + (m ? '(' + m + ')' : ''); }
+  chatLive = null;
+  if (fin.trim()) mutate('coach', c => { c.chat = (c.chat || []).concat([{ r: 'a', t: fin.trim().slice(0, 4000) }]).slice(-16); }, { quiet: true });
+  render();
+}
+FORMS.chat = f => { const q = f.q.value.trim().slice(0, 800); if (!q) return; f.q.value = ''; f.q.blur(); demander(q); };
+ACTIONS['chat-sug'] = el => demander(el.textContent);
+ACTIONS['chat-stop'] = () => { if (chatLive) chatLive.ctl.abort(); };
+ACTIONS['chat-raz'] = () => { if (chatLive) chatLive.ctl.abort(); mutate('coach', c => { c.chat = []; }); };
+
+/* ---------- Réglages ---------- */
+ACTIONS.reglages = () => openSheet('reglages');
+const ciblesTxt = T => (T ? 'Cibles actuelles : ' + nf(T.repos) + ' kcal les jours de repos, ' + nf(T.sport) + ' les jours de séance' + (T.def > 0 ? ', soit environ ' + nf(T.parSemaine, 1) + ' kg par semaine.' : ', sans déficit.') : '');
+SHEETS.reglages = () => {
+  const p = S.profile, T = TG, M = Object.assign({}, MARGES, p.marges || {}), sv = p.suivi || {};
+  const etat = Sync.mode === 'cloud' ? (Sync.synced ? (Sync.dirty.size ? 'Sauvegarde en cours…' : 'Tes données sont sauvegardées en ligne, dans un espace que toi seul peux lire.') : 'Connexion à la sauvegarde en cours…') : Sync.mode === 'miroir' ? 'Lecture seule : sauvegarde en ligne injoignable.' : 'Tes données sont gardées sur cet appareil uniquement.';
+  let h = '<h3 style="margin-top:14px">Profil</h3>' + fld('r-prenom', 'Prénom', p.prenom || '', { c: 'reg' }) + '<div class="grid2">' + sel('r-sexe', 'Sexe', p.sexe, [['h', 'Homme'], ['f', 'Femme']], 'reg') + fld('r-naissance', 'Année de naissance', p.naissance, { mode: 'numeric', c: 'reg' }) + '</div>' + fld('r-taille', 'Taille (cm)', p.taille, { mode: 'numeric', c: 'reg' });
+  h += '<h3 style="margin-top:18px">Rythme et activité</h3>' + sel('r-rythme', 'Rythme de perte', p.rythme || 'progressif', Object.keys(RYTHMES).filter(k => k !== 'date' || (p.obj && p.obj.date)).map(k => [k, RYTHMES[k][1] + (RYTHMES[k][0] ? ' (−' + Math.round(RYTHMES[k][0] * 100) + ' %)' : '')]), 'reg') + sel('r-activite', 'Au quotidien, hors sport', p.activite || 'assis', Object.keys(ACTIVITES).map(k => [k, ACTIVITES[k][1]]), 'reg');
+  h += '<p class="hint" id="r-cibles">' + ciblesTxt(T) + '</p>';
+  h += '<span class="flabel" style="display:block;margin-top:14px">Jours de séance habituels</span><div class="grid3">' + JOURS.map(j => sel('r-j-' + j, JOURS_L[j].slice(0, 3) + '.', (p.jours || {})[j] || 'repos', [['repos', 'Repos'], ['push', 'Push'], ['pull', 'Pull']], 'reg')).join('') + '</div>';
+  h += '<h3 style="margin-top:18px">Alimentation</h3><div class="f"><label for="r-prefs">Préférences et aliments à éviter</label><textarea class="in" id="r-prefs" data-c="reg">' + esc(p.prefs || '') + '</textarea><span class="hint">Le coach les respecte dans ses réponses.</span></div>'
+    + '<div class="grid2">' + fld('r-eau', 'Eau par jour (L)', fv((p.eau || 2500) / 1000), { mode: 'decimal', c: 'reg' }) + fld('r-repos', 'Repos entre séries (s)', p.repos == null ? 90 : p.repos, { mode: 'numeric', c: 'reg' }) + '</div>'
+    + '<label class="check"><input type="checkbox" id="r-crea" data-c="reg"' + (sv.crea ? ' checked' : '') + '><span>Suivre la créatine</span></label><label class="check"><input type="checkbox" id="r-whey" data-c="reg"' + (sv.whey ? ' checked' : '') + '><span>Suivre la whey</span></label>';
+  h += '<h3 style="margin-top:18px">Marges d’erreur des bilans</h3><div class="grid2">' + fld('r-m-mg', 'Masse grasse (± kg)', fv(M.mg), { mode: 'decimal', c: 'reg' }) + fld('r-m-mm', 'Masse musculaire (± kg)', fv(M.mm), { mode: 'decimal', c: 'reg' }) + '</div>';
+  if (AUTONOME) h += reglagesAssistant();
+  const exp = LS.get('fj1:export');
+  h += '<h3 style="margin-top:22px">Tes données</h3><p class="hint" style="margin-top:4px">' + etat + (AUTONOME ? ' Exporte une sauvegarde de temps en temps : si tu changes de téléphone ou vides les données du navigateur, elle seule permet de tout retrouver.' + (exp ? ' Dernier export le ' + new Date(exp).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) + '.' : '') : '') + '</p>'
+    + '<div class="acts"><button class="btn line" data-a="export">Exporter mes données</button>' + (Sync.mode === 'local' ? '<button class="btn line" data-a="importer">Importer</button>' : '') + '</div>';
+  if (AUTONOME && !estInstallee()) h += '<h3 style="margin-top:22px">Installer Rang S</h3>' + (INSTALL ? '<div class="acts"><button class="btn line" data-a="installer">Installer sur l’écran d’accueil</button></div>' : '<p class="hint" style="margin-top:4px">Dans Chrome, ouvre le menu ⋮ puis « Ajouter à l’écran d’accueil ». Rang S s’ouvre ensuite comme une appli, même sans réseau.</p>');
+  h += '<p class="hint" style="margin-top:22px">Rang S, version du ' + VERSION + '.</p>';
+  return { t: 'Réglages', h };
+};
+
+/* Assistant sur le téléphone : la clé API personnelle */
+const nomModele = n => { const m = (LS.get('fj1:modeles') || {})[n]; return m && m.nom ? m.nom : API.secours[n][1]; };
+function reglagesAssistant() {
+  const cle = Cle.get(), msg = (SHEET && SHEET.iaMsg) || '';
+  let h = '<h3 style="margin-top:22px">Assistant : photos et coach</h3>';
+  if (cle) {
+    h += '<p class="hint" style="margin-top:4px">Clé enregistrée sur ce téléphone : <code class="k">' + esc(cle.slice(0, 10)) + '…' + esc(cle.slice(-4)) + '</code></p>'
+      + sel('r-ia', 'Modèle utilisé', niveauIA(), [['precis', 'Précis : ' + nomModele('precis')], ['eco', 'Économique : ' + nomModele('eco')]], 'ia')
+      + '<p class="hint" id="r-ia-msg" role="status">' + esc(msg) + '</p><div class="acts"><button class="btn line sm" data-a="cle-test">Tester la clé</button><button class="btn quiet sm" data-a="cle-suppr">Retirer la clé</button></div>';
+  } else {
+    h += '<p class="hint" style="margin-top:4px;max-width:62ch">Pour estimer un repas en photo, lire un bilan ou répondre à tes questions, l’appli appelle Claude avec ta clé API personnelle. Sans clé, tout le reste fonctionne.</p>'
+      + '<form data-f="cle" class="ask" style="margin-top:10px"><input class="in" type="password" name="cle" id="r-cle" placeholder="sk-ant-…" aria-label="Clé API Claude" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn">Enregistrer</button></form><p class="hint" id="r-ia-msg" role="status" style="margin-top:8px">' + esc(msg) + '</p>';
+  }
+  return h + '<p class="hint" style="max-width:62ch">La clé se crée sur <a href="https://platform.claude.com/keys/api-keys" target="_blank" rel="noopener noreferrer">platform.claude.com</a>, rubrique API keys. Elle reste sur ce téléphone : elle n’est envoyée qu’à Anthropic, avec tes photos et tes questions, sans passer par un autre serveur. L’usage est facturé à part de ton abonnement Claude, de l’ordre d’un à deux centimes par photo ou par question.</p>';
+}
+FORMS.cle = async f => {
+  const v = f.cle.value.trim(), sh = SHEET, dire = t => { if (SHEET !== sh) return; sh.iaMsg = t; const m = $('#r-ia-msg'); if (m) m.textContent = t; };
+  if (!/^sk-ant-[A-Za-z0-9_-]{20,}$/.test(v)) return dire('Cette clé ne ressemble pas à une clé API Claude : elle commence par sk-ant-.');
+  dire('Vérification de la clé…');
+  try { const m = await listerModeles(v); if (!Cle.set(v)) return dire('Ce téléphone refuse d’enregistrer la clé (stockage bloqué).'); LS.set('fj1:modeles', m); }
+  catch (e) { return dire(aiErr(e)); }
+  await initAI(); if (SHEET === sh) { sh.iaMsg = 'Clé enregistrée. Photos et coach sont actifs.'; renderSheet(); } scheduleRender();
+};
+ACTIONS['cle-test'] = async () => {
+  const sh = SHEET, dire = t => { if (SHEET !== sh) return; sh.iaMsg = t; const m = $('#r-ia-msg'); if (m) m.textContent = t; };
+  dire('Vérification de la clé…');
+  try { const m = await majModeles(true); dire('Clé valide. Modèles disponibles : ' + [m.precis, m.eco].filter(Boolean).map(x => x.nom).join(', ') + '.'); }
+  catch (e) { dire(aiErr(e)); }
+};
+ACTIONS['cle-suppr'] = () => confirmer('Retirer la clé API ?', 'La clé sera effacée de ce téléphone. Les photos et le coach s’arrêtent, le reste continue de fonctionner.', 'Retirer', () => { Cle.set(''); try { localStorage.removeItem('fj1:modeles'); } catch (e) { /* rien */ } initAI(); toast('Clé retirée'); });
+CHANGES.ia = el => { LS.set('fj1:ia', { niveau: el.value === 'eco' ? 'eco' : 'precis' }); };
+let INSTALL = null;
+const estInstallee = () => !!(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+ACTIONS.installer = async () => { if (!INSTALL) return; const e = INSTALL; INSTALL = null; try { await e.prompt(); } catch (err) { /* refusé */ } if (SHEET && SHEET.name === 'reglages') renderSheet(); };
+CHANGES.reg = el => {
+  const id = el.id, v = el.value; let relire = false;
+  const ok = mutate('profile', p => {
+    if (id === 'r-prenom') p.prenom = v.trim().slice(0, 30);
+    else if (id === 'r-sexe') { p.sexe = v; relire = true; }
+    else if (id === 'r-naissance') { const n = num(v), an = new Date().getFullYear(); if (n && n >= an - 100 && n <= an - 14) p.naissance = Math.round(n); relire = true; }
+    else if (id === 'r-taille') { const n = num(v); if (n && n >= 120 && n <= 230) p.taille = Math.round(n); relire = true; }
+    else if (id === 'r-rythme') { p.rythme = v; relire = true; }
+    else if (id === 'r-activite') { p.activite = v; relire = true; }
+    else if (id.startsWith('r-j-')) { p.jours = Object.assign({}, p.jours); if (v === 'repos') delete p.jours[id.slice(4)]; else p.jours[id.slice(4)] = v; relire = true; }
+    else if (id === 'r-prefs') p.prefs = v.trim().slice(0, 600);
+    else if (id === 'r-eau') { const n = num(v); if (n && n >= 1 && n <= 6) p.eau = Math.round(n * 1000 / 250) * 250; }
+    else if (id === 'r-repos') { const n = num(v); if (n != null && n >= 0 && n <= 600) p.repos = Math.round(n); }
+    else if (id === 'r-crea' || id === 'r-whey') { p.suivi = Object.assign({}, p.suivi); p.suivi[id.slice(2)] = el.checked; }
+    else if (id === 'r-m-mg' || id === 'r-m-mm') { const n = num(v); if (n != null && n >= 0.1 && n <= 5) { p.marges = Object.assign({}, p.marges); p.marges[id.slice(4)] = n; } }
+  }, { quiet: true });
+  if (ok && relire) { TG = computeTargets(S.profile, S.body, TODAY); const c = $('#r-cibles'); if (c) c.textContent = ciblesTxt(TG); }
+};
+ACTIONS.export = async () => {
+  const data = { application: 'Rang S', exporte_le: new Date().toISOString(), profil: S.profile, corps: S.body, programme: S.program, menus: S.plan, mes_aliments: S.foods, journal: S.days, seances: S.workouts, rangs: S.rang };
+  if (Sync.mode === 'cloud' && Sync.synced) {
+    try { const base = 'data/users/' + Sync.uid, a = await Sync.db.doc(base + '/journal').collection('days').limit(1000).get(); const j = {}; for (const d of a.docs) j[d.id] = d.data(); data.journal = Object.assign(j, S.days); } catch (e) { /* on exporte ce qui est chargé */ }
+  }
+  const txt = JSON.stringify(data, null, 1);
+  if (AUTONOME) {
+    try { const a = document.createElement('a'), u = URL.createObjectURL(new Blob([txt], { type: 'application/json' })); a.href = u; a.download = 'rang-s-' + TODAY + '.json'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 5000); LS.set('fj1:export', Date.now()); toast('Sauvegarde enregistrée dans tes téléchargements'); }
+    catch (e) { openSheet('texte', { t: 'Mes données', txt }); }
+    return;
+  }
+  let dl = null; try { dl = window.claude && window.claude.use ? await window.claude.use('downloads') : null; } catch (e) { dl = null; }
+  if (!dl) return openSheet('texte', { t: 'Mes données', txt });
+  try { await dl.save({ filename: 'rang-s-' + TODAY + '.json', data: txt }); toast('Export enregistré'); }
+  catch (e) { const c = e && e.code; if (c === 'declined') return; if (c === 'rate_limited') return toast('Un enregistrement est déjà en cours.'); openSheet('texte', { t: 'Mes données', txt }); }
+};
+
+/* ---------- Importer une sauvegarde (données gardées sur l'appareil uniquement) ----------
+   Le fichier est relu champ par champ : seuls les champs connus, aux formats attendus, sont repris. */
+const ISO = /^\d{4}-\d{2}-\d{2}$/, IDOK = /^[A-Za-z0-9-]{1,40}$/;
+const nb = (x, lo, hi) => { const v = typeof x === 'number' ? x : typeof x === 'string' ? num(x) : null; return v != null && isFinite(v) && v >= lo && v <= hi ? v : null; };
+const tx = (x, n) => (typeof x === 'string' ? x.slice(0, n) : '');
+const idOk = x => (typeof x === 'string' && IDOK.test(x) ? x : newId());
+function nettoyerImport(r) {
+  if (!r || typeof r !== 'object' || !r.profil || typeof r.profil !== 'object') throw new Error('format');
+  const p0 = r.profil, an = new Date().getFullYear(), taille = nb(p0.taille, 120, 230), naissance = nb(p0.naissance, an - 100, an - 14);
+  if (!taille || !naissance) throw new Error('profil');
+  const jours = {}; for (const j of JOURS) if (p0.jours && (p0.jours[j] === 'push' || p0.jours[j] === 'pull')) jours[j] = p0.jours[j];
+  const o0 = (p0.obj && typeof p0.obj === 'object' ? p0.obj : {}), obj = { poids: nb(o0.poids, 35, 300), graisse: nb(o0.graisse, 5, 60), taille: nb(o0.taille, 50, 200) };
+  if (ISO.test(o0.date || '')) obj.date = o0.date;
+  if (o0.de && ISO.test(o0.de.d || '') && nb(o0.de.v, 30, 300)) obj.de = { d: o0.de.d, v: nb(o0.de.v, 30, 300) };
+  const profile = {
+    v: 2, prenom: tx(p0.prenom, 30), sexe: p0.sexe === 'f' ? 'f' : 'h', naissance: Math.round(naissance), taille: Math.round(taille), activite: ACTIVITES[p0.activite] ? p0.activite : 'assis', jours,
+    rythme: RYTHMES[p0.rythme] && (p0.rythme !== 'date' || obj.date) ? p0.rythme : 'progressif', adj: nb(p0.adj, -300, 400) || 0,
+    adjLog: (Array.isArray(p0.adjLog) ? p0.adjLog : []).filter(a => a && ISO.test(a.d || '') && nb(a.delta, -300, 400) != null).slice(-30).map(a => ({ d: a.d, delta: nb(a.delta, -300, 400), why: tx(a.why, 80) })),
+    obj, prefs: tx(p0.prefs, 600), eau: nb(p0.eau, 1000, 6000) || 2500, suivi: { whey: !!(p0.suivi && p0.suivi.whey), crea: !!(p0.suivi && p0.suivi.crea) }, famille: Math.round(nb(p0.famille, 1, 10) || 1), marges: {},
+    repos: nb(p0.repos, 0, 600) == null ? 90 : Math.round(nb(p0.repos, 0, 600)), depart: ISO.test(p0.depart || '') ? p0.depart : TODAY,
+  };
+  if (p0.marges && typeof p0.marges === 'object') for (const k of ['mg', 'mm']) { const v = nb(p0.marges[k], 0.1, 5); if (v != null) profile.marges[k] = v; }
+  if (ISO.test(p0.pause || '')) profile.pause = p0.pause;
+  if (Array.isArray(p0.pauses)) profile.pauses = p0.pauses.filter(d => ISO.test(d || '')).slice(-10);
+
+  const body = { v: 1, m: {}, b: {} }, c0 = (r.corps && typeof r.corps === 'object' ? r.corps : {});
+  for (const d of Object.keys(c0.m || {})) { if (!ISO.test(d) || !c0.m[d]) continue; const m = {}, p = nb(c0.m[d].p, 30, 300), t = nb(c0.m[d].t, 40, 200); if (p != null) m.p = p; if (t != null) m.t = t; if (p != null || t != null) body.m[d] = m; }
+  for (const d of Object.keys(c0.b || {})) { if (!ISO.test(d) || !c0.b[d]) continue; const v = nettoyerBilan(c0.b[d]); delete v.date; if (v.poids != null) { const src = tx(c0.b[d].src, 30); if (src) v.src = src; body.b[d] = v; } }
+
+  const series = (a, avecOk) => (Array.isArray(a) ? a : []).slice(0, 12).map(s => { const y = { kg: nb(s && s.kg, 0, 999) || 0, reps: Math.round(nb(s && s.reps, 0, 200) || 0) }; if (avecOk) y.ok = !!(s && s.ok); return y; });
+  const exos = a => (Array.isArray(a) ? a : []).slice(0, 40).map(e => ({ n: tx(e && e.n, 80).trim(), sets: series(e && e.sets, false) })).filter(e => e.n);
+  const g0 = (r.programme && typeof r.programme === 'object' ? r.programme : {});
+  const program = { v: 1, push: exos(g0.push), pull: exos(g0.pull), cardio: { type: tx(g0.cardio && g0.cardio.type, 30) || 'Vélo', min: Math.round(nb(g0.cardio && g0.cardio.min, 0, 300) || 20) } };
+
+  const workouts = {}, s0 = (r.seances && typeof r.seances === 'object' ? r.seances : {});
+  for (const id of Object.keys(s0).slice(0, 3000)) {
+    const w = s0[id]; if (!IDOK.test(id) || !w || !ISO.test(w.date || '') || (w.type !== 'push' && w.type !== 'pull')) continue;
+    const x = { id, date: w.date, type: w.type, done: !!w.done, t0: nb(w.t0, 0, 4e12) || 0, ex: (Array.isArray(w.ex) ? w.ex : []).slice(0, 40).map(e => ({ id: idOk(e && e.id), n: tx(e && e.n, 80).trim(), sets: series(e && e.sets, !w.done) })).filter(e => e.n) };
+    const dur = nb(w.dur, 1, 600), t1 = nb(w.t1, 0, 4e12), feel = nb(w.feel, 1, 5);
+    if (dur) x.dur = Math.round(dur); if (t1) x.t1 = t1; if (feel) x.feel = Math.round(feel); if (tx(w.note, 400)) x.note = tx(w.note, 400);
+    if (w.cardio && typeof w.cardio === 'object') { x.cardio = { type: tx(w.cardio.type, 30) || 'Cardio', min: Math.round(nb(w.cardio.min, 0, 300) || 0) }; if (!w.done) x.cardio.ok = !!w.cardio.ok; }
+    workouts[id] = x;
+  }
+
+  const item = it => { if (!it || typeof it !== 'object') return null; const k = nb(it.k, 0, 5000); if (k == null) return null; const o = { id: idOk(it.id), n: tx(it.n, 120) || 'Aliment', k: Math.round(k), p: nb(it.p, 0, 500) || 0, g: nb(it.g, 0, 1000) || 0, l: nb(it.l, 0, 500) || 0, x: nb(it.x, 0.1, 10) || 1 }; if (typeof it.mid === 'string' && Object.prototype.hasOwnProperty.call(MEAL, it.mid)) o.mid = it.mid; const w = nb(it.w, 0, 10); if (w) o.w = w; return o; };
+  const days = {}, j0 = (r.journal && typeof r.journal === 'object' ? r.journal : {});
+  for (const d of Object.keys(j0).slice(0, 5000)) {
+    const j = j0[d]; if (!ISO.test(d) || !j || typeof j !== 'object') continue;
+    const day = { date: d, meals: {} };
+    for (const s of SLOTS.concat(['extra'])) { const a = (Array.isArray(j.meals && j.meals[s]) ? j.meals[s] : []).slice(0, 40).map(item).filter(Boolean); if (a.length) day.meals[s] = a; }
+    const eau = nb(j.eau, 0, 10000); if (eau) day.eau = eau; if (j.crea) day.crea = true; if (j.type === 'push' || j.type === 'pull' || j.type === 'repos') day.type = j.type;
+    if (j.ci && typeof j.ci === 'object') { const ci = {}; for (const k of ['f', 'e', 'r']) { const v = nb(j.ci[k], 1, 5); if (v) ci[k] = Math.round(v); } if (Object.keys(ci).length) day.ci = ci; }
+    days[d] = day;
+  }
+
+  const plan = { v: 1 }, m0 = (r.menus && typeof r.menus === 'object' ? r.menus : {});
+  if (m0.sem && typeof m0.sem === 'object') { const sem = {}; for (const j of JOURS) { const dj = m0.sem[j]; if (!dj || typeof dj !== 'object') continue; const o = {}; for (const c of ['pdj', 'dej', 'col', 'cols', 'din']) if (typeof dj[c] === 'string' && Object.prototype.hasOwnProperty.call(MEAL, dj[c])) o[c] = dj[c]; if (Object.keys(o).length) sem[j] = o; } if (Object.keys(sem).length) plan.sem = sem; }
+  if (m0.shop && typeof m0.shop === 'object') {
+    plan.shop = { ck: {}, extra: [] };
+    for (const k of Object.keys(m0.shop.ck || {}).slice(0, 400)) if (k.length <= 60 && !/^(__proto__|constructor|prototype)$/.test(k) && m0.shop.ck[k]) plan.shop.ck[k] = true;
+    for (const e of (Array.isArray(m0.shop.extra) ? m0.shop.extra : []).slice(0, 100)) if (e && tx(e.n, 60)) plan.shop.extra.push({ id: idOk(e.id), n: tx(e.n, 60), ck: !!e.ck });
+  }
+  const foods = { v: 1, list: (Array.isArray(r.mes_aliments && r.mes_aliments.list) ? r.mes_aliments.list : []).slice(0, 80).map(item).filter(Boolean).map(it => ({ id: it.id, n: it.n, k: it.k, p: it.p, g: it.g, l: it.l })) };
+  const rang = { v: 1, w: {} }, w0 = (r.rangs && r.rangs.w && typeof r.rangs.w === 'object' ? r.rangs.w : {});
+  for (const k of Object.keys(w0)) if (ISO.test(k) && Array.isArray(w0[k])) rang.w[k] = w0[k].slice(0, 4).map(x => Math.round(nb(x, 0, 7) || 0));
+  return { profile, body, program, plan, foods, coach: null, rang, days, workouts };
+}
+ACTIONS.importer = () => openSheet('importer', {});
+SHEETS.importer = s => {
+  if (s.data) {
+    const d = s.data, np = Object.keys(d.body.m).filter(k => d.body.m[k].p != null).length, nbil = Object.keys(d.body.b).length, ns = Object.values(d.workouts).filter(w => w.done).length, nj = Object.keys(d.days).length;
+    return { t: 'Vérifie avant d’importer', back: 'import-retour', h: '<div class="rows" style="margin-top:8px"><div class="kv"><span>Carnet</span><b>' + esc(d.profile.prenom || 'sans prénom') + '</b></div><div class="kv"><span>Pesées</span><b class="num">' + np + '</b></div><div class="kv"><span>Bilans de composition</span><b class="num">' + nbil + '</b></div>'
+      + '<div class="kv"><span>Séances terminées</span><b class="num">' + ns + '</b></div><div class="kv"><span>Jours de journal</span><b class="num">' + nj + '</b></div><div class="kv"><span>Programme</span><b class="num">' + d.program.push.length + ' Push, ' + d.program.pull.length + ' Pull</b></div></div>'
+      + (S.profile ? '<p style="margin-top:12px;max-width:62ch">' + pill('warn', 'Cette sauvegarde remplacera les données de ce téléphone') + '</p><p class="hint" style="margin-top:6px">Exporte d’abord tes données actuelles si tu veux les garder.</p>' : ''),
+      f: '<button class="btn line" data-a="close">Annuler</button><button class="btn" data-a="import-ok">Importer</button>' };
+  }
+  return { t: 'Importer une sauvegarde', h: '<p style="padding:10px 0;max-width:62ch">Choisis le fichier exporté depuis un autre carnet. Dans Claude : Réglages, puis « Exporter mes données ».</p>' + (s.msg ? '<p class="empty">' + esc(s.msg) + '</p>' : '')
+    + '<label class="btn wide filebtn">Choisir le fichier<input type="file" accept=".json,application/json,text/plain" id="import-f" data-c="import-f"></label>'
+    + '<div class="f" style="margin-top:20px"><label for="import-t">Ou colle ici le texte de la sauvegarde</label><textarea class="in" id="import-t" name="import-t" data-i="import-t" spellcheck="false">' + esc(s.txt || '') + '</textarea></div>', f: '<button class="btn line" data-a="import-lire">Lire ce texte</button>' };
+};
+function lireImport(txt) {
+  const sh = SHEET; if (!sh || sh.name !== 'importer') return;
+  try { if (!txt || txt.length > 8e6) throw new Error('taille'); sh.data = nettoyerImport(JSON.parse(txt)); sh.msg = ''; }
+  catch (e) { sh.data = null; sh.msg = 'Ce fichier n’est pas une sauvegarde du carnet, ou il est abîmé.'; }
+  renderSheet();
+}
+INPUTS['import-t'] = el => { SHEET.txt = el.value; };
+CHANGES['import-f'] = async el => { const f = el.files && el.files[0]; el.value = ''; if (!f) return; const sh = SHEET; let t = ''; try { t = f.size > 8e6 ? '' : await f.text(); } catch (e) { t = ''; } if (SHEET === sh) lireImport(t); };
+ACTIONS['import-lire'] = () => lireImport((SHEET.txt || '').trim());
+ACTIONS['import-retour'] = () => { SHEET.data = null; renderSheet(); };
+ACTIONS['import-ok'] = () => {
+  const d = SHEET && SHEET.data; if (!d || Sync.mode !== 'local') return;
+  for (const k of TOP) S[k] = d[k] || null;
+  S.days = d.days; S.workouts = d.workouts;
+  closeSheet(true); saveMirror();
+  TG = computeTargets(S.profile, S.body, TODAY); if (TG) LS.set('fj1:rangvu:' + Sync.key, rangEtat(S, TODAY).idx);     // pas d'annonce de rang pour des points déjà gagnés
+  UI.tab = 'accueil'; UI.top = true; render(); toast('Sauvegarde importée');
+};
+
+/* ---------- Événements et démarrage ---------- */
+document.addEventListener('click', e => { const el = e.target.closest('[data-a]'); if (!el || el.disabled) return; const fn = ACTIONS[el.dataset.a]; if (fn) fn(el, e); });
+document.addEventListener('change', e => { const el = e.target.closest('[data-c]'); if (el && CHANGES[el.dataset.c]) CHANGES[el.dataset.c](el, e); });
+document.addEventListener('input', e => { const el = e.target.closest('[data-i]'); if (el && INPUTS[el.dataset.i]) INPUTS[el.dataset.i](el, e); });
+document.addEventListener('submit', e => { e.preventDefault(); const f = e.target; if (f.dataset.f && FORMS[f.dataset.f]) FORMS[f.dataset.f](f); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && SHEET) closeSheet(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && isoOf(new Date()) !== TODAY) scheduleRender(); });
+
+function start(saved) {
+  $('#gear').innerHTML = ic('settings');
+  $('#tabs').innerHTML = TABS.map(t => '<button data-a="go" data-tab="' + t[0] + '">' + ic(t[2]) + '<span>' + t[1] + '</span></button>').join('');
+  if (saved && saved.ui) for (const k of Object.keys(UI)) if (saved.ui[k] !== undefined) UI[k] = saved.ui[k];
+  const h = location.hash.replace('#', ''); if (TABS.some(t => t[0] === h)) UI.tab = h;
+  render(); initSync(); initAI();
+  if (AUTONOME) demarrerAppli();
+}
+/* Appli installée : fonctionnement hors ligne, stockage durable, proposition d'installation. */
+function demarrerAppli() {
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); INSTALL = e; if (SHEET && SHEET.name === 'reglages') renderSheet(); });
+  window.addEventListener('appinstalled', () => { INSTALL = null; toast('Rang S est installé sur ton écran d’accueil'); });
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) { /* non géré */ }
+  if (!('serviceWorker' in navigator) || !(location.protocol === 'https:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) return;
+  const avait = !!navigator.serviceWorker.controller; let fait = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!avait || fait) return; fait = true;                           // une nouvelle version vient de s'activer
+    if (!SHEET && !typing() && !brouillon()) location.reload(); else toast('Nouvelle version prête : elle s’affichera à la prochaine ouverture.');
+  });
+  navigator.serviceWorker.register('sw.js').catch(() => { /* hors ligne ou navigation privée : l'appli marche quand même */ });
+}
+if (window.claude && window.claude.hot && window.claude.hot.snapshot) window.claude.hot.snapshot(() => ({ ui: { tab: UI.tab, repas: UI.repas, sport: UI.sport, corps: UI.corps, jour: UI.jour, menuJour: UI.menuJour, plage: UI.plage, exo: UI.exo } }));
+if (window.claude && window.claude.hot && window.claude.hot.ready) window.claude.hot.ready(start); else start((window.claude && window.claude.hot && window.claude.hot.data) || {});
