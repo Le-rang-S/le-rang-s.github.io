@@ -255,6 +255,13 @@ ol.steps li::marker{font-weight:900;font-style:italic}
 /* ---------- Séance ---------- */
 .exo{border-top:1px solid var(--hair);padding:14px 0 8px}
 .exo header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.exo header h3{flex:1;min-width:0}
+.exo-ph{appearance:none;display:block;flex:none;width:58px;height:58px;padding:0;border:2.5px solid var(--line);border-radius:2px;background:var(--paper);overflow:hidden;cursor:pointer}
+.exo-ph img{display:block;width:100%;height:100%;object-fit:cover}
+.row .exo-ph{width:46px;height:46px;cursor:inherit}
+.ibtn.filebtn{position:relative}
+.ibtn.filebtn:active{transform:none}
+.photo.grande{max-height:56vh}
 .setrow{display:grid;grid-template-columns:22px 1fr auto 1fr 46px;align-items:center;gap:8px;padding:5px 0}
 .setrow .sn{font-weight:900;font-style:italic;font-stretch:80%;color:var(--ink2);text-align:center}
 .nin{height:46px;width:100%;min-width:0;border:2px solid var(--line);border-radius:2px;background:var(--paper);color:var(--ink);text-align:center;font-weight:800;font-size:17px;font-stretch:84%;padding:0 4px}
