@@ -29,6 +29,13 @@ for (const [nom, k] of [['icone-512', 1], ['icone-masque-512', 0.7]]) {
   await p.setContent(page(k)); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(150);
   await p.screenshot({ path: 'site/icons/' + nom + '.png' });
 }
+// Petite icône de notification : Android n'en garde que la silhouette, d'où l'étoile blanche sur fond transparent, le S évidé.
+const pts = ETOILE.slice(8, -1).split(',').map(q => q.trim().split(' ').map(v => (parseFloat(v) * 0.96).toFixed(1)).join(',')).join(' ');
+await p.setViewportSize({ width: 96, height: 96 });
+await p.setContent(`<!DOCTYPE html><html><head><meta charset="utf-8"><style>@font-face{font-family:A;font-style:italic;font-weight:100 900;font-stretch:62% 125%;src:url(data:font/woff2;base64,${police}) format("woff2")}html,body{margin:0;background:transparent}</style></head>
+<body><svg width="96" height="96" viewBox="0 0 96 96"><mask id="m"><rect width="96" height="96" fill="#fff"/><text x="46" y="67" text-anchor="middle" style="font:italic 900 56px A;font-stretch:118%" fill="#000" transform="rotate(0)">S</text></mask><g transform="rotate(-9 48 48)"><polygon points="${pts}" fill="#fff" mask="url(#m)"/></g></svg></body></html>`);
+await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(150);
+await p.screenshot({ path: 'site/icons/badge-96.png', omitBackground: true });
 await b.close();
 for (const n of [192, 180]) await sharp('site/icons/icone-512.png').resize(n, n).png().toFile('site/icons/icone-' + n + '.png');
 console.log(fs.readdirSync('site/icons').map(f => f + ' ' + fs.statSync('site/icons/' + f).size).join(', '));
