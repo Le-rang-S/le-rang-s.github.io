@@ -6,7 +6,7 @@ import crypto from 'node:crypto';
 
 const lire = f => fs.readFileSync(f, 'utf8');
 const dir = 'node_modules/lucide-static/icons/';
-const noms = 'house utensils dumbbell ruler message-circle settings plus minus check x chevron-left chevron-right chevron-down arrow-left-right pencil send info circle-check circle-alert triangle-alert trending-down trending-up equal camera'.split(' ');
+const noms = 'house utensils dumbbell ruler message-circle settings plus minus check x chevron-left chevron-right chevron-down arrow-left-right pencil send info circle-check circle-alert triangle-alert trending-down trending-up equal camera droplet bell'.split(' ');
 const icons = {};
 for (const n of noms) {
   const svg = lire(dir + n + '.svg');
@@ -66,7 +66,7 @@ fs.writeFileSync(S + 'manifest.webmanifest', JSON.stringify({
   background_color: '#0e1024', theme_color: '#0e1024', description: 'Nutrition, musculation et suivi de composition corporelle. Les données restent sur le téléphone.',
   icons: [{ src: 'icons/icone-192.png', sizes: '192x192', type: 'image/png' }, { src: 'icons/icone-512.png', sizes: '512x512', type: 'image/png' }, { src: 'icons/icone-masque-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }],
 }, null, 1) + '\n');
-const socle = ['./', 'index.html', 'app.js', 'manifest.webmanifest', 'icons/icone-192.png'].concat(POLICES.map(p => 'fonts/' + p[5]));
+const socle = ['./', 'index.html', 'app.js', 'manifest.webmanifest', 'icons/icone-192.png', 'icons/badge-96.png'].concat(POLICES.map(p => 'fonts/' + p[5]));
 fs.writeFileSync(S + 'sw.js', lire('src/sw.src.js').split('@@EMPREINTE@@').join(empreinte).split('"@@SOCLE@@"').join(JSON.stringify(socle)));
 fs.writeFileSync(S + '.nojekyll', '');
 
