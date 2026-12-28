@@ -16,7 +16,8 @@ const ic = '/* Icônes Lucide (licence ISC), tracés repris tels quels. */\ncons
 const core = lire('src/core.js').replace(/\nif \(typeof module !== 'undefined'\)[^\n]*\n?$/, '\n');
 const ui = ['src/ui-1.js', 'src/ui-2.js', 'src/ui-3.js'].map(lire).join('\n');
 const brut = ic + core + ui;
-const empreinte = crypto.createHash('sha256').update(brut + lire('src/index.src.html')).digest('hex').slice(0, 8);
+// l'empreinte couvre aussi le fichier de fond (hors ligne, rappels) : une correction qui ne touche que lui change donc la version affichée
+const empreinte = crypto.createHash('sha256').update(brut + lire('src/index.src.html') + lire('src/sw.src.js')).digest('hex').slice(0, 8);
 const jour = new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Brussels' });
 const js = brut.split('@@VERSION@@').join(jour + ' (' + empreinte + ')');
 
