@@ -9,6 +9,8 @@ Elle s'installe sur un téléphone Android depuis Chrome et fonctionne sans rés
 - Séances Push et Pull : charges, séries, répétitions, historique, et une photo personnelle par exercice
 - Poids, tour de taille, bilans de composition corporelle, objectif daté
 - Rang de régularité, de E à S : à chaque rang le tampon s'équipe (flamme, étoiles, ailes, éclairs, couronne, puis tout en or), avec une scène à chaque passage de rang
+- Séries : jours d'eau de suite et semaines de sport de suite, remises à zéro au premier jour ou à la première semaine manqués
+- Rappels sur le téléphone (voir plus bas) : eau qu'il reste à boire, série du jour en jeu le soir, série de sport le vendredi
 
 ## Installer sur le téléphone
 
@@ -26,6 +28,17 @@ Pense à exporter une sauvegarde de temps en temps (Réglages, « Exporter mes d
 
 L'estimation d'un repas en photo, la lecture d'un bilan et les questions au coach appellent l'API de Claude avec une clé personnelle, à saisir dans Réglages. La clé est gardée sur le téléphone et n'est envoyée qu'à `api.anthropic.com`. Elle ne doit jamais apparaître dans ce dépôt. Sans clé, tout le reste fonctionne.
 
+## Rappels (facultatif)
+
+Une appli web fermée ne peut pas sonner seule. Aux heures prévues (vers 9 h, 11 h, 13 h, 15 h, 17 h, 19 h et 20 h 30, heure de Bruxelles), le fichier `.github/workflows/rappels.yml` réveille donc l'appli installée sur le téléphone. Il n'envoie aucun texte : c'est le téléphone qui choisit le message, d'après ce qui est noté dans l'appli.
+
+Mise en place :
+
+1. Dans l'appli installée : Réglages, « Rappels sur ce téléphone », « Activer les rappels », puis « Copier le code ».
+2. Dans ce dépôt : Settings, Secrets and variables, Actions, « New repository secret ». Nom : `RAPPELS`. Valeur : le code copié.
+
+Ce code (l'adresse de réveil du téléphone et sa clé d'envoi) ne doit jamais apparaître dans un fichier du dépôt : il n'a sa place que dans ce secret. GitHub peut lancer les envois avec du retard, et en sauter quand ses serveurs sont chargés.
+
 ## Organisation du dépôt
 
 | Emplacement | Contenu |
@@ -33,6 +46,7 @@ L'estimation d'un repas en photo, la lecture d'un bilan et les questions au coac
 | `index.html`, `app.js`, `sw.js`, `manifest.webmanifest` | Le site tel qu'il est servi par GitHub Pages |
 | `fonts/`, `icons/`, `vendor/` | Polices, icônes, lecteur de PDF |
 | `source/` | Les sources et le script qui assemble le site |
+| `.github/workflows/rappels.yml` | L'envoi programmé des rappels |
 | `licences/` | Licences des composants tiers |
 
 ## Modifier puis reconstruire
