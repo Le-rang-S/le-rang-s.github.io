@@ -188,24 +188,77 @@ button.row{cursor:pointer;appearance:none;border-radius:0}
 .stamp.xl{width:128px;height:128px;margin:18px auto 22px}
 .stamp.xl b{font-size:74px;-webkit-text-stroke-width:7px;text-shadow:5px 5px 0 var(--on)}
 .stamp.pop{animation:tampon .5s cubic-bezier(.2,1.5,.4,1) both}
-/* Aura d'énergie derrière le tampon, à la couleur du rang (aucune au rang E). Dessin original : deux flammes à plat qui ondulent. */
-.r-D{--ra:var(--blue)}.r-C{--ra:#00b894}.r-B{--ra:var(--orange)}.r-A{--ra:var(--yellow)}.r-S{--ra:var(--orange)}
-.stamp .aura{position:absolute;inset:-40% -30% -10%;z-index:-3;transform:rotate(8deg);transform-origin:50% 66%;pointer-events:none}
-.rank .stamp .aura{inset:-24% -18% -8%}
+/* Aura d'énergie derrière le tampon, à la couleur du rang (aucune au rang E). Dessin original : des flammes à plat qui ondulent.
+   Elle monte en puissance à chaque rang : D une petite flamme, C deux flammes, B des étincelles en plus, A un anneau qui pulse,
+   S deux tons, des rayons et le plus d'étincelles. Taille (--as), hauteur (--ah) et rythme (--av) suivent ; --pt et --pb lui gardent sa place.
+   Un tampon ne reprend jamais les réglages d'un rang voisin : dans la scène de passage, l'ancien et le nouveau se côtoient. */
+.stamp{--u:84px;--rt:initial;--am:initial;--ai:initial}.stamp.xl{--u:128px}
+.r-D{--ra:var(--orange);--as:.86;--ah:.95;--av:1.5s;--pt:46px;--pb:20px}.r-C{--ra:#00b894;--as:.93;--ah:1.02;--av:1.3s;--pt:64px;--pb:24px}.r-B{--ra:var(--blue);--as:.98;--ah:1.08;--av:1.12s;--pt:80px;--pb:30px}
+.r-A{--ra:#dc1432;--am:86%;--ai:46%;--as:1.04;--ah:1.14;--av:.95s;--pt:98px;--pb:38px}.r-S{--ra:var(--orange);--as:1.1;--ah:1.18;--av:.85s;--pt:112px;--pb:46px}
+/* Sur fond clair, un rouge trop éclairci vire au rose : l'aura du rang A garde plus de couleur. */
+:root[data-theme="dark"] .r-A{--am:68%;--ai:30%}
+.stamp .aura{position:absolute;inset:-40% -30% -10%;z-index:-3;transform:rotate(8deg) scale(var(--as,1),calc(var(--as,1)*var(--ah,1)));transform-origin:50% 66%;pointer-events:none}
 .stamp .aura::before,.stamp .aura::after{content:"";position:absolute;inset:0;transform-origin:50% 100%;background:var(--ra);clip-path:polygon(50% 0%,57% 15%,65% 3%,69% 21%,79% 10%,81% 28%,93% 19%,90% 38%,100% 42%,94% 55%,98% 70%,89% 79%,85% 93%,70% 100%,30% 100%,15% 93%,11% 79%,2% 70%,6% 55%,0% 42%,10% 38%,7% 19%,19% 28%,21% 10%,31% 21%,35% 6%,43% 15%)}
-.stamp .aura::before{background:color-mix(in srgb,var(--ra) 68%,var(--paper));animation:flamme 1.15s ease-in-out infinite alternate}
-.stamp .aura::after{inset:17% 14% 2%;background:color-mix(in srgb,var(--ra) 30%,var(--paper));animation:flamme .85s ease-in-out -.4s infinite alternate-reverse}
-.r-S .aura::after{background:var(--yellow)}
+.stamp .aura::before{background:color-mix(in srgb,var(--ra) var(--am,68%),var(--paper));animation:flamme var(--av,1.15s) ease-in-out infinite alternate}
+.stamp .aura::after{inset:17% 14% 2%;background:color-mix(in srgb,var(--ra) var(--ai,30%),var(--paper));animation:flamme calc(var(--av,1.15s)*.74) ease-in-out -.4s infinite alternate-reverse}
+.stamp.r-D .aura::after{display:none}
+.stamp.r-S .aura::after{background:var(--yellow)}
 @keyframes flamme{0%{transform:scale(.97,.92) skewX(-3deg)}55%{transform:scale(1.03,1.06) skewX(2deg)}100%{transform:scale(1,.98) skewX(-1deg)}}
 .stamp.eveil .aura{animation:eveil 1.5s cubic-bezier(.2,1.4,.4,1) both}
-@keyframes eveil{0%{opacity:0;transform:rotate(8deg) scale(.2)}35%{opacity:1;transform:rotate(8deg) scale(1.3)}100%{opacity:1;transform:rotate(8deg) scale(1)}}
+@keyframes eveil{0%{opacity:0;transform:rotate(8deg) scale(.2)}35%{opacity:1;transform:rotate(8deg) scale(calc(var(--as,1)*1.3),calc(var(--as,1)*var(--ah,1)*1.3))}100%{opacity:1;transform:rotate(8deg) scale(var(--as,1),calc(var(--as,1)*var(--ah,1)))}}
 .stamp .onde{position:absolute;inset:-6%;z-index:-4;border-radius:50%;border:5px solid var(--ra);opacity:0;pointer-events:none}
 .stamp.eveil .onde{animation:onde 1.2s ease-out .2s 2}
 @keyframes onde{0%{opacity:.9;transform:scale(.6)}100%{opacity:0;transform:scale(2.4)}}
-.stamp.xl.av{margin-top:86px;margin-bottom:24px}
+/* Rang A : un anneau qui pulse sans arrêt */
+.stamp.av.r-A .onde{animation:pouls 2.6s ease-out infinite}
+.stamp.av.r-A.eveil .onde{animation:onde 1.2s ease-out .2s 2,pouls 2.6s ease-out 2.8s infinite}
+@keyframes pouls{0%{opacity:.75;transform:scale(.7)}70%,100%{opacity:0;transform:scale(1.9)}}
+/* À partir du rang B : des étincelles qui montent (3, puis 5, puis 7). Invisibles sans animation. */
+.stamp .ets{position:absolute;inset:-40% -30% -10%;z-index:-2;transform:rotate(8deg);pointer-events:none}
+.stamp .ets i{position:absolute;left:var(--x);top:var(--y);width:calc(var(--u)*.11);height:calc(var(--u)*.11);background:var(--ra);opacity:0;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);animation:etincelle var(--t,1.9s) ease-out var(--d,0s) infinite}
+@keyframes etincelle{0%{opacity:0;transform:translateY(0) scale(.4) rotate(0)}12%{opacity:1}70%{opacity:.9}100%{opacity:0;transform:translateY(calc(var(--u)*-.62)) scale(1.1) rotate(120deg)}}
+/* Rang S : des rayons qui tournent lentement derrière l'aura */
+.stamp .rais{position:absolute;inset:-62%;z-index:-5;border-radius:50%;background:repeating-conic-gradient(color-mix(in srgb,var(--yellow) 60%,var(--orange)) 0 5deg,transparent 5deg 15deg);-webkit-mask:radial-gradient(closest-side,transparent 36%,#000 44%,transparent 100%);mask:radial-gradient(closest-side,transparent 36%,#000 44%,transparent 100%);opacity:.6;animation:tourne 22s linear infinite;pointer-events:none}
+@keyframes tourne{to{transform:rotate(360deg)}}
+/* Scène du grand tampon : elle réserve la place de l'aura, plus haute à chaque rang. Le texte qui suit passe devant les rayons. */
+.scn{position:relative;display:grid;place-items:center;padding:var(--pt,18px) 0 var(--pb,22px);overflow-x:clip}
+.scn>.stamp{grid-area:1/1;margin:0}
+.scn~p{position:relative}
+/* Passage de rang : l'ancien tampon se charge et disparaît, un éclair, puis le nouveau tombe avec son aura. Plus le rang est haut, plus ça souffle. */
+.lvl{--ps:24px;position:relative;overflow:hidden;margin:-6px -16px -22px;padding:0 16px 28px;display:grid;justify-items:center;text-align:center}
+.lvl .scn{width:100%;padding:calc(var(--pt,18px) + var(--ps)) 0 calc(var(--pb,22px) + 2px)}
+.lvl::after{content:"";position:absolute;inset:0;background:color-mix(in srgb,var(--ra) 28%,#fff);opacity:0;pointer-events:none;animation:eclat .5s ease-out .64s}
+@keyframes eclat{0%{opacity:0}18%{opacity:.92}100%{opacity:0}}
+.lvl-r{position:absolute;left:50%;top:calc(var(--pt,18px) + var(--ps) + 64px);width:560px;height:560px;margin:-280px 0 0 -280px;border-radius:50%;background:repeating-conic-gradient(var(--ra) 0 4deg,transparent 4deg 12deg);-webkit-mask:radial-gradient(closest-side,transparent 22%,#000 30%,transparent 100%);mask:radial-gradient(closest-side,transparent 22%,#000 30%,transparent 100%);opacity:0;pointer-events:none;animation:rafale 1.5s ease-out .62s both}
+@keyframes rafale{0%{opacity:0;transform:scale(.3)}18%{opacity:var(--lr,.5)}100%{opacity:0;transform:scale(1.15) rotate(40deg)}}
+.lvl.n1{--lr:.34}.lvl.n2{--lr:.42}.lvl.n3{--lr:.5}.lvl.n4{--lr:.6}.lvl.n5{--lr:.7}
+.stamp.avant{opacity:0;animation:charge .7s ease-in both}
+@keyframes charge{0%{opacity:1;transform:rotate(-8deg)}15%{transform:rotate(-8deg) translate(-2px,1px)}30%{transform:rotate(-8deg) translate(3px,-2px) scale(1.02)}45%{transform:rotate(-8deg) translate(-4px,2px) scale(1.04)}60%{transform:rotate(-8deg) translate(4px,-3px) scale(1.06)}75%{transform:rotate(-8deg) translate(-5px,3px) scale(1.09)}88%{opacity:1;transform:rotate(-8deg) translate(5px,-2px) scale(1.12)}100%{opacity:0;transform:rotate(-8deg) scale(1.5)}}
+.lvl .stamp.pop{animation-delay:.7s}
+.lvl .stamp.eveil .aura{animation-delay:.74s}
+.lvl .stamp.eveil .onde{animation-delay:.9s}
+.lvl .stamp.av.r-A.eveil .onde{animation-delay:.9s,3.6s}
+.lvl.n1 .stamp.eveil .onde{animation-iteration-count:1}
+.lvl.n4 .stamp.eveil .onde{animation-iteration-count:3,infinite}
+.lvl.n5 .stamp.eveil .onde{animation-iteration-count:3}
+.lvl-k,.lvl-t,.lvl-p{position:relative;animation:arrive .45s cubic-bezier(.2,1.3,.4,1) 1.1s both}
+.lvl-k{font-weight:800;font-style:italic;font-size:15px;color:var(--ink2)}
+.lvl-t{--sk:var(--slant);font-size:38px;font-weight:900;font-style:italic;font-stretch:112%;line-height:1;background:var(--rc);color:var(--rt,#fff);border:2.5px solid var(--line);box-shadow:5px 5px 0 var(--drop);padding:8px 24px 9px;transform:skewX(var(--slant));margin:8px 0 16px;animation-delay:1.2s}
+.lvl.r-E .lvl-t,.lvl.r-D .lvl-t,.lvl.r-C .lvl-t,.lvl.r-S .lvl-t{color:#0e1024}
+.lvl-p{max-width:34ch;animation-delay:1.35s}
+@keyframes arrive{0%{opacity:0;transform:translateY(14px) skewX(var(--sk,0deg))}100%{opacity:1;transform:translateY(0) skewX(var(--sk,0deg))}}
+/* Aperçu du rang E : pas de rang d'avant, donc pas d'attente ni d'éclair */
+.lvl.n0 .scn{padding:40px 0 30px}
+.lvl.n0::after,.lvl.n0 .lvl-r{animation:none}
+.lvl.n0 .stamp.pop{animation-delay:0s}
+.lvl.n0 .lvl-k,.lvl.n0 .lvl-t,.lvl.n0 .lvl-p{animation-delay:.3s}
+/* Écran peu haut : la scène se resserre pour que le texte reste visible sans faire défiler */
+@media (max-height:700px){.lvl{--ps:6px;padding-bottom:22px}.lvl-t{margin:6px 0 10px}}
 @keyframes tampon{0%{transform:rotate(-30deg) scale(2.2);opacity:0}60%{opacity:1}100%{transform:rotate(-8deg) scale(1)}}
-.r-E{--rc:#8d98b8}.r-D{--rc:var(--blue)}.r-C{--rc:#00b894}.r-B{--rc:var(--orange)}.r-A{--rc:#0e1024;--rt:var(--yellow)}.r-S{--rc:var(--yellow)}
-.rkb.r-C,.rkb.r-B,.rkb.r-S{color:#0e1024}
+/* Une couleur par rang, autour de la lettre : E gris, D orange, C vert, B bleu, A rouge (sa lettre reste jaune), S étoile jaune de l'icône. */
+.r-E{--rc:#8d98b8}.r-D{--rc:var(--orange)}.r-C{--rc:#00b894}.r-B{--rc:var(--blue)}.r-A{--rc:#dc1432;--rt:var(--yellow)}.r-S{--rc:var(--yellow)}
+.rkb.r-D,.rkb.r-C,.rkb.r-S{color:#0e1024}
+.rkb.r-A small{color:#fff}
 /* Rang S : le même emblème que l'icône de l'appli, étoile jaune, S à l'encre et ombre franche */
 .stamp.r-S:not(.av){filter:drop-shadow(4px 4px 0 var(--line))}
 .stamp.r-S b{color:#0e1024;-webkit-text-stroke:0;text-shadow:none;transform:rotate(8deg);font-size:50px;padding-right:2px}
@@ -217,18 +270,17 @@ button.row{cursor:pointer;appearance:none;border-radius:0}
 .rank-m{flex:1;min-width:0;display:grid;gap:6px}
 .rank-m .row-t{font-size:18px;font-weight:900;font-style:italic}
 .ladder{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:14px 4px 4px}
-.ladder span{display:grid;justify-items:center;gap:2px;border:2px solid var(--line);padding:6px 0 5px;transform:skewX(var(--slant));font-size:12px;color:var(--ink2);font-variant-numeric:tabular-nums}
+.ladder button{appearance:none;background:none;border-radius:0;cursor:pointer;display:grid;justify-items:center;gap:2px;border:2px solid var(--line);padding:6px 0 5px;transform:skewX(var(--slant));font-size:12px;color:var(--ink2);font-variant-numeric:tabular-nums}
 .ladder b{font-size:22px;font-weight:900;font-stretch:112%;line-height:1;color:var(--ink)}
 .ladder .fait{background:var(--rc);border-color:var(--line);color:var(--on)}
 .ladder .fait b{color:var(--rt,var(--on))}
 .ladder .ici{box-shadow:3px 3px 0 var(--drop)}
 /* Échelle : chaque rang annonce déjà sa couleur par sa lettre, puis sa case se remplit quand il est atteint. Le S reprend l'emblème de l'icône. */
-.ladder span:not(.fait) b{color:var(--rc)}
-.ladder .r-A:not(.fait) b{color:var(--ink)}
+.ladder button:not(.fait) b{color:var(--rc)}
 .ladder .stamp.mini{width:30px;height:30px;margin:-4px 0 -2px;filter:drop-shadow(1.5px 1.5px 0 var(--line))}
 .ladder .stamp.mini b,.ladder .fait .stamp.mini b{font-size:17px;color:#0e1024;padding:0;transform:rotate(8deg)}
 .ladder .fait.r-S{background:linear-gradient(112deg,var(--blue) 0 56%,#0e1024 56% 61%,var(--orange) 61%);color:#fff}
-.ladder .fait.r-A{color:#fff}
+.ladder .fait.r-B,.ladder .fait.r-A{color:#fff}
 
 /* ---------- Notes du coach ---------- */
 .note{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;padding:12px 0;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--hair);border-radius:0}

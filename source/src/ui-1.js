@@ -348,12 +348,21 @@ function chrome(on) {
   for (const b of $$('#tabs button')) { if (b.dataset.tab === UI.tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }
 }
 /* Passage de rang : un message et le tampon qui claque, sans rien ouvrir sous le doigt. */
-let rangMonte = false, rangFete = false;
+let NIVEAU = null;      // passage de rang à fêter dès qu'aucune feuille n'occupe l'écran
 function suiviRang() {
   if (!RANG || Sync.mode === 'miroir' || (Sync.mode === 'cloud' && !Sync.synced)) return;
   const k = 'fj1:rangvu:' + Sync.key, vu = LS.get(k);
   if (vu == null || RANG.idx < vu) { LS.set(k, RANG.idx); return; }
-  if (RANG.idx > vu) { LS.set(k, RANG.idx); rangMonte = true; rangFete = true; toast('Rang ' + RANG.lettre + ' atteint'); }
+  if (RANG.idx > vu) { LS.set(k, RANG.idx); NIVEAU = { de: vu, a: RANG.idx }; }
+}
+/* Un rang gagné s'annonce par sa scène, avec trois petites vibrations puis une longue au moment où le nouveau tampon tombe (téléphones qui vibrent). */
+function feterRang() {
+  if (!NIVEAU || SHEET || !RANG) return;
+  if (retourEnCours) { setTimeout(feterRang, 120); return; }          // la feuille d'avant remonte encore l'historique : ouvrir la scène maintenant pourrait la refermer aussitôt
+  const n = NIVEAU; NIVEAU = null;
+  clearTimeout(toastT); $('#toast').classList.remove('on');          // un message en cours (« Ajouté au journal ») ne doit pas couvrir la scène
+  openSheet('niveau', n);
+  try { if (navigator.vibrate && !matchMedia('(prefers-reduced-motion: reduce)').matches) navigator.vibrate([25, 150, 25, 150, 25, 325, 110 + 30 * n.a]); } catch (e) { /* pas de vibreur */ }
 }
 
 function render() {
@@ -374,6 +383,7 @@ function render() {
   mount(v);
   sc.scrollTop = UI.top ? 0 : y; UI.top = false;
   renderRest();
+  feterRang();
 }
 function mount(root) {
   for (const el of $$('[data-tape]', root)) mountTape(el);
@@ -395,7 +405,7 @@ ACTIONS.sub = el => { UI[el.dataset.k] = el.dataset.v; render(); };
 
 /* ---------- Feuilles, messages ---------- */
 /* Appli installée : le bouton Retour du téléphone ferme la feuille ouverte au lieu de quitter l'appli. */
-let retourFeuille = false;
+let retourFeuille = false, retourEnCours = false;      // retourEnCours : l'appli vient de demander un retour d'historique, qui n'est pas encore arrivé
 function openSheet(name, p) {
   SHEET = Object.assign({ name }, p || {}); renderSheet();
   if (AUTONOME && !retourFeuille) { try { history.pushState({ feuille: 1 }, ''); retourFeuille = true; } catch (e) { /* historique indisponible */ } }
@@ -407,9 +417,9 @@ function closeSheet(silent, parRetour) {
   SHEET = null; renderSheet(); if (!silent) scheduleRender();
   if (!retourFeuille) return;
   if (parRetour) retourFeuille = false;
-  else setTimeout(() => { if (!SHEET && retourFeuille) { retourFeuille = false; try { history.back(); } catch (e) { /* rien */ } } }, 0);    // sauf si une autre feuille s'est ouverte entre-temps
+  else setTimeout(() => { if (!SHEET && retourFeuille) { retourFeuille = false; retourEnCours = true; setTimeout(() => { retourEnCours = false; }, 600); try { history.back(); } catch (e) { retourEnCours = false; } } }, 0);    // sauf si une autre feuille s'est ouverte entre-temps
 }
-window.addEventListener('popstate', () => { if (retourFeuille && SHEET) closeSheet(false, true); else if (!SHEET) retourFeuille = false; });
+window.addEventListener('popstate', () => { retourEnCours = false; if (retourFeuille && SHEET) closeSheet(false, true); else if (!SHEET) retourFeuille = false; });
 function renderSheet() {
   const root = $('#sheets'), old = $('.sheet-b', root), y = old && root.dataset.n === (SHEET && SHEET.name + (SHEET.etape || '')) ? old.scrollTop : 0;
   if (!SHEET || !SHEETS[SHEET.name]) { root.innerHTML = ''; root.dataset.n = ''; return; }
@@ -696,24 +706,44 @@ function semaineRangHtml(s) {
   return ligneRang('Jours notés', s.j, 7, '<b>' + s.j + '</b> sur 7', 'var(--s1)') + ligneRang('Séances', s.s, s.n, '<b>' + s.s + '</b> sur ' + s.n, 'var(--s2)') + ligneRang('Pesée de la semaine', s.p, 1, s.p ? '<b>faite</b>' : 'à faire', 'var(--s3)');
 }
 /* Tampon du rang. Au-dessus du rang E, une aura à la couleur du rang peut l'entourer ; « eveil » la fait jaillir au passage de rang. */
+/* Tampon d'un rang. Avec son aura, il gagne un effet à chaque rang : étincelles à partir de B (3, 5, puis 7), rayons au rang S. */
+const ETINCELLES = [[12, 52, 1.9, -.3], [84, 48, 2.1, -1.1], [30, 30, 1.7, -.7], [68, 26, 2.2, -1.6], [6, 30, 2, -.2], [90, 26, 1.8, -1.3], [48, 14, 2.3, -.9]];      // x %, y %, durée et retard en secondes
 function tampon(lettre, o) {
-  o = o || {}; const aura = !!o.aura && lettre !== 'E';
-  return '<span class="stamp r-' + lettre + (o.xl ? ' xl' : '') + (aura ? ' av' : '') + (o.pop ? ' pop' : '') + (aura && o.eveil ? ' eveil' : '') + '" aria-hidden="true">' + (aura ? '<i class="onde"></i><i class="aura"></i>' + (lettre === 'S' ? '<i class="ombre"></i>' : '') : '') + '<b>' + lettre + '</b></span>';
+  o = o || {}; const n = RANGS.findIndex(x => x[0] === lettre), aura = !!o.aura && n > 0, vif = aura && !o.avant, ne = !vif ? 0 : n >= 5 ? 7 : n === 4 ? 5 : n === 3 ? 3 : 0;
+  return '<span class="stamp r-' + lettre + (o.xl ? ' xl' : '') + (aura ? ' av' : '') + (o.avant ? ' avant' : '') + (o.pop ? ' pop' : '') + (aura && o.eveil ? ' eveil' : '') + '" aria-hidden="true">'
+    + (aura ? (vif && n >= 5 ? '<i class="rais"></i>' : '') + '<i class="onde"></i><i class="aura"></i>'
+      + (ne ? '<i class="ets">' + ETINCELLES.slice(0, ne).map(e => '<i style="--x:' + e[0] + '%;--y:' + e[1] + '%;--t:' + e[2] + 's;--d:' + e[3] + 's"></i>').join('') + '</i>' : '')
+      + (lettre === 'S' ? '<i class="ombre"></i>' : '') : '')
+    + '<b>' + lettre + '</b></span>';
 }
 function rangBloc() {
-  const r = RANG, pop = rangMonte; rangMonte = false;
+  const r = RANG;
   return '<section class="sec"><div class="sec-h"><h2>Rang</h2><button class="link" data-a="rang">Les règles</button></div>'
-    + '<button class="rank" data-a="rang" aria-label="Rang ' + r.lettre + ', ' + nf(r.total) + ' points. Voir le détail">' + tampon(r.lettre, { pop, aura: pop, eveil: pop }) + '<span class="rank-m"><span class="row-t">Rang ' + r.lettre + ' <small class="sub num" style="font-style:normal;font-weight:600">' + nf(r.total) + ' points</small></span>'
+    + '<button class="rank" data-a="rang" aria-label="Rang ' + r.lettre + ', ' + nf(r.total) + ' points. Voir le détail">' + tampon(r.lettre) + '<span class="rank-m"><span class="row-t">Rang ' + r.lettre + ' <small class="sub num" style="font-style:normal;font-weight:600">' + nf(r.total) + ' points</small></span>'
     + '<span class="meter" style="--c:var(--orange);--v:' + r.pct.toFixed(1) + '"><i></i></span><span class="sub num">' + (r.suivant ? 'Encore ' + nf(r.suivant.manque) + ' points avant le rang ' + r.suivant.lettre : 'Le plus haut rang. Tu peux être fier de ta régularité.') + '</span></span></button>'
     + '<div class="mlist" style="margin-top:4px">' + semaineRangHtml(r.semaine) + '</div><p class="hint num" style="margin-top:10px">Cette semaine : ' + r.semaine.pts + ' points sur 100.</p></section>';
 }
 ACTIONS.rang = () => openSheet('rang');
+/* Passage de rang : l'ancien tampon se charge et disparaît, le nouveau tombe avec son aura. La même scène sert d'aperçu depuis l'échelle. */
+SHEETS.niveau = sh => {
+  const a = RANGS[sh.a] || RANGS[0], de = sh.a > 0 ? RANGS[Math.max(0, Math.min(sh.de, sh.a - 1))] : null, suiv = RANGS[sh.a + 1], r = RANG || rangEtat(S, TODAY);
+  const texte = !sh.apercu ? 'Tu passes du rang ' + de[0] + ' au rang ' + a[0] + (suiv ? '. Prochain palier : le rang ' + suiv[0] + ', à ' + nf(suiv[1]) + ' points.' : ', le plus haut. Tu peux être fier de ta régularité.')
+    : !sh.a ? 'Le rang de départ. L’aura arrive au rang D.'
+    : sh.a <= r.idx ? 'Rang atteint, à ' + nf(a[1]) + ' points.'
+    : 'Ce rang t’attend à ' + nf(a[1]) + ' points. Il t’en manque ' + nf(a[1] - r.total) + '.';
+  const h = '<div class="lvl r-' + a[0] + ' n' + sh.a + '"><i class="lvl-r"></i><div class="scn">' + (de ? tampon(de[0], { xl: true, aura: true, avant: true }) : '') + tampon(a[0], { xl: true, pop: true, aura: true, eveil: true }) + '</div>'
+    + '<p class="lvl-k">' + (sh.apercu ? 'Aperçu' : 'Niveau supérieur') + '</p><p class="lvl-t">Rang ' + a[0] + '</p><p class="lvl-p num">' + texte + '</p></div>';
+  return { t: sh.apercu ? 'Aperçu du rang ' + a[0] : 'Nouveau rang', back: sh.apercu ? 'rang' : null, h,
+    f: '<button class="btn line" data-a="niveau-rejoue">Revoir</button><button class="btn" data-a="' + (sh.apercu ? 'rang' : 'close') + '">' + (sh.apercu ? 'Retour aux rangs' : 'Continuer') + '</button>' };
+};
+ACTIONS['rang-apercu'] = el => openSheet('niveau', { a: +el.dataset.i, de: +el.dataset.i - 1, apercu: true });
+ACTIONS['niveau-rejoue'] = () => renderSheet();
 SHEETS.rang = sh => {
   const r = RANG || rangEtat(S, TODAY), s = r.semaine;
-  if (sh.eveil == null) { sh.eveil = rangFete; rangFete = false; }          // l'aura jaillit à la première ouverture après un passage de rang
-  let h = tampon(r.lettre, { xl: true, pop: true, aura: true, eveil: sh.eveil }) + '<p style="text-align:center"><b class="big num">' + nf(r.total) + '</b> points</p>'
+  let h = '<div class="scn r-' + r.lettre + '">' + tampon(r.lettre, { xl: true, pop: true, aura: true }) + '</div><p style="text-align:center"><b class="big num">' + nf(r.total) + '</b> points</p>'
     + '<p class="sub num" style="text-align:center;margin-top:2px">' + (r.suivant ? 'Encore ' + nf(r.suivant.manque) + ' points avant le rang ' + r.suivant.lettre : 'Le plus haut rang') + '</p>';
-  h += '<div class="ladder" role="img" aria-label="Échelle des rangs : ' + RANGS.map(x => x[0] + ' à ' + x[1] + ' points').join(', ') + '">' + RANGS.map((x, i) => '<span class="r-' + x[0] + (i <= r.idx ? ' fait' : '') + (i === r.idx ? ' ici' : '') + '">' + (x[0] === 'S' ? '<i class="stamp mini r-S"><b>S</b></i>' : '<b>' + x[0] + '</b>') + nf(x[1]) + '</span>').join('') + '</div>';
+  h += '<div class="ladder" role="group" aria-label="Échelle des rangs">' + RANGS.map((x, i) => '<button class="r-' + x[0] + (i <= r.idx ? ' fait' : '') + (i === r.idx ? ' ici' : '') + '" data-a="rang-apercu" data-i="' + i + '" aria-label="Rang ' + x[0] + ', ' + nf(x[1]) + ' points' + (i === r.idx ? ', ton rang actuel' : i < r.idx ? ', atteint' : '') + '. Voir son passage">'
+    + (x[0] === 'S' ? '<i class="stamp mini r-S"><b>S</b></i>' : '<b>' + x[0] + '</b>') + nf(x[1]) + '</button>').join('') + '</div><p class="hint" style="text-align:center;margin-top:10px">Touche un rang pour voir son passage.</p>';
   h += '<h3 style="margin-top:20px">Cette semaine</h3><div class="mlist" style="margin-top:10px">' + semaineRangHtml(s) + '</div><p class="hint num" style="margin-top:10px">' + s.pts + ' points sur 100 pour l’instant.</p>';
   h += '<h3 style="margin-top:20px">Les règles</h3><p style="margin-top:6px;max-width:62ch">Chaque semaine rapporte jusqu’à 100 points : 6 par jour où tu notes au moins deux repas, 38 pour tes séances prévues, 20 pour une pesée. Les points s’additionnent d’une semaine à l’autre.</p>'
     + '<p style="margin-top:8px;max-width:62ch">Le rang récompense la régularité, jamais la vitesse. Un écart noté compte autant qu’un repas du plan, et manger moins ou perdre plus vite ne rapporte rien.</p>';
