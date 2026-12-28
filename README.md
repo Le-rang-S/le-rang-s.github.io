@@ -6,7 +6,7 @@ Elle s'installe sur un téléphone Android depuis Chrome et fonctionne sans rés
 - Calories et protéines du jour, avec ce qu'il reste à manger après un écart
 - Menus de la semaine en mesures ménagères, liste de courses
 - Journal alimentaire : repas prévus, recherche, calories saisies à la main, estimation d'après une photo
-- Séances Push et Pull : charges, séries, répétitions, historique
+- Séances Push et Pull : charges, séries, répétitions, historique, et une photo personnelle par exercice
 - Poids, tour de taille, bilans de composition corporelle, objectif daté
 - Rang de régularité, de E à S
 

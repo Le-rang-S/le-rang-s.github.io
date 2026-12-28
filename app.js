@@ -883,7 +883,7 @@ const fmtLong = iso => dateOf(iso).toLocaleDateString('fr-FR', { weekday: 'long'
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 const pl = (n, un, des) => n + ' ' + (n > 1 ? des : un);
 const VIEWS = {}, ACTIONS = {}, CHANGES = {}, INPUTS = {}, FORMS = {}, SHEETS = {};
-const VERSION = '28 décembre 2026 (ff9dcd42)';
+const VERSION = '28 décembre 2026 (7374963b)';
 
 /* ---------- État ---------- */
 const S = { profile: null, plan: null, program: null, body: null, foods: null, coach: null, rang: null, days: {}, workouts: {} };
@@ -1991,12 +1991,12 @@ ACTIONS['seance-go'] = el => {
 function vEnCours(w) {
   const r = resumeSeance({ ex: w.ex.map(e => ({ sets: e.sets.filter(s => s.ok) })) }), c = w.cardio || {};
   let h = '<section class="sec" style="margin-top:16px"><div class="sec-h"><h2>Séance ' + TYPES_L[w.type] + '</h2><button class="btn sm" data-a="seance-fin">Terminer</button></div>';
-  h += '<p class="sub num">Commencée à ' + heure(w.t0) + '. ' + pl(r.series, 'série validée', 'séries validées') + ', ' + kgTxt(r.vol) + ' kg déplacés.</p><div class="rows">';
+  h += '<p class="sub num">Commencée à ' + heure(w.t0) + '. ' + pl(r.series, 'série validée', 'séries validées') + ', ' + kgTxt(r.vol) + ' kg déplacés. <button class="link" data-a="seance-abandon" style="padding:0 0 0 6px">Abandonner</button></p><div class="rows">';
   h += '<article class="exo"><header><h3>Cardio</h3></header><div class="setrow' + (c.ok ? ' ok' : '') + '" style="grid-template-columns:1.6fr 1fr auto 46px"><select class="nin" id="c-type" data-c="cardio" data-k="type" aria-label="Appareil de cardio">'
     + [...new Set(CARDIOS.concat(c.type ? [c.type] : []))].map(x => '<option' + (x === c.type ? ' selected' : '') + '>' + esc(x) + '</option>').join('') + '</select><input class="nin" id="c-min" inputmode="numeric" value="' + fv(c.min) + '" data-c="cardio" data-k="min" aria-label="Minutes de cardio"><span class="sub">min</span><button class="okb" data-a="cardio-ok" aria-pressed="' + !!c.ok + '" aria-label="Valider le cardio">' + ic('check') + '</button></div></article>';
   w.ex.forEach((e, ei) => {
     const d = dernierExo(S.workouts, e.n, w.type);
-    h += '<article class="exo"><header><h3>' + esc(e.n) + '</h3><button class="ibtn" data-a="exo-menu" data-e="' + ei + '" aria-label="Modifier ' + esc(e.n) + '">' + ic('pencil') + '</button></header>';
+    h += '<article class="exo"><header>' + vignette(e.n) + '<h3>' + esc(e.n) + '</h3>' + (PHOTOS.ok && !PHOTOS.url(e.n) ? '<label class="ibtn filebtn" aria-label="Ajouter une photo de ' + esc(e.n) + '">' + ic('camera') + '<input type="file" accept="image/*" data-c="exo-photo-f" data-n="' + esc(e.n) + '"></label>' : '') + '<button class="ibtn" data-a="exo-menu" data-e="' + ei + '" aria-label="Modifier ' + esc(e.n) + '">' + ic('pencil') + '</button></header>';
     if (d) h += '<p class="sub num">Le ' + fmtJ(d.d) + ' : ' + esc(resumeSets(d.e.sets)) + '</p>';
     e.sets.forEach((s, si) => {
       h += '<div class="setrow' + (s.ok ? ' ok' : '') + '" style="grid-template-columns:22px 1fr auto 1fr auto 46px"><span class="sn">' + (si + 1) + '</span><input class="nin" id="s' + ei + '-' + si + '-r" inputmode="numeric" value="' + fv(s.reps) + '" data-c="set" data-e="' + ei + '" data-s="' + si + '" data-k="reps" aria-label="Répétitions, série ' + (si + 1) + '"><span class="sub">×</span>'
@@ -2066,6 +2066,67 @@ function renderRest() {
 ACTIONS['repos-plus'] = () => { if (repos) { repos.fin += 30000; renderRest(); } };
 ACTIONS['repos-stop'] = () => stopRepos();
 
+/* ---------- Photos d'exercice ----------
+   Une photo par exercice, choisie par la personne (appareil photo ou galerie) pour reconnaître la machine et le mouvement.
+   Elle est rangée dans le navigateur de cet appareil (IndexedDB) : jamais envoyée, ni dans la sauvegarde, ni dans le dépôt.
+   La clé est le nom de l'exercice. Si ce stockage n'est pas disponible, la fonction ne s'affiche pas. */
+const PHOTOS = {
+  ok: false, db: null, urls: {},
+  ouvrir() {
+    return new Promise(fin => {
+      try {
+        const r = indexedDB.open('rang-s', 1);
+        r.onupgradeneeded = () => { r.result.createObjectStore('photos'); };
+        r.onsuccess = () => { PHOTOS.db = r.result; PHOTOS.ok = true; fin(true); };
+        r.onerror = r.onblocked = () => fin(false);
+      } catch (e) { fin(false); }
+    });
+  },
+  depot(mode) { return PHOTOS.db.transaction('photos', mode).objectStore('photos'); },
+  async charger() {
+    if (!(await PHOTOS.ouvrir())) return 0;
+    return new Promise(fin => {
+      let n = 0;
+      try {
+        const c = PHOTOS.depot('readonly').openCursor();
+        c.onsuccess = () => { const k = c.result; if (!k) return fin(n); if (k.value instanceof Blob) { PHOTOS.urls[k.key] = URL.createObjectURL(k.value); n++; } k.continue(); };
+        c.onerror = () => fin(n);
+      } catch (e) { fin(n); }
+    });
+  },
+  url(nom) { return PHOTOS.urls[norm(nom)] || ''; },
+  lire(cle) { return new Promise(fin => { try { const q = PHOTOS.depot('readonly').get(cle); q.onsuccess = () => fin(q.result instanceof Blob ? q.result : null); q.onerror = () => fin(null); } catch (e) { fin(null); } }); },
+  ecrire(cle, blob) { return new Promise(fin => { try { const d = PHOTOS.depot('readwrite'), q = blob ? d.put(blob, cle) : d.delete(cle); q.onsuccess = () => fin(true); q.onerror = () => fin(false); } catch (e) { fin(false); } }); },
+  lacher(cle) { if (PHOTOS.urls[cle]) { try { URL.revokeObjectURL(PHOTOS.urls[cle]); } catch (e) { /* rien */ } delete PHOTOS.urls[cle]; } },
+  async mettre(nom, blob) { const k = norm(nom); if (!PHOTOS.ok || !k || !(await PHOTOS.ecrire(k, blob))) return false; PHOTOS.lacher(k); PHOTOS.urls[k] = URL.createObjectURL(blob); return true; },
+  async oter(nom) { const k = norm(nom); if (!PHOTOS.ok || !(await PHOTOS.ecrire(k, null))) return false; PHOTOS.lacher(k); return true; },
+  /* L'exercice change de nom dans le programme : sa photo le suit, sauf si le nouveau nom en a déjà une. */
+  async renommer(ancien, neuf) {
+    const a = norm(ancien), b = norm(neuf); if (!PHOTOS.ok || !b || a === b || !PHOTOS.urls[a] || PHOTOS.urls[b]) return false;
+    const blob = await PHOTOS.lire(a); if (!blob || !(await PHOTOS.ecrire(b, blob))) return false;
+    await PHOTOS.ecrire(a, null); PHOTOS.lacher(a); PHOTOS.urls[b] = URL.createObjectURL(blob); return true;
+  },
+};
+/* Vignette d'un exercice qui a une photo : bouton qui l'ouvre en grand, ou simple image dans une ligne déjà cliquable. */
+function vignette(nom, fixe) {
+  const u = PHOTOS.url(nom); if (!u) return '';
+  return fixe ? '<span class="exo-ph"><img src="' + u + '" alt=""></span>' : '<button class="exo-ph" data-a="exo-photo" data-n="' + esc(nom) + '" aria-label="Voir la photo de ' + esc(nom) + '"><img src="' + u + '" alt=""></button>';
+}
+function boutonPhoto(nom, texte) { return '<label class="btn line sm filebtn">' + ic('camera', 's') + texte + '<input type="file" accept="image/*" data-c="exo-photo-f" data-n="' + esc(nom) + '"></label>'; }
+ACTIONS['exo-photo'] = el => openSheet('photo', { n: el.dataset.n });
+SHEETS.photo = s => {
+  const u = PHOTOS.url(s.n);
+  return { t: s.n, h: (u ? '<img class="photo grande" src="' + u + '" alt="Photo de l’exercice ' + esc(s.n) + '">' : '<p class="empty">Pas encore de photo pour cet exercice.</p>') + '<p class="hint">Cette photo reste sur cet appareil : elle n’est ni envoyée, ni comprise dans la sauvegarde.</p>',
+    f: boutonPhoto(s.n, u ? 'Changer' : 'Ajouter une photo') + (u ? '<button class="btn quiet sm" data-a="exo-photo-suppr" data-n="' + esc(s.n) + '">Retirer</button>' : '') };
+};
+CHANGES['exo-photo-f'] = async el => {
+  const f = el.files && el.files[0], nom = el.dataset.n; el.value = ''; if (!f || !nom) return;
+  let img; try { img = await reduire(f, 1000); } catch (e) { return toast('Cette image n’est pas lisible. Essaie une autre photo.'); }
+  if (!(await PHOTOS.mettre(nom, img))) return toast('La photo n’a pas pu être enregistrée sur cet appareil.');
+  toast('Photo enregistrée'); if (SHEET) renderSheet(); scheduleRender();
+};
+ACTIONS['exo-photo-suppr'] = el => { const nom = el.dataset.n; confirmer('Retirer la photo ?', 'Elle sera effacée de cet appareil.', 'Retirer', async () => { await PHOTOS.oter(nom); toast('Photo retirée'); scheduleRender(); }); };
+
 /* Exercice : dans la séance en cours (ctx « seance ») ou dans le programme (ctx « prog ») */
 ACTIONS['exo-add'] = () => openSheet('exo', { ctx: 'seance' });
 ACTIONS['exo-menu'] = el => openSheet('exo', { ctx: 'seance', e: +el.dataset.e });
@@ -2077,6 +2138,7 @@ SHEETS.exo = s => {
     if (neuf) { s.nom = ''; s.sets = [{ kg: 0, reps: 10 }, { kg: 0, reps: 10 }, { kg: 0, reps: 10 }]; }
     else if (s.ctx === 'seance') { s.nom = brouillon().ex[s.e].n; s.sets = null; }
     else { const e = S.program[s.type][s.e]; s.nom = e.n; s.sets = clone(e.sets && e.sets.length ? e.sets : [{ kg: 0, reps: 10 }]); }
+    s.nom0 = s.nom;                                             // nom enregistré : c'est lui qui porte la photo
   }
   let h = '<form data-f="exo" id="f-exo">' + fld('exo-n', 'Exercice', s.nom, { list: 'exos', ph: 'Presse pour les pectoraux', i: 'exo-n' }) + '<datalist id="exos">' + EXERCICES.map(x => '<option value="' + esc(x) + '">').join('') + '</datalist>';
   if (s.ctx === 'prog') {
@@ -2084,6 +2146,10 @@ SHEETS.exo = s => {
       + '<div class="exo-f"><button type="button" class="link" data-a="pset-add">Ajouter une série</button>' + (s.sets.length > 1 ? '<button type="button" class="link" data-a="pset-del">Retirer la dernière</button>' : '') + '</div>';
   }
   h += '</form>';
+  if (!neuf && PHOTOS.ok) {
+    const u = PHOTOS.url(s.nom0);
+    h += '<div class="f"><span class="flabel">Photo de l’exercice</span>' + (u ? '<img class="photo" src="' + u + '" alt="Photo de l’exercice">' : '') + '<div class="acts" style="margin:8px 0 0">' + boutonPhoto(s.nom0, u ? 'Changer la photo' : 'Ajouter une photo') + (u ? '<button type="button" class="btn quiet sm" data-a="exo-photo-suppr" data-n="' + esc(s.nom0) + '">Retirer la photo</button>' : '') + '</div><span class="hint">Prends la machine en photo, ou choisis une image de ta galerie. Elle reste sur cet appareil.</span></div>';
+  }
   if (!neuf) h += '<div class="acts">' + (s.ctx === 'prog' ? '<button class="btn quiet sm" data-a="exo-bouge" data-n="-1">Monter</button><button class="btn quiet sm" data-a="exo-bouge" data-n="1">Descendre</button>' : '') + '<button class="btn line sm" data-a="exo-suppr">Retirer</button></div>';
   return { t: neuf ? 'Nouvel exercice' : 'Modifier l’exercice', h, f: '<button class="btn" form="f-exo">' + (neuf ? 'Ajouter' : 'Enregistrer') + '</button>' };
 };
@@ -2101,6 +2167,7 @@ FORMS.exo = () => {
       w.ex.push({ id: newId(), n: nom, sets: src.map(x => ({ kg: x.kg || 0, reps: x.reps || 0, ok: false })) });
     });
   } else {
+    if (s.e != null && S.program[s.type] && S.program[s.type][s.e]) PHOTOS.renommer(S.program[s.type][s.e].n, nom).then(ok => { if (ok) scheduleRender(); });
     mutate('program', p => { p[s.type] = p[s.type] || []; const e = { n: nom, sets: s.sets.filter(x => x.reps > 0).map(x => ({ kg: x.kg || 0, reps: x.reps })) }; if (!e.sets.length) e.sets = [{ kg: 0, reps: 10 }]; if (s.e != null) p[s.type][s.e] = e; else p[s.type].push(e); });
   }
 };
@@ -2112,7 +2179,7 @@ function vProgramme() {
   for (const t of ['push', 'pull']) {
     const l = prog[t] || [];
     h += '<section class="sec" style="margin-top:' + (t === 'push' ? 16 : 28) + 'px"><div class="sec-h"><h2>' + TYPES_L[t] + '</h2><span class="sub">' + pl(l.length, 'exercice', 'exercices') + '</span></div><div class="rows">'
-      + (l.length ? l.map((e, i) => '<button class="row" data-a="prog-exo" data-t="' + t + '" data-e="' + i + '"><span class="row-m"><span class="row-t">' + esc(e.n) + '</span><span class="sub num">' + esc(resumeSets(e.sets)) + '</span></span>' + ic('chevron-right') + '</button>').join('') : '<p class="empty">Aucun exercice pour l’instant.</p>')
+      + (l.length ? l.map((e, i) => '<button class="row" data-a="prog-exo" data-t="' + t + '" data-e="' + i + '">' + vignette(e.n, true) + '<span class="row-m"><span class="row-t">' + esc(e.n) + '</span><span class="sub num">' + esc(resumeSets(e.sets)) + '</span></span>' + ic('chevron-right') + '</button>').join('') : '<p class="empty">Aucun exercice pour l’instant.</p>')
       + '</div><div class="acts"><button class="btn line sm" data-a="prog-add" data-t="' + t + '">Ajouter un exercice</button></div></section>';
   }
   h += '<p class="hint" style="margin-top:14px;max-width:62ch">Après chaque séance, les charges et répétitions réalisées remplacent celles du programme : il reste toujours à jour.</p><section class="sec"><div class="sec-h"><h2>Avant chaque séance</h2></div><div class="grid2"><div class="f"><label for="pc-type">Cardio</label><select class="in" id="pc-type" data-c="prog-cardio" data-k="type">' + [...new Set(CARDIOS.concat([c.type]))].map(x => '<option' + (x === c.type ? ' selected' : '') + '>' + esc(x) + '</option>').join('') + '</select></div>'
@@ -2704,6 +2771,7 @@ function start(saved) {
   if (saved && saved.ui) for (const k of Object.keys(UI)) if (saved.ui[k] !== undefined) UI[k] = saved.ui[k];
   const h = location.hash.replace('#', ''); if (TABS.some(t => t[0] === h)) UI.tab = h;
   render(); initSync(); initAI();
+  PHOTOS.charger().then(() => { if (PHOTOS.ok) scheduleRender(); });
   if (AUTONOME) demarrerAppli();
 }
 /* Appli installée : fonctionnement hors ligne, stockage durable, proposition d'installation. */
