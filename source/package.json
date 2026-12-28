@@ -1,0 +1,14 @@
+{
+  "name": "rang-s",
+  "version": "2.1.0",
+  "private": true,
+  "description": "Rang S : nutrition, musculation et suivi de composition corporelle",
+  "scripts": {
+    "build": "SITE=../ node build.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/archivo": "6.0.1",
+    "lucide-static": "1.96.0",
+    "pdfjs-dist": "3.11.174"
+  }
+}
