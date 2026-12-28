@@ -840,4 +840,60 @@ const EXERCICES = ['Machine papillon', 'Presse pour les pectoraux', 'Développé
   'Curl à la barre', 'Shrugs', 'Extension lombaires', 'Presse à abdos', 'Gainage', 'Presse à cuisses', 'Leg extension', 'Leg curl'];
 const CARDIOS = ['Vélo', 'Tapis de course', 'Elliptique', 'Rameur', 'Stepper', 'Marche inclinée'];
 
-if (typeof module !== 'undefined') module.exports = { F, MEALS, MEAL, SEMAINE, JOURS, SLOTS, HORS, qtyText, achatText, macros, macrosRepas, buildDay, alternatives, nouvelleSemaine, courses, computeTargets, cibleJour, tendance, lissage, comparer, totalJour, statsJournal, resumeSeance, forceExo, histoExo, dernierExo, tendancePerf, analyse, appliquerAdj, peutBaisser, fracText, addDays, jourKey, mondayOf, dayNum, nf, sgn, isoOf, dateOf, planObjectif, poidsPlan, resteDuJour, appliquerAj, rangEtat, ptsSemaine, jourNote, RANGS, crans };
+/* =====================================================================
+   Séries : jours d'eau à la suite, semaines de sport à la suite
+   ===================================================================== */
+const PALIERS_EAU = [3, 7, 14, 30, 60, 100, 200, 365], PALIERS_SPORT = [2, 4, 8, 12, 26, 52, 104];
+/* Hauteur de la flamme : 0 éteinte, puis un cran à chaque palier franchi (5 au plus). */
+function cranSerie(n, paliers) { if (n < 1) return 0; let c = 1; for (const p of paliers) if (n >= p) c++; return Math.min(5, c); }
+function ecartJours(a, b) { return Math.round((dateOf(b) - dateOf(a)) / 864e5); }
+/* Série de jours où la cible d'eau est atteinte. Un jour manqué la remet à zéro ; la journée en cours reste « en jeu » jusqu'à minuit.
+   cible(d) : cible du jour en ml. reg : registre gardé d'une fois à l'autre ({ d : dernier jour réussi, n : longueur ce jour-là, m : record }),
+   qui prolonge la série quand les jours plus anciens ne sont plus chargés (complet = false). */
+function serieEau(days, today, cible, reg, complet) {
+  days = days || {};
+  const ok = d => { const j = days[d]; return !!j && (j.eau || 0) > 0 && (j.eau || 0) >= (j.ec || cible(d)); };
+  const hier = addDays(today, -1), auj = ok(today), fin = auj ? today : ok(hier) ? hier : null;
+  let n = 0, deb = null;
+  if (fin) {
+    deb = fin; n = 1;
+    while (ok(addDays(deb, -1))) { deb = addDays(deb, -1); n++; }
+    if (!complet && reg && reg.d && reg.n > 0) {
+      const premier = Object.keys(days).sort()[0], deb0 = addDays(reg.d, 1 - reg.n);
+      if (premier && deb <= premier && reg.d >= addDays(deb, -1) && deb0 < deb) { n += ecartJours(deb0, deb); deb = deb0; }
+    }
+  }
+  // record : la plus longue suite connue
+  let record = Math.max(n, (reg && reg.m) || 0), suite = 0, prec = null;
+  for (const d of Object.keys(days).sort()) {
+    if (!ok(d)) continue;
+    suite = prec && addDays(prec, 1) === d ? suite + 1 : 1; prec = d; if (suite > record) record = suite;
+  }
+  const cj = (days[today] && days[today].ec) || cible(today), bu = (days[today] && days[today].eau) || 0;
+  const dern = !n && reg && reg.n > 0 && reg.d ? { n: reg.n, d: reg.d } : null;          // dernière série, quand il n'y en a plus en cours
+  return { n, deb, fin, auj, enJeu: !auj && n > 0, record, cible: cj, bu, verres: Math.max(0, Math.ceil((cj - bu) / 250)), cran: cranSerie(n, PALIERS_EAU), palier: PALIERS_EAU.find(p => p > n) || null, dern };
+}
+/* Registre à garder après un calcul : le dernier jour réussi, la longueur ce jour-là, le record. Rien ne change tant qu'aucune série ne court. */
+function registreEau(se, reg) {
+  const r = { d: (reg && reg.d) || null, n: (reg && reg.n) || 0, m: Math.max(se.record, (reg && reg.m) || 0) };
+  if (se.fin) { r.d = se.fin; r.n = se.n; }
+  return r;
+}
+/* Série de semaines (du lundi au dimanche) où les séances prévues sont faites, deux par défaut. La semaine en cours reste « en jeu » jusqu'à dimanche soir.
+   w : registre des semaines du rang, { lundi : [jours notés, séances, pesée, séances prévues] }. */
+function serieSport(w, today) {
+  w = w || {};
+  const ok = l => { const e = w[l]; return !!e && (e[1] || 0) >= Math.max(1, e[3] || 2); };
+  const cette = mondayOf(today), avant = addDays(cette, -7), auj = ok(cette), fin = auj ? cette : ok(avant) ? avant : null;
+  let n = 0; if (fin) for (let l = fin; ok(l); l = addDays(l, -7)) n++;
+  let record = n, suite = 0, prec = null, dern = null;
+  for (const l of Object.keys(w).sort()) {
+    if (!ok(l)) continue;
+    suite = prec && addDays(prec, 7) === l ? suite + 1 : 1; prec = l; if (suite > record) record = suite;
+    if (!n) dern = { n: suite, d: l };
+  }
+  const e = w[cette] || [0, 0, 0, 0], prevues = Math.max(1, e[3] || 2);
+  return { n, fin, auj, enJeu: !auj && n > 0, record, faites: Math.min(e[1] || 0, prevues), prevues, reste: Math.max(0, prevues - (e[1] || 0)), cran: cranSerie(n, PALIERS_SPORT), palier: PALIERS_SPORT.find(p => p > n) || null, dern };
+}
+
+if (typeof module !== 'undefined') module.exports = { serieEau, registreEau, serieSport, cranSerie, PALIERS_EAU, PALIERS_SPORT, F, MEALS, MEAL, SEMAINE, JOURS, SLOTS, HORS, qtyText, achatText, macros, macrosRepas, buildDay, alternatives, nouvelleSemaine, courses, computeTargets, cibleJour, tendance, lissage, comparer, totalJour, statsJournal, resumeSeance, forceExo, histoExo, dernierExo, tendancePerf, analyse, appliquerAdj, peutBaisser, fracText, addDays, jourKey, mondayOf, dayNum, nf, sgn, isoOf, dateOf, planObjectif, poidsPlan, resteDuJour, appliquerAj, rangEtat, ptsSemaine, jourNote, RANGS, crans };

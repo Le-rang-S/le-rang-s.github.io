@@ -28,7 +28,7 @@ function vSeance() {
       + (aiImg() ? '<button class="btn" data-a="prog-import">Importer une capture d’écran</button>' : '') + '<button class="btn line" data-a="prog-modele">Partir d’un modèle</button><button class="btn line" data-a="sub" data-k="sport" data-v="programme">Créer à la main</button></div></section>';
   }
   const tj = typeOf(TODAY), suiv = tj !== 'repos' ? tj : last && last.type === 'push' ? 'pull' : 'push';
-  let h = '<section class="sec" style="margin-top:16px"><div class="sec-h"><h2>Démarrer une séance</h2></div><div class="rows">';
+  let h = serieLigne('sport') + '<section class="sec" style="margin-top:16px"><div class="sec-h"><h2>Démarrer une séance</h2></div><div class="rows">';
   for (const t of [suiv, suiv === 'push' ? 'pull' : 'push']) {
     const l = done.filter(w => w.type === t).pop();
     h += '<div class="row"><div class="row-m"><span class="row-t">' + TYPES_L[t] + (t === suiv ? ' <small class="sub">la prochaine</small>' : '') + '</span><span class="sub">' + pl((prog[t] || []).length, 'exercice', 'exercices') + (l ? ', dernière fois le ' + fmtJ(l.date) : '') + '</span></div><button class="btn sm' + (t === suiv ? '' : ' line') + '" data-a="seance-go" data-t="' + t + '">Démarrer</button></div>';
@@ -641,7 +641,7 @@ ACTIONS['chat-raz'] = () => { if (chatLive) chatLive.ctl.abort(); mutate('coach'
 /* ---------- Réglages ---------- */
 ACTIONS.reglages = () => openSheet('reglages');
 const ciblesTxt = T => (T ? 'Cibles actuelles : ' + nf(T.repos) + ' kcal les jours de repos, ' + nf(T.sport) + ' les jours de séance' + (T.def > 0 ? ', soit environ ' + nf(T.parSemaine, 1) + ' kg par semaine.' : ', sans déficit.') : '');
-SHEETS.reglages = () => {
+SHEETS.reglages = sh => {
   const p = S.profile, T = TG, M = Object.assign({}, MARGES, p.marges || {}), sv = p.suivi || {};
   const etat = Sync.mode === 'cloud' ? (Sync.synced ? (Sync.dirty.size ? 'Sauvegarde en cours…' : 'Tes données sont sauvegardées en ligne, dans un espace que toi seul peux lire.') : 'Connexion à la sauvegarde en cours…') : Sync.mode === 'miroir' ? 'Lecture seule : sauvegarde en ligne injoignable.' : 'Tes données sont gardées sur cet appareil uniquement.';
   let h = '<h3 style="margin-top:14px">Profil</h3>' + fld('r-prenom', 'Prénom', p.prenom || '', { c: 'reg' }) + '<div class="grid2">' + sel('r-sexe', 'Sexe', p.sexe, [['h', 'Homme'], ['f', 'Femme']], 'reg') + fld('r-naissance', 'Année de naissance', p.naissance, { mode: 'numeric', c: 'reg' }) + '</div>' + fld('r-taille', 'Taille (cm)', p.taille, { mode: 'numeric', c: 'reg' });
@@ -652,7 +652,7 @@ SHEETS.reglages = () => {
     + '<div class="grid2">' + fld('r-eau', 'Eau par jour (L)', fv((p.eau || 2500) / 1000), { mode: 'decimal', c: 'reg' }) + fld('r-repos', 'Repos entre séries (s)', p.repos == null ? 90 : p.repos, { mode: 'numeric', c: 'reg' }) + '</div>'
     + '<label class="check"><input type="checkbox" id="r-crea" data-c="reg"' + (sv.crea ? ' checked' : '') + '><span>Suivre la créatine</span></label><label class="check"><input type="checkbox" id="r-whey" data-c="reg"' + (sv.whey ? ' checked' : '') + '><span>Suivre la whey</span></label>';
   h += '<h3 style="margin-top:18px">Marges d’erreur des bilans</h3><div class="grid2">' + fld('r-m-mg', 'Masse grasse (± kg)', fv(M.mg), { mode: 'decimal', c: 'reg' }) + fld('r-m-mm', 'Masse musculaire (± kg)', fv(M.mm), { mode: 'decimal', c: 'reg' }) + '</div>';
-  if (AUTONOME) h += reglagesAssistant();
+  if (AUTONOME) h += reglagesAssistant() + reglagesRappels(sh);
   const exp = LS.get('fj1:export');
   h += '<h3 style="margin-top:22px">Tes données</h3><p class="hint" style="margin-top:4px">' + etat + (AUTONOME ? ' Exporte une sauvegarde de temps en temps : si tu changes de téléphone ou vides les données du navigateur, elle seule permet de tout retrouver.' + (exp ? ' Dernier export le ' + new Date(exp).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) + '.' : '') : '') + '</p>'
     + '<div class="acts"><button class="btn line" data-a="export">Exporter mes données</button>' + (Sync.mode === 'local' ? '<button class="btn line" data-a="importer">Importer</button>' : '') + '</div>';
@@ -780,7 +780,7 @@ function nettoyerImport(r) {
     const j = j0[d]; if (!ISO.test(d) || !j || typeof j !== 'object') continue;
     const day = { date: d, meals: {} };
     for (const s of SLOTS.concat(['extra'])) { const a = (Array.isArray(j.meals && j.meals[s]) ? j.meals[s] : []).slice(0, 40).map(item).filter(Boolean); if (a.length) day.meals[s] = a; }
-    const eau = nb(j.eau, 0, 10000); if (eau) day.eau = eau; if (j.crea) day.crea = true; if (j.type === 'push' || j.type === 'pull' || j.type === 'repos') day.type = j.type;
+    const eau = nb(j.eau, 0, 10000), ec = nb(j.ec, 1000, 8000); if (eau) day.eau = eau; if (eau && ec) day.ec = Math.round(ec); if (j.crea) day.crea = true; if (j.type === 'push' || j.type === 'pull' || j.type === 'repos') day.type = j.type;
     if (j.ci && typeof j.ci === 'object') { const ci = {}; for (const k of ['f', 'e', 'r']) { const v = nb(j.ci[k], 1, 5); if (v) ci[k] = Math.round(v); } if (Object.keys(ci).length) day.ci = ci; }
     days[d] = day;
   }
@@ -795,6 +795,7 @@ function nettoyerImport(r) {
   const foods = { v: 1, list: (Array.isArray(r.mes_aliments && r.mes_aliments.list) ? r.mes_aliments.list : []).slice(0, 80).map(item).filter(Boolean).map(it => ({ id: it.id, n: it.n, k: it.k, p: it.p, g: it.g, l: it.l })) };
   const rang = { v: 1, w: {} }, w0 = (r.rangs && r.rangs.w && typeof r.rangs.w === 'object' ? r.rangs.w : {});
   for (const k of Object.keys(w0)) if (ISO.test(k) && Array.isArray(w0[k])) rang.w[k] = w0[k].slice(0, 4).map(x => Math.round(nb(x, 0, 7) || 0));
+  const e0 = r.rangs && r.rangs.e; if (e0 && typeof e0 === 'object') rang.e = { d: ISO.test(e0.d || '') ? e0.d : null, n: Math.round(nb(e0.n, 0, 100000) || 0), m: Math.round(nb(e0.m, 0, 100000) || 0) };          // registre de la série d'eau
   return { profile, body, program, plan, foods, coach: null, rang, days, workouts };
 }
 ACTIONS.importer = () => openSheet('importer', {});
@@ -826,6 +827,7 @@ ACTIONS['import-ok'] = () => {
   S.days = d.days; S.workouts = d.workouts;
   closeSheet(true); saveMirror();
   TG = computeTargets(S.profile, S.body, TODAY); if (TG) LS.set('fj1:rangvu:' + Sync.key, rangEtat(S, TODAY).idx);     // pas d'annonce de rang pour des points déjà gagnés
+  LS.set('fj1:serievu:' + Sync.key, null);          // ni d'annonce de série pour des jours déjà comptés
   UI.tab = 'accueil'; UI.top = true; render(); toast('Sauvegarde importée');
 };
 
@@ -836,6 +838,104 @@ document.addEventListener('input', e => { const el = e.target.closest('[data-i]'
 document.addEventListener('submit', e => { e.preventDefault(); const f = e.target; if (f.dataset.f && FORMS[f.dataset.f]) FORMS[f.dataset.f](f); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && SHEET) closeSheet(); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && isoOf(new Date()) !== TODAY) scheduleRender(); });
+
+/* ---------- Rappels (appli installée) ----------
+   Une appli web fermée ne peut pas sonner seule : un envoi programmé sur GitHub la réveille aux heures prévues, sans rien lui dire.
+   C'est le téléphone qui choisit le message (voir sw.js), d'après l'état noté ici à chaque affichage : eau bue, cibles des jours à venir, séries.
+   Le code d'abonnement (adresse de réveil de ce téléphone et clé d'envoi) ne quitte l'appareil que par le presse-papiers, pour être collé dans GitHub. */
+const b64uOctets = s => Uint8Array.from(atob(String(s).replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+const RAPPELS = {
+  t: 0,
+  adr: n => 'https://rang-s.invalid/' + n + '.json',
+  possible() { return AUTONOME && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && 'caches' in window && !!(window.crypto && crypto.subtle); },
+  conf() { const c = LS.get('fj1:rappels'); return c && c.k && c.k.d && c.k.x && c.k.y ? c : null; },
+  actif() { const c = this.conf(); return !!(c && c.e) && this.possible() && Notification.permission === 'granted'; },
+  async lire(n) { try { const r = await (await caches.open('etat-rang-s')).match(this.adr(n)); return r ? await r.json() : null; } catch (e) { return null; } },
+  async ecrire(n, v) { try { const c = await caches.open('etat-rang-s'); if (v == null) await c.delete(this.adr(n)); else await c.put(this.adr(n), new Response(JSON.stringify(v), { headers: { 'content-type': 'application/json' } })); return true; } catch (e) { return false; } },
+  /* Ce que le téléphone doit savoir pour choisir son message quand l'appli est fermée. */
+  etat() {
+    const cibles = {}; for (let i = 0; i < 10; i++) { const d = addDays(TODAY, i); cibles[d] = (S.days[d] && S.days[d].ec) || cibleEau(d); }
+    const e = SERIES.eau, s = SERIES.sport;
+    return { v: 1, maj: Date.now(), jour: TODAY, bu: e.bu, cibles, base: TG.eau, eau: { n: e.n, auj: e.auj }, sem: mondayOf(TODAY), faites: s.faites, prevues: s.prevues, sport: { n: s.n, auj: s.auj } };
+  },
+  noter() { clearTimeout(this.t); if (this.actif()) this.t = setTimeout(() => { if (!(SERIES && TG && S.profile)) return; this.ecrire('etat', this.etat()); this.ranger(); }, 500); },
+  /* Une notification devenue fausse ne reste pas affichée : celle de l'eau quand la cible est atteinte, celle du sport quand la semaine est validée. */
+  async ranger() { try { const reg = await navigator.serviceWorker.ready; for (const [tag, fini] of [['eau', SERIES.eau.auj], ['sport', SERIES.sport.auj]]) if (fini) for (const n of await reg.getNotifications({ tag })) n.close(); } catch (e) { /* rien à ranger */ } },
+  /* Verres déclarés depuis une notification (« J'ai bu un verre ») : ajoutés au journal dès que l'appli est ouverte. */
+  async reprendre() {
+    if (!this.possible() || !S.profile || !TG || !canWrite()) return;
+    const v = await this.lire('verres'); if (!v) return;
+    let n = 0;
+    for (const d of Object.keys(v)) {
+      const k = Math.min(40, Math.round(+v[d]) || 0); if (!ISO.test(d) || k < 1) continue;
+      if (mutate('days/' + d, day => { day.eau = Math.min(10000, (day.eau || 0) + k * 250); day.ec = day.ec || cibleEau(d); })) n += k;
+    }
+    await this.ecrire('verres', null);
+    if (n) toast(pl(n, 'verre ajouté', 'verres ajoutés') + ' depuis tes notifications');
+  },
+  code() { const c = this.conf(); return c && c.e ? btoa(JSON.stringify({ v: 1, e: c.e, k: c.k })) : ''; },
+  /* Au démarrage : l'abonnement existe-t-il toujours ? S'il a changé, le code à coller dans GitHub aussi. */
+  async verifier() {
+    const c = this.conf(); if (!c || !c.e || !this.possible()) return;
+    try {
+      const abo = await (await navigator.serviceWorker.ready).pushManager.getSubscription();
+      if (abo && abo.endpoint === c.e) return;
+      c.e = abo ? abo.endpoint : null; c.change = Date.now(); LS.set('fj1:rappels', c);
+    } catch (e) { /* vérification impossible pour l'instant */ }
+  },
+};
+function reglagesRappels(sh) {
+  let h = '<h3 style="margin-top:22px">Rappels sur ce téléphone</h3>';
+  if (!RAPPELS.possible()) return h + '<p class="hint" style="margin-top:4px;max-width:62ch">Les rappels demandent l’appli installée sur un téléphone Android et ouverte depuis son icône.</p>';
+  const c = RAPPELS.conf(), msg = sh.rpMsg || '';
+  if (Notification.permission === 'denied') return h + '<p class="hint" style="margin-top:4px;max-width:62ch">Les notifications de Rang S sont bloquées sur ce téléphone. Autorise-les dans les réglages du téléphone (Applications, Rang S, Notifications), puis reviens ici.</p>';
+  if (!RAPPELS.actif()) return h + '<p class="hint" style="margin-top:4px;max-width:62ch">Rang S peut te prévenir quand il te reste de l’eau à boire, le soir quand ta série du jour est en jeu, et le vendredi s’il te manque une séance.' + (c && c.change ? ' L’abonnement de ce téléphone a expiré : réactive les rappels, puis recopie le nouveau code dans GitHub.' : '') + '</p>'
+    + '<p class="hint" id="r-rp-msg" role="status">' + esc(msg) + '</p><div class="acts"><button class="btn line" data-a="rappels-on">' + ic('bell', 's') + 'Activer les rappels</button></div>';
+  if (sh.rpRecu === undefined) { sh.rpRecu = null; RAPPELS.lire('recu').then(r => { if (SHEET === sh) { sh.rpRecu = (r && r.t) || 0; if (sh.rpRecu) renderSheet(); } }); }
+  const recu = sh.rpRecu ? new Date(sh.rpRecu) : null;
+  return h + '<p class="hint" style="margin-top:4px;max-width:62ch">Ce téléphone accepte les notifications de Rang S. ' + (recu ? 'Dernier rappel reçu le ' + fmtJ(isoOf(recu), { weekday: 'long', day: 'numeric', month: 'long' }) + ' à ' + String(recu.getHours()).padStart(2, '0') + ' h ' + String(recu.getMinutes()).padStart(2, '0') + '.' : 'Aucun rappel reçu pour l’instant.') + '</p>'
+    + '<div class="acts"><button class="btn line sm" data-a="rappels-essai" data-q="eau">Essayer : eau</button><button class="btn line sm" data-a="rappels-essai" data-q="serie">Essayer : série</button><button class="btn line sm" data-a="rappels-essai" data-q="sport">Essayer : sport</button></div>'
+    + '<p class="hint" style="margin-top:14px;max-width:62ch">Pour que les rappels arrivent quand l’appli est fermée, copie ce code et colle-le dans GitHub, dans un secret nommé <b>RAPPELS</b>.' + (c.change ? ' <b>Le code a changé</b> : recopie-le.' : '') + ' Il ne sert qu’à réveiller cette appli. Garde-le pour toi.</p>'
+    + '<p class="hint" id="r-rp-msg" role="status">' + esc(msg) + '</p><div class="acts"><button class="btn sm" data-a="rappels-code">Copier le code</button><button class="btn quiet sm" data-a="rappels-off">Désactiver les rappels</button></div>';
+}
+const direRappels = m => { if (SHEET && SHEET.name === 'reglages') { SHEET.rpMsg = m; renderSheet(); } };
+ACTIONS['rappels-on'] = async () => {
+  if (!RAPPELS.possible()) return;
+  try {
+    const perm = await Notification.requestPermission();
+    if (perm !== 'granted') return direRappels(perm === 'denied' ? '' : 'Autorisation non donnée : touche « Autoriser » quand le téléphone le demande.');
+    direRappels('Activation en cours…');
+    const reg = await navigator.serviceWorker.ready;
+    let c = RAPPELS.conf();
+    if (!c) { const paire = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign']), j = await crypto.subtle.exportKey('jwk', paire.privateKey); c = { k: { d: j.d, x: j.x, y: j.y } }; }
+    const pub = Uint8Array.from([4, ...b64uOctets(c.k.x), ...b64uOctets(c.k.y)]);
+    let abo = await reg.pushManager.getSubscription();
+    const meme = abo && abo.options && abo.options.applicationServerKey && String(new Uint8Array(abo.options.applicationServerKey)) === String(pub);
+    if (abo && !meme) { await abo.unsubscribe(); abo = null; }
+    if (!abo) abo = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: pub });
+    c.e = abo.endpoint; c.t = Date.now(); delete c.change; LS.set('fj1:rappels', c);
+    RAPPELS.noter(); direRappels('Rappels activés sur ce téléphone. Il reste à coller le code dans GitHub.');
+  } catch (e) { direRappels('Activation impossible pour l’instant. Vérifie ta connexion, puis réessaie.'); }
+};
+ACTIONS['rappels-essai'] = async el => {
+  try {
+    if (SERIES && TG) await RAPPELS.ecrire('etat', RAPPELS.etat());
+    const reg = await navigator.serviceWorker.ready; reg.active.postMessage({ rappels: 'essai', quoi: el.dataset.q === 'eau' ? true : el.dataset.q });
+    const q = el.dataset.q, s = SERIES || {};
+    direRappels(q === 'sport' && s.sport && s.sport.auj ? 'Ta semaine de sport est déjà validée : pas de rappel à montrer.' : q === 'serie' && s.eau && (s.eau.auj || !s.eau.n) ? (s.eau.auj ? 'Ta cible d’eau est atteinte : le rappel de série ne partirait pas ce soir.' : 'Pas de série en cours : c’est le rappel d’eau habituel qui s’affiche.') : 'Notification envoyée : regarde en haut de ton écran.');
+  } catch (e) { direRappels('Essai impossible pour l’instant.'); }
+};
+ACTIONS['rappels-code'] = async () => {
+  const code = RAPPELS.code(); if (!code) return;
+  try { await navigator.clipboard.writeText(code); const c = RAPPELS.conf(); if (c.change) { delete c.change; LS.set('fj1:rappels', c); } direRappels('Code copié. Colle-le dans GitHub, dans le secret RAPPELS.'); }
+  catch (e) { openSheet('texte', { t: 'Code des rappels', txt: code }); }
+};
+ACTIONS['rappels-off'] = () => confirmer('Désactiver les rappels ?', 'Ce téléphone ne recevra plus de notification de Rang S. Tes séries continuent dans l’appli.', 'Désactiver', async () => {
+  try { const abo = await (await navigator.serviceWorker.ready).pushManager.getSubscription(); if (abo) await abo.unsubscribe(); } catch (e) { /* déjà désabonné */ }
+  try { localStorage.removeItem('fj1:rappels'); } catch (e) { /* rien */ }
+  for (const n of ['etat', 'envois', 'recu']) await RAPPELS.ecrire(n, null);
+  toast('Rappels désactivés'); if (SHEET && SHEET.name === 'reglages') renderSheet();
+});
 
 function start(saved) {
   $('#gear').innerHTML = ic('settings');
@@ -858,6 +958,10 @@ function demarrerAppli() {
     if (!SHEET && !typing() && !brouillon()) location.reload(); else toast('Nouvelle version prête : elle s’affichera à la prochaine ouverture.');
   });
   navigator.serviceWorker.register('sw.js').catch(() => { /* hors ligne ou navigation privée : l'appli marche quand même */ });
+  // rappels : verres déclarés depuis une notification, ouverture sur la bonne rubrique, abonnement toujours valable
+  navigator.serviceWorker.addEventListener('message', e => { const d = e.data || {}; if (d.rappels === 'verres') RAPPELS.reprendre(); else if (d.rappels === 'ouvrir' && !SHEET && !brouillon()) go(d.tag === 'sport' ? 'sport' : 'accueil'); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) RAPPELS.reprendre(); });
+  setTimeout(() => { RAPPELS.reprendre(); RAPPELS.verifier(); }, 900);
 }
 if (window.claude && window.claude.hot && window.claude.hot.snapshot) window.claude.hot.snapshot(() => ({ ui: { tab: UI.tab, repas: UI.repas, sport: UI.sport, corps: UI.corps, jour: UI.jour, menuJour: UI.menuJour, plage: UI.plage, exo: UI.exo } }));
 if (window.claude && window.claude.hot && window.claude.hot.ready) window.claude.hot.ready(start); else start((window.claude && window.claude.hot && window.claude.hot.data) || {});

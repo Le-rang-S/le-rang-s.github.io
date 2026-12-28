@@ -20,7 +20,7 @@ const VERSION = '@@VERSION@@';
 const S = { profile: null, plan: null, program: null, body: null, foods: null, coach: null, rang: null, days: {}, workouts: {} };
 const TOP = ['profile', 'plan', 'program', 'body', 'foods', 'coach', 'rang'];
 const UI = { tab: 'accueil', repas: 'journal', sport: 'seance', corps: 'suivi', jour: null, menuJour: null, plage: '3m', exo: null, cmpA: null, cmpB: null, top: false };
-let SHEET = null, TODAY = isoOf(new Date()), TG = null, RANG = null;
+let SHEET = null, TODAY = isoOf(new Date()), TG = null, RANG = null, SERIES = null;
 /* Hors de Claude, la page tourne comme une appli installée : données sur le téléphone, assistant par clé API personnelle. */
 const AUTONOME = !(window.claude && typeof window.claude.use === 'function');
 const Sync = { mode: 'boot', db: null, uid: null, key: 'local', synced: false, got: {}, late: false, err: null, saveErr: null, dirty: new Set(), hasMirror: false, timer: 0 };
@@ -167,8 +167,8 @@ function majRang() {
   clearTimeout(rangT);
   rangT = setTimeout(() => {
     if (!S.profile || !canWrite() || (Sync.mode === 'cloud' && !Sync.synced)) return;
-    const w = rangEtat(S, TODAY).w;
-    if (JSON.stringify(w) !== JSON.stringify((S.rang && S.rang.w) || {})) mutate('rang', r => { r.v = 1; r.w = w; }, { quiet: true });
+    const w = rangEtat(S, TODAY).w, e0 = (S.rang && S.rang.e) || null, e = TG ? registreEau(serieEau(S.days, TODAY, cibleEau, e0, tousLesJours()), e0) : e0;
+    if (JSON.stringify(w) !== JSON.stringify((S.rang && S.rang.w) || {}) || JSON.stringify(e) !== JSON.stringify(e0)) mutate('rang', r => { r.v = 1; r.w = w; if (e) r.e = e; }, { quiet: true });
   }, 1200);
 }
 
@@ -356,6 +356,20 @@ function suiviRang() {
   if (RANG.idx > vu) { LS.set(k, RANG.idx); NIVEAU = { de: vu, a: RANG.idx }; }
 }
 /* Un rang gagné s'annonce par sa scène, avec trois petites vibrations puis une longue au moment où le nouveau tampon tombe (téléphones qui vibrent). */
+/* Séries : jours d'eau et semaines de sport à la suite. La cible d'eau d'un jour passé est celle notée ce jour-là, sinon celle de son type de journée.
+   Dans Claude, seuls les 70 derniers jours du journal sont chargés : au-delà, le registre gardé avec le rang prend le relais. */
+const cibleEau = d => cibleJour(TG, typeOf(d)).eau;
+const tousLesJours = () => Sync.mode !== 'cloud' || Object.keys(S.days).length < 70;
+/* Une série qui grandit s'annonce une fois : son compteur saute et un message passe. Rien au chargement, rien quand elle baisse. */
+const serieFete = {};
+function suiviSeries() {
+  if (!SERIES || Sync.mode === 'miroir' || (Sync.mode === 'cloud' && !Sync.synced)) return;
+  const k = 'fj1:serievu:' + Sync.key, vu = LS.get(k), a = [SERIES.eau.n, SERIES.sport.n];
+  if (!Array.isArray(vu)) { LS.set(k, a); return; }
+  if (a[0] > vu[0]) { serieFete.eau = true; toast(a[0] === 1 ? 'Série d’eau lancée' : 'Série d’eau : ' + a[0] + ' jours de suite'); }
+  if (a[1] > vu[1]) { serieFete.sport = true; toast(a[1] === 1 ? 'Série de sport lancée' : 'Série de sport : ' + a[1] + ' semaines de suite'); }
+  if (a[0] !== vu[0] || a[1] !== vu[1]) LS.set(k, a);
+}
 function feterRang() {
   if (!NIVEAU || SHEET || !RANG) return;
   if (retourEnCours) { setTimeout(feterRang, 120); return; }          // la feuille d'avant remonte encore l'historique : ouvrir la scène maintenant pourrait la refermer aussitôt
@@ -377,6 +391,7 @@ function render() {
   }
   TG = computeTargets(S.profile, S.body, TODAY);
   RANG = TG ? rangEtat(S, TODAY) : null; suiviRang();
+  SERIES = RANG ? { eau: serieEau(S.days, TODAY, cibleEau, (S.rang || {}).e, tousLesJours()), sport: serieSport(RANG.w, TODAY) } : null; suiviSeries();
   chrome(true);
   const y = sc.scrollTop;
   v.innerHTML = TG ? VIEWS[UI.tab]() : '<p class="empty">Il manque une pesée pour calculer tes cibles.</p><button class="btn" data-a="mesure">Noter une pesée</button>';
@@ -384,6 +399,7 @@ function render() {
   sc.scrollTop = UI.top ? 0 : y; UI.top = false;
   renderRest();
   feterRang();
+  if (AUTONOME) RAPPELS.noter();
 }
 function mount(root) {
   for (const el of $$('[data-tape]', root)) mountTape(el);
@@ -483,7 +499,7 @@ function suppBloc(d, day, tot) {
   if (sv.whey) h += '<button class="chip" data-a="whey" data-d="' + d + '">' + ic('plus', 's') + 'Whey' + (tot.whey ? ' (' + nf(tot.whey, tot.whey % 1 ? 1 : 0) + ' aujourd’hui)' : '') + '</button>';
   return h + '</div>';
 }
-ACTIONS.eau = el => { const d = el.dataset.d, n = +el.dataset.n; mutate('days/' + d, day => { const cur = day.eau || 0; day.eau = cur === n * 250 ? (n - 1) * 250 : n * 250; }); };
+ACTIONS.eau = el => { const d = el.dataset.d, n = +el.dataset.n; mutate('days/' + d, day => { const cur = day.eau || 0; day.eau = cur === n * 250 ? (n - 1) * 250 : n * 250; day.ec = cibleEau(d); }); };      // ec : la cible de ce jour-là, gardée pour la série
 ACTIONS.crea = el => mutate('days/' + el.dataset.d, day => { day.crea = !day.crea; });
 ACTIONS.whey = el => { const f = F.whey; mutate('days/' + el.dataset.d, day => { day.meals = day.meals || {}; (day.meals.extra = day.meals.extra || []).push({ id: newId(), n: 'Whey (1 dose)', k: Math.round(f.k * 0.3), p: +(f.p * 0.3).toFixed(1), g: +(f.g * 0.3).toFixed(1), l: +(f.l * 0.3).toFixed(1), x: 1, w: 1 }); }); toast('Dose de whey ajoutée au journal'); };
 
@@ -735,6 +751,51 @@ function tampon(lettre, o) {
       + ornements(n, false) + (lettre === 'S' ? '<i class="ombre"></i>' : '') : galon ? ornements(n, true) : '')
     + '<b>' + lettre + '</b></span>';
 }
+/* ---------- Séries : deux compteurs en feu ----------
+   La flamme monte d'un cran à chaque palier, pâlit tant que le jour ou la semaine reste à valider, et s'éteint à zéro. */
+const SERIE_L = { eau: ['jour', 'jours', 'Série d’eau', 'Eau', 'droplet'], sport: ['semaine', 'semaines', 'Série de sport', 'Sport', 'dumbbell'] };
+const serieTon = s => (s.auj ? 'ok' : s.n ? 'jeu' : 'zero');
+function serieEtat(k) {
+  const s = SERIES[k];
+  if (k === 'eau') return s.auj ? 'Cible atteinte aujourd’hui' : 'Encore ' + pl(s.verres, 'verre', 'verres') + (s.n ? ' pour la garder' : ' pour la lancer');
+  return s.auj ? 'Semaine validée' : 'Encore ' + pl(s.reste, 'séance', 'séances') + ' cette semaine' + (s.n ? ' pour la garder' : ' pour la lancer');
+}
+const feu = (s, taille) => '<span class="feu' + (taille ? ' ' + taille : '') + '" aria-hidden="true"><i></i><b class="num">' + s.n + '</b></span>';
+function serieTuile(k) {
+  const s = SERIES[k], L = SERIE_L[k], pop = !!serieFete[k]; serieFete[k] = false;
+  return '<button class="serie s-' + k + ' sr' + s.cran + ' ' + serieTon(s) + (pop ? ' pop' : '') + '" data-a="serie" data-k="' + k + '" aria-label="' + L[2] + ' : ' + pl(s.n, L[0], L[1]) + ' de suite. ' + serieEtat(k) + '. Record : ' + s.record + '. Voir le détail">'
+    + '<span class="serie-e">' + (s.auj ? ic('check', 's') + 'Validé' : s.n ? 'En jeu' : 'À lancer') + '</span><span class="serie-t">' + ic(L[4], 's') + L[3] + '</span>' + feu(s)
+    + '<span class="serie-l">' + (s.n > 1 ? L[1] : L[0]) + '<small>de suite</small></span><span class="serie-s">' + serieEtat(k) + '</span><span class="serie-r num">' + (s.record ? 'Record : ' + s.record : 'Pas encore de record') + '</span></button>';
+}
+function seriesBloc() { return SERIES ? '<section class="sec"><div class="sec-h"><h2>Séries</h2></div><div class="series">' + serieTuile('eau') + serieTuile('sport') + '</div></section>' : ''; }
+/* Version sur une ligne, pour l'onglet Sport */
+function serieLigne(k) {
+  const s = SERIES && SERIES[k]; if (!s) return ''; const L = SERIE_L[k];
+  return '<button class="serie-m s-' + k + ' sr' + s.cran + ' ' + serieTon(s) + '" data-a="serie" data-k="' + k + '">' + feu(s, 'sm') + '<span class="row-m"><span class="row-t">' + pl(s.n, L[0], L[1]) + ' de sport de suite</span><span class="sub">' + serieEtat(k) + '</span></span>' + ic('chevron-right') + '</button>';
+}
+SHEETS.serie = sh => {
+  const k = sh.k === 'sport' ? 'sport' : 'eau', s = SERIES[k], L = SERIE_L[k];
+  let h = '<div class="serie-g s-' + k + ' sr' + s.cran + ' ' + serieTon(s) + '">' + feu(s, 'xl') + '<p class="serie-gl">' + (s.n > 1 ? L[1] : L[0]) + (k === 'eau' ? ' d’eau' : ' de sport') + ' de suite</p><p class="sub">' + serieEtat(k) + '</p></div>';
+  if (k === 'eau') {
+    h += '<h3 style="margin-top:18px">Les 14 derniers jours</h3><div class="hist h14" role="img" aria-label="Cible d’eau atteinte ou non sur les 14 derniers jours">';
+    for (let i = 13; i >= 0; i--) { const d = addDays(TODAY, -i), j = S.days[d], bu = (j && j.eau) || 0, okj = bu > 0 && bu >= ((j && j.ec) || cibleEau(d)); h += '<span class="' + (okj ? 'ok' : bu ? 'part' : 'vide') + (i ? '' : ' auj') + '"><small>' + JOURS_L[jourKey(d)][0] + '</small><i></i></span>'; }
+    h += '</div><p class="hint" style="margin-top:8px">Verre plein : cible atteinte. Demi-verre : de l’eau notée, mais pas assez.</p>';
+  } else {
+    h += '<h3 style="margin-top:18px">Les 8 dernières semaines</h3><div class="hist h8" role="img" aria-label="Séances faites sur les 8 dernières semaines">';
+    for (let i = 7; i >= 0; i--) { const l = addDays(mondayOf(TODAY), -7 * i), e = RANG.w[l] || [0, 0, 0, 0], n = Math.max(1, e[3] || s.prevues), f = Math.min(e[1] || 0, n); h += '<span class="' + (f >= n ? 'ok' : f ? 'part' : 'vide') + (i ? '' : ' auj') + '"><small>' + l.slice(8) + '/' + l.slice(5, 7) + '</small><b class="num">' + f + '/' + n + '</b></span>'; }
+    h += '</div><p class="hint" style="margin-top:8px">Chaque case est une semaine, datée de son lundi.</p>';
+  }
+  const P = k === 'eau' ? PALIERS_EAU : PALIERS_SPORT, un = k === 'eau' ? ['jour', 'jours'] : ['semaine', 'semaines'];
+  h += '<div class="rows" style="margin-top:10px"><div class="kv"><span>Record</span><b class="num">' + (s.record ? pl(s.record, un[0], un[1]) : 'à établir') + '</b></div>'
+    + (s.palier ? '<div class="kv"><span>Prochain palier</span><b class="num">' + pl(s.palier, un[0], un[1]) + '</b></div>' : '')
+    + (s.dern ? '<div class="kv"><span>Dernière série</span><b class="num">' + pl(s.dern.n, un[0], un[1]) + '</b></div>' : '') + '</div>';
+  h += '<h3 style="margin-top:18px">La règle</h3><p style="margin-top:6px;max-width:62ch">' + (k === 'eau'
+    ? 'Un jour compte quand tu atteins ta cible d’eau : ' + nf(TG.eau / 1000, 1).replace(/,0$/, '') + ' L, et ' + nf((TG.eau + 500) / 1000, 1).replace(/,0$/, '') + ' L les jours de séance. Un jour manqué, et la série repart de zéro. La journée en cours reste en jeu jusqu’à minuit.'
+    : 'Une semaine compte quand tu fais tes ' + pl(s.prevues, 'séance prévue', 'séances prévues') + ', du lundi au dimanche. Une semaine manquée, et la série repart de zéro. La semaine en cours reste en jeu jusqu’à dimanche soir.') + '</p>'
+    + '<p style="margin-top:8px;max-width:62ch">La flamme grandit à chaque palier : ' + P.slice(0, 4).join(', ') + ' ' + un[1] + ', puis au-delà.</p>';
+  return { t: L[2], h, f: '<button class="btn" data-a="close">Fermer</button>' };
+};
+ACTIONS.serie = el => openSheet('serie', { k: el.dataset.k });
 function rangBloc() {
   const r = RANG;
   return '<section class="sec"><div class="sec-h"><h2>Rang</h2><button class="link" data-a="rang">Les règles</button></div>'
@@ -774,6 +835,7 @@ VIEWS.accueil = () => {
   const lw = latestWeight(S.body), st = depart('p'), obj = (S.profile.obj || {}).poids, tr = tendance(serie(S.body, 'p'), d, 21), plan = TG.plan;
   let h = caseDuJour(d, type, tot, cj);
   h += '<section class="sec" style="margin-top:26px"><div class="sec-h"><h2>Eau et compléments</h2></div>' + eauBloc(d, day, cj) + suppBloc(d, day, tot) + '</section>';
+  h += seriesBloc();
 
   /* À suivre : prochain repas prévu et séance du jour */
   const pj = planJour(d), meals = (day && day.meals) || {};
