@@ -5,7 +5,9 @@ const CACHE = 'rang-s-2ffeedae';
 const SOCLE = ["./","index.html","app.js","manifest.webmanifest","icons/icone-192.png","fonts/archivo.woff2","fonts/archivo-italique.woff2","fonts/kanji.woff2"];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SOCLE)).then(() => self.skipWaiting()));
+  // « reload » : les fichiers du socle sont repris sur le réseau, pas dans le cache HTTP du navigateur.
+  // Sans cela, une mise à jour publiée quelques minutes après une visite pourrait garder d'anciens fichiers.
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SOCLE.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
