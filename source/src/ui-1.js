@@ -348,12 +348,12 @@ function chrome(on) {
   for (const b of $$('#tabs button')) { if (b.dataset.tab === UI.tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }
 }
 /* Passage de rang : un message et le tampon qui claque, sans rien ouvrir sous le doigt. */
-let rangMonte = false;
+let rangMonte = false, rangFete = false;
 function suiviRang() {
   if (!RANG || Sync.mode === 'miroir' || (Sync.mode === 'cloud' && !Sync.synced)) return;
   const k = 'fj1:rangvu:' + Sync.key, vu = LS.get(k);
   if (vu == null || RANG.idx < vu) { LS.set(k, RANG.idx); return; }
-  if (RANG.idx > vu) { LS.set(k, RANG.idx); rangMonte = true; toast('Rang ' + RANG.lettre + ' atteint'); }
+  if (RANG.idx > vu) { LS.set(k, RANG.idx); rangMonte = true; rangFete = true; toast('Rang ' + RANG.lettre + ' atteint'); }
 }
 
 function render() {
@@ -695,19 +695,25 @@ function ligneRang(label, val, sur, txt, color) {
 function semaineRangHtml(s) {
   return ligneRang('Jours notés', s.j, 7, '<b>' + s.j + '</b> sur 7', 'var(--s1)') + ligneRang('Séances', s.s, s.n, '<b>' + s.s + '</b> sur ' + s.n, 'var(--s2)') + ligneRang('Pesée de la semaine', s.p, 1, s.p ? '<b>faite</b>' : 'à faire', 'var(--s3)');
 }
+/* Tampon du rang. Au-dessus du rang E, une aura à la couleur du rang peut l'entourer ; « eveil » la fait jaillir au passage de rang. */
+function tampon(lettre, o) {
+  o = o || {}; const aura = !!o.aura && lettre !== 'E';
+  return '<span class="stamp r-' + lettre + (o.xl ? ' xl' : '') + (aura ? ' av' : '') + (o.pop ? ' pop' : '') + (aura && o.eveil ? ' eveil' : '') + '" aria-hidden="true">' + (aura ? '<i class="onde"></i><i class="aura"></i>' + (lettre === 'S' ? '<i class="ombre"></i>' : '') : '') + '<b>' + lettre + '</b></span>';
+}
 function rangBloc() {
   const r = RANG, pop = rangMonte; rangMonte = false;
   return '<section class="sec"><div class="sec-h"><h2>Rang</h2><button class="link" data-a="rang">Les règles</button></div>'
-    + '<button class="rank" data-a="rang" aria-label="Rang ' + r.lettre + ', ' + nf(r.total) + ' points. Voir le détail"><span class="stamp r-' + r.lettre + (pop ? ' pop' : '') + '" aria-hidden="true"><b>' + r.lettre + '</b></span><span class="rank-m"><span class="row-t">Rang ' + r.lettre + ' <small class="sub num" style="font-style:normal;font-weight:600">' + nf(r.total) + ' points</small></span>'
+    + '<button class="rank" data-a="rang" aria-label="Rang ' + r.lettre + ', ' + nf(r.total) + ' points. Voir le détail">' + tampon(r.lettre, { pop, aura: pop, eveil: pop }) + '<span class="rank-m"><span class="row-t">Rang ' + r.lettre + ' <small class="sub num" style="font-style:normal;font-weight:600">' + nf(r.total) + ' points</small></span>'
     + '<span class="meter" style="--c:var(--orange);--v:' + r.pct.toFixed(1) + '"><i></i></span><span class="sub num">' + (r.suivant ? 'Encore ' + nf(r.suivant.manque) + ' points avant le rang ' + r.suivant.lettre : 'Le plus haut rang. Tu peux être fier de ta régularité.') + '</span></span></button>'
     + '<div class="mlist" style="margin-top:4px">' + semaineRangHtml(r.semaine) + '</div><p class="hint num" style="margin-top:10px">Cette semaine : ' + r.semaine.pts + ' points sur 100.</p></section>';
 }
 ACTIONS.rang = () => openSheet('rang');
-SHEETS.rang = () => {
+SHEETS.rang = sh => {
   const r = RANG || rangEtat(S, TODAY), s = r.semaine;
-  let h = '<span class="stamp xl pop r-' + r.lettre + '" aria-hidden="true"><b>' + r.lettre + '</b></span><p style="text-align:center"><b class="big num">' + nf(r.total) + '</b> points</p>'
+  if (sh.eveil == null) { sh.eveil = rangFete; rangFete = false; }          // l'aura jaillit à la première ouverture après un passage de rang
+  let h = tampon(r.lettre, { xl: true, pop: true, aura: true, eveil: sh.eveil }) + '<p style="text-align:center"><b class="big num">' + nf(r.total) + '</b> points</p>'
     + '<p class="sub num" style="text-align:center;margin-top:2px">' + (r.suivant ? 'Encore ' + nf(r.suivant.manque) + ' points avant le rang ' + r.suivant.lettre : 'Le plus haut rang') + '</p>';
-  h += '<div class="ladder" role="img" aria-label="Échelle des rangs : ' + RANGS.map(x => x[0] + ' à ' + x[1] + ' points').join(', ') + '">' + RANGS.map((x, i) => '<span class="' + (i <= r.idx ? 'fait r-' + x[0] : '') + (i === r.idx ? ' ici' : '') + '"><b>' + x[0] + '</b>' + nf(x[1]) + '</span>').join('') + '</div>';
+  h += '<div class="ladder" role="img" aria-label="Échelle des rangs : ' + RANGS.map(x => x[0] + ' à ' + x[1] + ' points').join(', ') + '">' + RANGS.map((x, i) => '<span class="r-' + x[0] + (i <= r.idx ? ' fait' : '') + (i === r.idx ? ' ici' : '') + '">' + (x[0] === 'S' ? '<i class="stamp mini r-S"><b>S</b></i>' : '<b>' + x[0] + '</b>') + nf(x[1]) + '</span>').join('') + '</div>';
   h += '<h3 style="margin-top:20px">Cette semaine</h3><div class="mlist" style="margin-top:10px">' + semaineRangHtml(s) + '</div><p class="hint num" style="margin-top:10px">' + s.pts + ' points sur 100 pour l’instant.</p>';
   h += '<h3 style="margin-top:20px">Les règles</h3><p style="margin-top:6px;max-width:62ch">Chaque semaine rapporte jusqu’à 100 points : 6 par jour où tu notes au moins deux repas, 38 pour tes séances prévues, 20 pour une pesée. Les points s’additionnent d’une semaine à l’autre.</p>'
     + '<p style="margin-top:8px;max-width:62ch">Le rang récompense la régularité, jamais la vitesse. Un écart noté compte autant qu’un repas du plan, et manger moins ou perdre plus vite ne rapporte rien.</p>';
