@@ -8,7 +8,7 @@ Elle s'installe sur un téléphone Android depuis Chrome et fonctionne sans rés
 - Journal alimentaire : repas prévus, recherche, calories saisies à la main, estimation d'après une photo
 - Séances Push et Pull : charges, séries, répétitions, historique, et une photo personnelle par exercice
 - Poids, tour de taille, bilans de composition corporelle, objectif daté
-- Rang de régularité, de E à S
+- Rang de régularité, de E à S : une couleur et une aura par rang, plus forte à chaque palier, et une scène à chaque passage de rang
 
 ## Installer sur le téléphone
 
