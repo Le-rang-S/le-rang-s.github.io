@@ -198,6 +198,12 @@ button.row{cursor:pointer;appearance:none;border-radius:0}
 .stamp.pop{animation:tampon .5s cubic-bezier(.2,1.5,.4,1) both}
 @keyframes tampon{0%{transform:rotate(-30deg) scale(2.2);opacity:0}60%{opacity:1}100%{transform:rotate(-8deg) scale(1)}}
 .r-E{--rc:#8d98b8}.r-D{--rc:var(--blue)}.r-C{--rc:#00b894}.r-B{--rc:var(--orange)}.r-A{--rc:#0e1024;--rt:var(--yellow)}.r-S{--rc:var(--yellow)}
+.rkb.r-C,.rkb.r-B,.rkb.r-S{color:#0e1024}
+/* Rang S : le même emblème que l'icône de l'appli, étoile jaune, S à l'encre et ombre franche */
+.stamp.r-S{filter:drop-shadow(4px 4px 0 var(--line))}
+.stamp.r-S b{color:#0e1024;-webkit-text-stroke:0;text-shadow:none;transform:rotate(8deg);font-size:50px;padding-right:2px}
+.stamp.xl.r-S{filter:drop-shadow(6px 6px 0 var(--line))}
+.stamp.xl.r-S b{font-size:80px}
 .rank-m{flex:1;min-width:0;display:grid;gap:6px}
 .rank-m .row-t{font-size:18px;font-weight:900;font-style:italic}
 .ladder{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:14px 4px 4px}
