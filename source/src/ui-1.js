@@ -1,0 +1,773 @@
+/* =====================================================================
+   INTERFACE (1/3) : état, sauvegarde, rendu, graphiques, accueil
+   ===================================================================== */
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const clone = o => (o == null ? o : JSON.parse(JSON.stringify(o)));
+const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const num = v => { const x = parseFloat(String(v == null ? '' : v).replace(',', '.').replace(/[^\d.\-]/g, '')); return isFinite(x) ? x : null; };
+const fv = v => (v == null ? '' : String(v).replace('.', ','));
+const ic = (n, c) => '<svg class="ic' + (c ? ' ' + c : '') + '" viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[n] || '') + '</svg>';
+const fmtJ = (iso, o) => dateOf(iso).toLocaleDateString('fr-FR', o || { day: 'numeric', month: 'short' });
+const fmtLong = iso => dateOf(iso).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+const pl = (n, un, des) => n + ' ' + (n > 1 ? des : un);
+const VIEWS = {}, ACTIONS = {}, CHANGES = {}, INPUTS = {}, FORMS = {}, SHEETS = {};
+const VERSION = '@@VERSION@@';
+
+/* ---------- État ---------- */
+const S = { profile: null, plan: null, program: null, body: null, foods: null, coach: null, rang: null, days: {}, workouts: {} };
+const TOP = ['profile', 'plan', 'program', 'body', 'foods', 'coach', 'rang'];
+const UI = { tab: 'accueil', repas: 'journal', sport: 'seance', corps: 'suivi', jour: null, menuJour: null, plage: '3m', exo: null, cmpA: null, cmpB: null, top: false };
+let SHEET = null, TODAY = isoOf(new Date()), TG = null, RANG = null;
+/* Hors de Claude, la page tourne comme une appli installée : données sur le téléphone, assistant par clé API personnelle. */
+const AUTONOME = !(window.claude && typeof window.claude.use === 'function');
+const Sync = { mode: 'boot', db: null, uid: null, key: 'local', synced: false, got: {}, late: false, err: null, saveErr: null, dirty: new Set(), hasMirror: false, timer: 0 };
+const DEFAUT = {
+  plan: () => ({ v: 1 }), program: () => ({ v: 1, push: [], pull: [], cardio: { type: 'Vélo', min: 20 } }),
+  body: () => ({ v: 1, m: {}, b: {} }), foods: () => ({ v: 1, list: [] }), coach: () => ({ v: 1, chat: [] }), profile: () => ({ v: 1 }), rang: () => ({ v: 1, w: {} }),
+};
+
+/* ---------- Copie locale (affichage immédiat, saisies hors connexion) ---------- */
+const LS = {
+  get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; /* stockage indisponible ou plein */ } },
+};
+function resetState() { for (const k of TOP) S[k] = null; S.days = {}; S.workouts = {}; Sync.dirty = new Set(); }
+function loadMirror(key) {
+  const m = LS.get('fj1:' + key); if (!m || !m.S) return false;
+  for (const k of TOP) S[k] = m.S[k] || null;
+  S.days = m.S.days || {}; S.workouts = m.S.workouts || {}; Sync.dirty = new Set(m.dirty || []);
+  return true;
+}
+let mirrorT = 0;
+function saveMirror() {
+  clearTimeout(mirrorT);
+  mirrorT = setTimeout(() => {
+    /* En ligne, la copie locale ne garde que les 70 derniers jours (le reste est dans la sauvegarde). Sur le téléphone seul, elle garde tout. */
+    const local = Sync.mode === 'local', lim = addDays(TODAY, -70), days = {}, m = { days, workouts: S.workouts };
+    for (const d of Object.keys(S.days)) if (local || d >= lim || Sync.dirty.has('days/' + d)) days[d] = S.days[d];
+    for (const k of TOP) m[k] = S[k];
+    const ok = LS.set('fj1:' + Sync.key, { S: m, dirty: [...Sync.dirty], t: Date.now() });
+    LS.set('fj1:last', Sync.key);
+    if (local && !ok !== (Sync.saveErr === 'plein')) { Sync.saveErr = ok ? null : 'plein'; banner(); }
+  }, 250);
+}
+
+/* ---------- Sauvegarde en ligne : un espace privé par personne ---------- */
+function getDoc(key) { return key.startsWith('days/') ? S.days[key.slice(5)] : key.startsWith('workouts/') ? S.workouts[key.slice(9)] : S[key]; }
+function putDoc(key, v) {
+  if (key.startsWith('days/')) { if (v == null) delete S.days[key.slice(5)]; else S.days[key.slice(5)] = v; }
+  else if (key.startsWith('workouts/')) { if (v == null) delete S.workouts[key.slice(9)]; else S.workouts[key.slice(9)] = v; }
+  else S[key] = v;
+}
+function refOf(key) {
+  const base = 'data/users/' + Sync.uid;
+  if (key.startsWith('days/')) return Sync.db.doc(base + '/journal').collection('days').doc(key.slice(5));
+  if (key.startsWith('workouts/')) return Sync.db.doc(base + '/sport').collection('workouts').doc(key.slice(9));
+  return Sync.db.collection(base).doc(key);
+}
+
+async function initSync() {
+  const cl = window.claude;
+  if (!cl || typeof cl.use !== 'function') { Sync.mode = 'local'; Sync.key = 'local'; Sync.hasMirror = loadMirror('local'); Sync.synced = true; afterSync(); return; }
+  const last = LS.get('fj1:last');
+  if (last && last !== 'local') { Sync.key = last; Sync.hasMirror = loadMirror(last); render(); }
+  let db = null, user = null, id = null;
+  try { [db, user] = await Promise.all([cl.use('db'), cl.use('user')]); } catch (e) { /* vue sans stockage */ }
+  try { id = user ? await user.id() : null; } catch (e) { id = null; }
+  if (!db || !id) {
+    if (Sync.hasMirror && Sync.key !== 'local') { Sync.mode = 'miroir'; afterSync(); return; }
+    Sync.mode = 'local'; Sync.key = 'local'; resetState(); Sync.hasMirror = loadMirror('local'); Sync.synced = true; afterSync(); return;
+  }
+  if (Sync.key !== id) { resetState(); Sync.key = id; Sync.hasMirror = loadMirror(id); }
+  Sync.mode = 'cloud'; Sync.db = db; Sync.uid = id;
+  try { subscribe(); } catch (e) { Sync.err = 'unavailable'; }
+  banner(); render();
+}
+
+function subscribe() {
+  const base = 'data/users/' + Sync.uid, db = Sync.db;
+  Sync.timer = setTimeout(() => { if (!Sync.synced) { Sync.late = true; banner(); render(); } }, 10000);
+  const fail = e => { Sync.err = (e && e.code) || 'unavailable'; clearTimeout(Sync.timer); banner(); render(); };
+  db.collection(base).onSnapshot(snap => {
+    const vus = new Set();
+    for (const d of snap.docs) { vus.add(d.id); if (TOP.includes(d.id) && !Sync.dirty.has(d.id)) S[d.id] = clone(d.data()); }
+    if (!snap.metadata.fromCache) { for (const k of TOP) if (!vus.has(k) && !Sync.dirty.has(k)) S[k] = null; got('root'); }
+    changed();
+  }, fail);
+  db.doc(base + '/journal').collection('days').orderBy('date', 'desc').limit(70).onSnapshot(snap => {
+    for (const d of snap.docs) if (!Sync.dirty.has('days/' + d.id)) S.days[d.id] = clone(d.data());
+    if (!snap.metadata.fromCache) got('days');
+    changed();
+  }, fail);
+  db.doc(base + '/sport').collection('workouts').orderBy('date', 'desc').limit(300).onSnapshot(snap => {
+    const vus = new Set();
+    for (const d of snap.docs) { vus.add(d.id); if (!Sync.dirty.has('workouts/' + d.id)) S.workouts[d.id] = clone(d.data()); }
+    if (!snap.metadata.fromCache) { for (const id of Object.keys(S.workouts)) if (!vus.has(id) && !Sync.dirty.has('workouts/' + id)) delete S.workouts[id]; got('wk'); }
+    changed();
+  }, fail);
+}
+function got(k) {
+  Sync.got[k] = true;
+  if (Sync.got.root && Sync.got.days && Sync.got.wk && !Sync.synced) {
+    Sync.synced = true; Sync.late = false; clearTimeout(Sync.timer);
+    for (const key of Sync.dirty) planifier(key, 60);          // saisies faites hors connexion
+    afterSync();
+  }
+}
+function changed() { saveMirror(); scheduleRender(30); }
+function afterSync() { banner(); saveMirror(); render(); }
+
+/* Une écriture à la fois par document, regroupée après une courte pause. */
+const WQ = {};
+function planifier(key, delai) { const w = WQ[key] || (WQ[key] = { t: 0, busy: false, again: false, tries: 0 }); clearTimeout(w.t); w.t = setTimeout(() => envoyer(key), delai == null ? 500 : delai); }
+async function envoyer(key) {
+  const w = WQ[key]; if (!w || Sync.mode !== 'cloud' || !Sync.synced) return;
+  if (w.busy) { w.again = true; return; }
+  w.busy = true; w.again = false;
+  try {
+    const data = getDoc(key), ref = refOf(key);
+    if (data == null) await ref.delete(); else await ref.set(clone(data));
+    w.tries = 0;
+    if (!w.again) { Sync.dirty.delete(key); saveMirror(); }
+    if (Sync.saveErr && !Sync.dirty.size) { Sync.saveErr = null; banner(); }
+  } catch (e) {
+    const code = e && e.code;
+    if (code === 'quota_exceeded') Sync.saveErr = 'quota';
+    else if (code === 'revoked' || code === 'not_granted') Sync.err = code;
+    else if (code === 'invalid_argument' || code === 'transform_error') Sync.saveErr = 'refus';
+    else { w.tries++; if (w.tries <= 3) w.again = true; else Sync.saveErr = 'offline'; }
+    banner();
+  } finally {
+    w.busy = false;
+    if (w.again) planifier(key, w.tries ? [4000, 20000, 60000][w.tries - 1] + Math.random() * 1500 : 300);
+  }
+}
+window.addEventListener('online', () => { if (Sync.mode !== 'cloud' || !Sync.synced) return; for (const k of Sync.dirty) { if (WQ[k]) WQ[k].tries = 0; planifier(k, 200); } });
+
+function canWrite() { return Sync.mode === 'local' || (Sync.mode === 'cloud' && (Sync.synced || Sync.hasMirror)); }
+/* Toute modification passe par ici : mise à jour immédiate à l'écran, puis sauvegarde. */
+function mutate(key, fn, o) {
+  if (!canWrite()) { toast(Sync.mode === 'miroir' ? 'Lecture seule : connexion à tes données impossible ici.' : 'Tes données se chargent. Réessaie dans un instant.'); return false; }
+  let cur = getDoc(key);
+  cur = cur ? clone(cur) : key.startsWith('days/') ? { date: key.slice(5), meals: {} } : key.startsWith('workouts/') ? { id: key.slice(9) } : DEFAUT[key]();
+  const r = fn(cur);
+  putDoc(key, r === null ? null : cur);
+  if (Sync.mode === 'cloud') { Sync.dirty.add(key); if (Sync.synced) planifier(key); }
+  saveMirror();
+  if (key !== 'rang' && (key === 'body' || key === 'profile' || key.startsWith('days/') || key.startsWith('workouts/'))) majRang();
+  if (!o || !o.quiet) scheduleRender(o && o.wait ? 90 : 0);
+  return true;
+}
+/* Registre du rang : mis à jour après une saisie, jamais au simple chargement. */
+let rangT = 0;
+function majRang() {
+  clearTimeout(rangT);
+  rangT = setTimeout(() => {
+    if (!S.profile || !canWrite() || (Sync.mode === 'cloud' && !Sync.synced)) return;
+    const w = rangEtat(S, TODAY).w;
+    if (JSON.stringify(w) !== JSON.stringify((S.rang && S.rang.w) || {})) mutate('rang', r => { r.v = 1; r.w = w; }, { quiet: true });
+  }, 1200);
+}
+
+function banner() {
+  let t = '';
+  if (Sync.mode === 'miroir') t = 'Connexion à tes données impossible dans cette vue. Tu vois la dernière copie gardée sur cet appareil, en lecture seule.';
+  else if (Sync.err) t = 'La sauvegarde en ligne s’est interrompue. Tes dernières saisies restent sur cet appareil : rouvre l’application pour reprendre.';
+  else if (Sync.saveErr === 'quota') t = 'Espace de sauvegarde plein : les nouvelles saisies ne s’enregistrent plus en ligne.';
+  else if (Sync.saveErr === 'refus') t = 'Cette vue ne peut pas enregistrer tes saisies en ligne.';
+  else if (Sync.saveErr === 'offline') t = 'Hors connexion : tes saisies sont gardées sur cet appareil et partiront au retour du réseau.';
+  else if (Sync.saveErr === 'plein') t = 'Le stockage de ce téléphone est plein ou bloqué : tes dernières saisies risquent de ne pas être gardées. Exporte tes données depuis les réglages.';
+  else if (Sync.late && !Sync.synced) t = Sync.hasMirror ? 'Tes données mettent du temps à arriver. Ce que tu vois date peut-être de ta dernière visite.' : 'Tes données mettent du temps à arriver. Vérifie ta connexion.';
+  const b = $('#banner'); b.textContent = t; b.hidden = !t;
+}
+
+/* ---------- Claude dans la page (lecture de photos, coach) ---------- */
+const AI = { fn: null, lim: null, off: false };
+async function initAI() {
+  if (AUTONOME) { AI.fn = Cle.get() ? clientApi() : null; AI.lim = AI.fn ? { images: { maxCount: 4 } } : null; AI.off = false; if (AI.fn) majModeles(false); scheduleRender(); return; }
+  try { const s = window.claude && window.claude.use ? await window.claude.use('sample') : null; if (!s) return; AI.fn = s; try { AI.lim = await s.limits(); } catch (e) { AI.lim = null; } scheduleRender(); }
+  catch (e) { /* pas d'assistant dans cette vue */ }
+}
+const aiOk = () => !!AI.fn && !AI.off;
+const aiImg = () => aiOk() && !!(AI.lim && AI.lim.images);
+/* Lecture d'images et estimations : même appel dans Claude et sur le téléphone. `cote` réduit la photo avant l'envoi. */
+async function aiJson(prompt, o) {
+  o = o || {}; const p = { signal: o.signal };
+  if (o.images && o.images.length) { const c = o.cote || (AUTONOME ? 1568 : 0); p.images = c ? await Promise.all(o.images.map(b => reduire(b, c))) : o.images; }
+  return AI.fn.json(prompt, p);
+}
+async function reduire(blob, cote) {
+  let bmp;
+  try { bmp = await createImageBitmap(blob, { imageOrientation: 'from-image' }); } catch (e) { try { bmp = await createImageBitmap(blob); } catch (e2) { throw { code: 'image_rejected' }; } }
+  const k = Math.min(1, cote / Math.max(bmp.width, bmp.height)), w = Math.max(1, Math.round(bmp.width * k)), h = Math.max(1, Math.round(bmp.height * k));
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+  const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, w, h); cx.drawImage(bmp, 0, 0, w, h); if (bmp.close) bmp.close();
+  return await new Promise((ok, ko) => cv.toBlob(b => (b ? ok(b) : ko({ code: 'image_rejected' })), 'image/jpeg', 0.86));
+}
+
+/* ---------- Sur le téléphone : appels directs à l'API de Claude, avec la clé de la personne ----------
+   La clé n'est écrite que dans le stockage de cet appareil. Elle n'apparaît ni dans le code ni dans le dépôt. */
+const API = { url: 'https://api.anthropic.com/v1/', version: '2026-10-21', secours: { precis: ['claude-sonnet-5-6', 'Claude Sonnet'], eco: ['claude-haiku-5-5', 'Claude Haiku'] } };
+const Cle = {
+  get() { try { return localStorage.getItem('fj1:cle') || ''; } catch (e) { return ''; } },
+  set(v) { try { if (v) localStorage.setItem('fj1:cle', v); else localStorage.removeItem('fj1:cle'); return true; } catch (e) { return false; } },
+};
+const apiEntetes = cle => ({ 'content-type': 'application/json', 'x-api-key': cle, 'anthropic-version': API.version, 'anthropic-dangerous-direct-browser-access': 'true' });
+async function apiErreur(r) {
+  let m = ''; try { const j = await r.json(); m = String((j && j.error && j.error.message) || ''); } catch (e) { /* corps illisible */ }
+  if (r.status === 401) return { code: /^CORS requests are not allowed/i.test(m) ? 'navigateur_bloque' : 'cle_invalide' };
+  if (r.status === 402 || (r.status === 400 && /credit|spend limit|billing/i.test(m))) return { code: 'credit' };
+  if (r.status === 403) return { code: 'cle_refusee' };
+  if (r.status === 404) return { code: 'modele' };
+  if (r.status === 413 || (r.status === 400 && /image/i.test(m))) return { code: 'image_rejected' };
+  if (r.status === 429) return { code: 'rate_limited' };
+  return { code: 'service' };
+}
+const reseau = e => (e && e.code ? e : e && e.name === 'AbortError' ? { code: 'cancelled' } : { code: 'hors_ligne' });
+/* Les modèles changent avec le temps : on demande la liste à l'API et on garde le plus récent de chaque gamme. */
+async function listerModeles(cle) {
+  let r; try { r = await fetch(API.url + 'models?limit=100', { headers: apiEntetes(cle) }); } catch (e) { throw reseau(e); }
+  if (!r.ok) throw await apiErreur(r);
+  const j = await r.json(), out = { t: Date.now() };
+  for (const m of (j && j.data) || []) {
+    if (!m || (m.lifecycle && m.lifecycle !== 'active')) continue;
+    const cap = m.capabilities || {}, niveau = m.line === 'sonnet' ? 'precis' : m.line === 'haiku' ? 'eco' : null;
+    if (!niveau || out[niveau] || (cap.image_input && cap.image_input.supported === false)) continue;
+    out[niveau] = { id: String(m.id), nom: String(m.display_name || m.id).slice(0, 40), effort: !!(cap.effort && cap.effort.low && cap.effort.low.supported) };
+  }
+  return out;
+}
+async function majModeles(force) {
+  const vu = LS.get('fj1:modeles');
+  if (!force && vu && Date.now() - (vu.t || 0) < 7 * 864e5) return vu;
+  try { const m = await listerModeles(Cle.get()); LS.set('fj1:modeles', m); return m; } catch (e) { if (force) throw e; return vu; }
+}
+function niveauIA() { return (LS.get('fj1:ia') || {}).niveau === 'eco' ? 'eco' : 'precis'; }
+function modeleCourant() { const n = niveauIA(), m = (LS.get('fj1:modeles') || {})[n]; return m && m.id ? m : { id: API.secours[n][0], nom: API.secours[n][1], effort: true }; }
+async function apiMessage(corps, o, retente) {
+  const cle = Cle.get(); if (!cle) throw { code: 'cle_invalide' };
+  const m = modeleCourant(), body = Object.assign({ model: m.id, max_tokens: 6000 }, corps);
+  delete body.effort;
+  if (m.effort && corps.effort) body.output_config = { effort: corps.effort };     // la réflexion compte dans max_tokens et se paie comme la réponse
+  let r; try { r = await fetch(API.url + 'messages', { method: 'POST', headers: apiEntetes(cle), body: JSON.stringify(body), signal: o && o.signal }); } catch (e) { throw reseau(e); }
+  if (r.ok) return r;
+  const err = await apiErreur(r);
+  if (err.code === 'modele' && !retente) { try { await majModeles(true); } catch (e) { throw err; } return apiMessage(corps, o, true); }
+  throw err;
+}
+async function lireFlux(r, onText) {
+  const rd = r.body.getReader(), dec = new TextDecoder(); let buf = '', text = '', stop = null;
+  for (;;) {
+    const { done, value } = await rd.read(); if (done) break;
+    buf = (buf + dec.decode(value, { stream: true })).replace(/\r\n/g, '\n');
+    let i;
+    while ((i = buf.indexOf('\n\n')) >= 0) {
+      const bloc = buf.slice(0, i); buf = buf.slice(i + 2);
+      for (const ligne of bloc.split('\n')) {
+        if (!ligne.startsWith('data:')) continue;
+        let ev; try { ev = JSON.parse(ligne.slice(5).trim()); } catch (e) { continue; }
+        if (ev.type === 'content_block_delta' && ev.delta && ev.delta.type === 'text_delta') { text += ev.delta.text; if (onText) onText({ text }); }
+        else if (ev.type === 'message_delta' && ev.delta && ev.delta.stop_reason) stop = ev.delta.stop_reason;
+        else if (ev.type === 'error') throw { code: 'service', text };
+      }
+    }
+  }
+  return { text, stop };
+}
+const base64De = blob => new Promise((ok, ko) => { const f = new FileReader(); f.onload = () => ok(String(f.result).split(',')[1] || ''); f.onerror = () => ko({ code: 'image_rejected' }); f.readAsDataURL(blob); });
+function clientApi() {
+  /* Même forme que l'assistant fourni par Claude : fn(tours, {onText, signal}) et fn.json(consigne, {images, signal}). */
+  const fn = async (input, o) => {
+    o = o || {}; const tours = [];
+    for (const t of typeof input === 'string' ? [{ role: 'user', content: input }] : input) {     // deux tours de suite du même côté sont réunis
+      const d = tours[tours.length - 1]; if (d && d.role === t.role) d.content += '\n\n' + t.content; else tours.push({ role: t.role, content: String(t.content) });
+    }
+    const r = await apiMessage({ messages: tours, stream: true, max_tokens: 3000, effort: 'low' }, o);    // conversation courte : effort bas, réponse rapide
+    let res; try { res = await lireFlux(r, o.onText); } catch (e) { throw reseau(e); }
+    if (res.stop === 'refusal') throw { code: 'refused', text: res.text };
+    return { text: res.text, truncated: res.stop === 'max_tokens' };
+  };
+  fn.json = async (prompt, o) => {
+    o = o || {}; const content = [];
+    for (const b of o.images || []) content.push({ type: 'image', source: { type: 'base64', media_type: /^image\/(png|gif|webp)$/.test(b.type) ? b.type : 'image/jpeg', data: await base64De(b) } });
+    content.push({ type: 'text', text: prompt });
+    const r = await apiMessage({ messages: [{ role: 'user', content }] }, o);
+    let j; try { j = await r.json(); } catch (e) { throw reseau(e); }
+    if (j.stop_reason === 'refusal') throw { code: 'refused' };
+    const txt = (j.content || []).filter(b => b.type === 'text').map(b => b.text).join(''), a = txt.indexOf('{'), z = txt.lastIndexOf('}');
+    if (a < 0 || z <= a) throw { code: 'invalid_json' };
+    try { return JSON.parse(txt.slice(a, z + 1)); } catch (e) { throw { code: 'invalid_json' }; }
+  };
+  return fn;
+}
+
+function aiErr(e) {
+  const c = e && e.code;
+  if (c === 'cle_invalide') return 'Ta clé API n’est pas acceptée. Vérifie-la dans les réglages.';
+  if (c === 'cle_refusee') return 'Cette clé API n’a pas le droit d’utiliser ce modèle. Vérifie-la dans la console Claude.';
+  if (c === 'navigateur_bloque') return 'Ton compte API refuse les appels faits depuis un navigateur. Ce réglage se change dans la console Claude.';
+  if (c === 'credit') return 'Ton compte API n’a plus de crédit. Recharge-le dans la console Claude.';
+  if (c === 'hors_ligne') return 'Pas de connexion. Réessaie quand le réseau revient.';
+  if (c === 'modele') return 'Ce modèle n’est plus proposé. Ouvre les réglages pour actualiser la liste.';
+  if (c === 'service') return 'Le service ne répond pas. Réessaie dans un instant.';
+  if (['not_granted', 'sampling_disabled', 'not_declared', 'capability_disabled', 'capability_removed'].includes(c)) { AI.off = true; scheduleRender(); return 'L’assistant n’est pas disponible dans cette vue.'; }
+  if (c === 'images_unavailable') { if (AI.lim) AI.lim.images = null; return 'La lecture d’images n’est pas disponible ici. Saisis les valeurs à la main.'; }
+  if (c === 'rate_limited') return e.reason === 'usage_limit' ? 'Tu as atteint ta limite d’utilisation de Claude. Réessaie plus tard.' : 'Trop de demandes à la fois. Réessaie dans un instant.';
+  if (c === 'session_expired') return 'Ta session a expiré. Reconnecte-toi à Claude puis réessaie.';
+  if (c === 'image_rejected') return 'Cette image n’est pas lisible. Essaie une photo plus nette ou une capture d’écran.';
+  if (c === 'refused') return 'Claude n’a pas pu traiter cette demande. Reformule-la.';
+  if (c === 'invalid_json') return 'La lecture n’a pas abouti. Réessaie, ou saisis les valeurs à la main.';
+  if (c === 'cancelled') return '';
+  return 'Le service ne répond pas. Réessaie dans un instant.';
+}
+
+/* ---------- Rendu ---------- */
+const TABS = [['accueil', 'Accueil', 'house'], ['repas', 'Repas', 'utensils'], ['sport', 'Sport', 'dumbbell'], ['corps', 'Corps', 'ruler'], ['coach', 'Coach', 'message-circle']];
+/* Un caractère japonais en filigrane par rubrique : maintenant, manger, s'entraîner, corps, maître. Décor seulement. */
+const KANJI = { accueil: '今', repas: '食', sport: '鍛', corps: '体', coach: '師' };
+let rT = 0, rPending = false;
+function scheduleRender(ms) { clearTimeout(rT); rT = setTimeout(render, ms || 0); }
+function typing() { const a = document.activeElement; return !!a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== 'checkbox' && $('#view').contains(a); }
+document.addEventListener('focusout', () => { if (rPending) scheduleRender(140); });
+/* Règle de la maison : rien ne bouge à l'écran entre l'appui et le relâché d'un doigt. Après une saisie, le rendu attend donc la fin du geste. */
+
+function chrome(on) {
+  $('#tabs').hidden = !on; $('#gear').hidden = !on;
+  const rb = $('#rangbtn'), kj = $('#kanji');
+  $('.bar').classList.toggle('nu', !on);
+  if (!on) { $('#title').textContent = 'Rang S'; $('#subtitle').textContent = ''; rb.hidden = true; kj.textContent = '力'; return; }
+  const t = TABS.find(x => x[0] === UI.tab) || TABS[0];
+  $('#title').textContent = UI.tab === 'accueil' && S.profile.prenom ? 'Bonjour ' + S.profile.prenom : t[1];
+  $('#subtitle').textContent = UI.tab === 'accueil' ? cap(fmtLong(TODAY)) : '';
+  kj.textContent = KANJI[UI.tab] || '';
+  rb.hidden = !RANG;
+  if (RANG) { rb.className = 'rkb r-' + RANG.lettre; rb.innerHTML = '<small>Rang</small><b>' + RANG.lettre + '</b>'; rb.setAttribute('aria-label', 'Rang ' + RANG.lettre + ', ' + nf(RANG.total) + ' points. Voir le détail'); }
+  for (const b of $$('#tabs button')) { if (b.dataset.tab === UI.tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }
+}
+/* Passage de rang : un message et le tampon qui claque, sans rien ouvrir sous le doigt. */
+let rangMonte = false;
+function suiviRang() {
+  if (!RANG || Sync.mode === 'miroir' || (Sync.mode === 'cloud' && !Sync.synced)) return;
+  const k = 'fj1:rangvu:' + Sync.key, vu = LS.get(k);
+  if (vu == null || RANG.idx < vu) { LS.set(k, RANG.idx); return; }
+  if (RANG.idx > vu) { LS.set(k, RANG.idx); rangMonte = true; toast('Rang ' + RANG.lettre + ' atteint'); }
+}
+
+function render() {
+  if (typing()) { rPending = true; return; }
+  rPending = false; TODAY = isoOf(new Date());
+  const v = $('#view'), sc = $('#scroll');
+  if (!S.profile) {
+    chrome(false);
+    const attente = Sync.mode === 'boot' || (Sync.mode === 'cloud' && !Sync.synced && !Sync.err);
+    v.innerHTML = attente ? '<div class="load"><i></i><p>Chargement de tes données…</p></div>' : Sync.mode === 'miroir' || Sync.err ? '<p class="empty">Impossible de charger tes données pour l’instant. Rouvre l’application depuis Claude.</p>' : viewBienvenue();
+    return;
+  }
+  TG = computeTargets(S.profile, S.body, TODAY);
+  RANG = TG ? rangEtat(S, TODAY) : null; suiviRang();
+  chrome(true);
+  const y = sc.scrollTop;
+  v.innerHTML = TG ? VIEWS[UI.tab]() : '<p class="empty">Il manque une pesée pour calculer tes cibles.</p><button class="btn" data-a="mesure">Noter une pesée</button>';
+  mount(v);
+  sc.scrollTop = UI.top ? 0 : y; UI.top = false;
+  renderRest();
+}
+function mount(root) {
+  for (const el of $$('[data-tape]', root)) mountTape(el);
+  for (const el of $$('[data-chart]', root)) { const f = CHARTS[el.dataset.chart]; if (f) f(el); }
+}
+let rsT = 0;
+window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(() => { if (!typing()) mount($('#view')); }, 200); });
+
+function go(tab) {
+  UI.top = true;
+  if (AUTONOME) { try { history.replaceState(history.state, '', '#' + tab); } catch (e) { /* adresse non modifiable */ } UI.tab = tab; render(); return; }      // appli installée : les rubriques n'empilent pas d'historique
+  if (location.hash.replace('#', '') === tab) { UI.tab = tab; render(); return; }
+  try { location.hash = tab; } catch (e) { UI.tab = tab; render(); }
+  setTimeout(() => { if (UI.tab !== tab) { UI.tab = tab; render(); } }, 80);      // si la vue ne transmet pas le changement d'ancre
+}
+window.addEventListener('hashchange', () => { const h = location.hash.replace('#', ''); if (TABS.some(t => t[0] === h) && h !== UI.tab) { UI.tab = h; UI.top = true; if (SHEET) closeSheet(true, true); render(); } });
+ACTIONS.go = el => { if (el.dataset.sub) UI[el.dataset.tab] = el.dataset.sub; go(el.dataset.tab); };
+ACTIONS.sub = el => { UI[el.dataset.k] = el.dataset.v; render(); };
+
+/* ---------- Feuilles, messages ---------- */
+/* Appli installée : le bouton Retour du téléphone ferme la feuille ouverte au lieu de quitter l'appli. */
+let retourFeuille = false;
+function openSheet(name, p) {
+  SHEET = Object.assign({ name }, p || {}); renderSheet();
+  if (AUTONOME && !retourFeuille) { try { history.pushState({ feuille: 1 }, ''); retourFeuille = true; } catch (e) { /* historique indisponible */ } }
+}
+function closeSheet(silent, parRetour) {
+  if (!SHEET) return;
+  if (SHEET.url) { try { URL.revokeObjectURL(SHEET.url); } catch (e) { /* rien */ } }
+  if (SHEET.ctl) { try { SHEET.ctl.abort(); } catch (e) { /* rien */ } }
+  SHEET = null; renderSheet(); if (!silent) scheduleRender();
+  if (!retourFeuille) return;
+  if (parRetour) retourFeuille = false;
+  else setTimeout(() => { if (!SHEET && retourFeuille) { retourFeuille = false; try { history.back(); } catch (e) { /* rien */ } } }, 0);    // sauf si une autre feuille s'est ouverte entre-temps
+}
+window.addEventListener('popstate', () => { if (retourFeuille && SHEET) closeSheet(false, true); else if (!SHEET) retourFeuille = false; });
+function renderSheet() {
+  const root = $('#sheets'), old = $('.sheet-b', root), y = old && root.dataset.n === (SHEET && SHEET.name + (SHEET.etape || '')) ? old.scrollTop : 0;
+  if (!SHEET || !SHEETS[SHEET.name]) { root.innerHTML = ''; root.dataset.n = ''; return; }
+  const c = SHEETS[SHEET.name](SHEET);
+  root.dataset.n = SHEET.name + (SHEET.etape || '');
+  root.innerHTML = '<div class="scrim" data-a="close"></div><section class="sheet" role="dialog" aria-modal="true" aria-label="' + esc(c.t) + '"><header class="sheet-h">'
+    + (c.back ? '<button class="ibtn" data-a="' + c.back + '" aria-label="Retour">' + ic('chevron-left') + '</button>' : '')
+    + '<h2>' + esc(c.t) + '</h2><button class="ibtn" data-a="close" aria-label="Fermer">' + ic('x') + '</button></header><div class="sheet-b">' + c.h + '</div>'
+    + (c.f ? '<footer class="sheet-f">' + c.f + '</footer>' : '') + '</section>';
+  mount(root);
+  const nb = $('.sheet-b', root); if (nb) nb.scrollTop = y;
+}
+ACTIONS.close = () => closeSheet();
+let toastT = 0;
+function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 2600); }
+/* Demande de confirmation, dans la page. */
+function confirmer(t, texte, oui, cb) { openSheet('confirm', { t, texte, oui, cb }); }
+SHEETS.confirm = s => ({ t: s.t, h: '<p style="padding:10px 0">' + esc(s.texte) + '</p>', f: '<button class="btn line" data-a="close">Annuler</button><button class="btn" data-a="confirm-oui">' + esc(s.oui) + '</button>' });
+ACTIONS['confirm-oui'] = () => { const cb = SHEET && SHEET.cb; closeSheet(true); if (cb) cb(); scheduleRender(); };
+
+/* ---------- Petits composants ---------- */
+const fld = (id, label, val, o) => { o = o || {}; return '<div class="f"><label for="' + id + '">' + label + '</label><input class="in" id="' + id + '" name="' + id + '" type="' + (o.type || 'text') + '"' + (o.mode ? ' inputmode="' + o.mode + '"' : '') + ' value="' + esc(val == null ? '' : val) + '"' + (o.ph ? ' placeholder="' + esc(o.ph) + '"' : '') + (o.max ? ' max="' + o.max + '"' : '') + (o.min ? ' min="' + o.min + '"' : '') + (o.list ? ' list="' + o.list + '"' : '') + (o.c ? ' data-c="' + o.c + '"' : '') + (o.i ? ' data-i="' + o.i + '"' : '') + ' autocomplete="off">' + (o.hint ? '<span class="hint">' + o.hint + '</span>' : '') + '</div>'; };
+const sel = (id, label, val, opts, c) => '<div class="f"><label for="' + id + '">' + label + '</label><select class="in" id="' + id + '" name="' + id + '"' + (c ? ' data-c="' + c + '"' : '') + '>' + opts.map(o => '<option value="' + esc(o[0]) + '"' + (String(o[0]) === String(val) ? ' selected' : '') + '>' + esc(o[1]) + '</option>').join('') + '</select></div>';
+const seg = (k, opts) => '<div class="seg" role="group">' + opts.map(o => '<button data-a="sub" data-k="' + k + '" data-v="' + o[0] + '" aria-pressed="' + (UI[k] === o[0]) + '">' + o[1] + '</button>').join('') + '</div>';
+const TON = { ok: ['circle-check', 't-ok'], info: ['info', 't-info'], warn: ['triangle-alert', 't-warn'], crit: ['circle-alert', 't-crit'] };
+const pill = (ton, txt) => '<span class="pill ' + TON[ton][1] + '">' + ic(TON[ton][0]) + esc(txt) + '</span>';
+function meterRow(label, val, cible, unit, color) {
+  const pct = cible ? clamp(val / cible * 100, 0, 100) : 0;
+  return '<div class="mrow"><div class="mrow-h"><span><i class="sw" style="background:' + color + '"></i>' + label + '</span><span class="num"><b>' + nf(Math.round(val)) + '</b> sur ' + nf(cible) + ' ' + unit + '</span></div>'
+    + '<span class="meter" style="--c:' + color + ';--v:' + pct.toFixed(1) + '" role="img" aria-label="' + label + ' : ' + nf(Math.round(val)) + ' sur ' + nf(cible) + ' ' + unit + '"><i></i></span></div>';
+}
+function typeOf(d) { const dd = S.days[d]; return (dd && dd.type) || (S.profile.jours || {})[jourKey(d)] || 'repos'; }
+function planJour(d) { const t = typeOf(d); return appliquerAj(buildDay(S.plan, jourKey(d), t, t === 'repos' ? TG.repos : TG.sport), (S.days[d] || {}).aj); }
+function brouillon() { return Object.values(S.workouts).find(w => w && !w.done) || null; }
+
+/* Résumé des apports : énergie restante, répartition, puis une jauge par macronutriment. */
+function apports(tot, cj) {
+  const reste = Math.round(cj.k - tot.k), pct = clamp(tot.k / cj.k * 100, 0, 100), haut = tot.k > cj.k * 1.1;
+  let h = '<div class="energy"><p class="energy-n">';
+  h += reste >= 0 ? '<b class="big num">' + nf(reste) + '</b><span>kcal restantes</span>' : '<b class="big num">' + nf(-reste) + '</b><span>kcal au-dessus de la cible</span>';
+  h += '</p><p class="sub num">' + nf(Math.round(tot.k)) + ' mangées sur ' + nf(cj.k) + (haut ? ' ' + pill('warn', 'au-dessus de la cible') : '') + '</p>';
+  h += '<span class="meter thick" style="--v:' + pct.toFixed(1) + (haut ? ';--c:var(--serious)' : '') + '" role="img" aria-label="Énergie : ' + nf(Math.round(tot.k)) + ' sur ' + nf(cj.k) + ' kcal"><i></i></span></div>';
+  const kp = tot.p * 4, kg = tot.g * 4, kl = tot.l * 9, kt = kp + kg + kl;
+  if (kt > 20) h += '<div class="split" role="img" aria-label="Répartition de l’énergie : protéines ' + Math.round(kp / kt * 100) + ' %, glucides ' + Math.round(kg / kt * 100) + ' %, lipides ' + Math.round(kl / kt * 100) + ' %">'
+    + '<i style="flex:' + kp.toFixed(0) + ';background:var(--s1)"></i><i style="flex:' + kg.toFixed(0) + ';background:var(--s2)"></i><i style="flex:' + kl.toFixed(0) + ';background:var(--s3)"></i></div>';
+  h += '<div class="mlist">' + meterRow('Protéines', tot.p, cj.p, 'g', 'var(--s1)') + meterRow('Glucides', tot.g, cj.g, 'g', 'var(--s2)') + meterRow('Lipides', tot.l, cj.l, 'g', 'var(--s3)') + '</div>';
+  return h;
+}
+function eauBloc(d, day, cj) {
+  const ml = (day && day.eau) || 0, n = Math.round(cj.eau / 250);
+  let h = '<div class="water"><div class="mrow-h"><span>Eau</span><span class="num"><b>' + nf(ml / 1000, 2).replace(/,?0+$/, '') + ' L</b> sur ' + nf(cj.eau / 1000, 1) + ' L</span></div><div class="glasses" role="group" aria-label="Verres d’eau de 25 cl">';
+  for (let i = 1; i <= n; i++) h += '<button class="glass" data-a="eau" data-d="' + d + '" data-n="' + i + '" aria-pressed="' + (ml >= i * 250) + '" aria-label="' + i + ' verre' + (i > 1 ? 's' : '') + '"></button>';
+  return h + '</div><span class="hint">Un verre vaut 25 cl. Touche le dernier verre plein pour le retirer.</span></div>';
+}
+function suppBloc(d, day, tot) {
+  const sv = S.profile.suivi || {}; if (!sv.whey && !sv.crea) return '';
+  let h = '<div class="supp">';
+  if (sv.crea) h += '<button class="chip" data-a="crea" data-d="' + d + '" aria-pressed="' + !!(day && day.crea) + '">' + (day && day.crea ? ic('check', 's') : '') + 'Créatine prise</button>';
+  if (sv.whey) h += '<button class="chip" data-a="whey" data-d="' + d + '">' + ic('plus', 's') + 'Whey' + (tot.whey ? ' (' + nf(tot.whey, tot.whey % 1 ? 1 : 0) + ' aujourd’hui)' : '') + '</button>';
+  return h + '</div>';
+}
+ACTIONS.eau = el => { const d = el.dataset.d, n = +el.dataset.n; mutate('days/' + d, day => { const cur = day.eau || 0; day.eau = cur === n * 250 ? (n - 1) * 250 : n * 250; }); };
+ACTIONS.crea = el => mutate('days/' + el.dataset.d, day => { day.crea = !day.crea; });
+ACTIONS.whey = el => { const f = F.whey; mutate('days/' + el.dataset.d, day => { day.meals = day.meals || {}; (day.meals.extra = day.meals.extra || []).push({ id: newId(), n: 'Whey (1 dose)', k: Math.round(f.k * 0.3), p: +(f.p * 0.3).toFixed(1), g: +(f.g * 0.3).toFixed(1), l: +(f.l * 0.3).toFixed(1), x: 1, w: 1 }); }); toast('Dose de whey ajoutée au journal'); };
+
+/* ---------- Mètre ruban ---------- */
+let tapeVu = false;
+function drawTape(el, o) {
+  const W = Math.max(240, el.clientWidth || 328), top = 15, th = 40, H = top + th + 22;
+  const vals = [o.start, o.cur, o.goal].filter(v => v != null);
+  let lo = Math.min(...vals), hi = Math.max(...vals); const span = Math.max(hi - lo, o.min || 2); const c = (lo + hi) / 2; lo = Math.min(lo, c - span / 2) - span * 0.1; hi = Math.max(hi, c + span / 2) + span * 0.1;
+  const rev = o.goal != null && o.start != null ? o.goal < o.start : true;
+  const X = v => (rev ? hi - v : v - lo) / (hi - lo) * W, px = W / (hi - lo);
+  const pas = [0.1, 0.2, 0.5, 1, 2, 5, 10].find(p => p * px >= 5) || 10, gros = [1, 2, 5, 10, 20, 50].find(p => p * px >= 36) || 50;
+  let g = '<rect class="body" x="0" y="' + top + '" width="' + W + '" height="' + th + '" rx="4"/>';
+  if (o.start != null && o.cur != null && Math.abs(X(o.start) - X(o.cur)) > 1) { const a = Math.min(X(o.start), X(o.cur)), b = Math.max(X(o.start), X(o.cur)); g += '<rect class="done" x="' + a.toFixed(1) + '" y="' + top + '" width="' + (b - a).toFixed(1) + '" height="' + th + '"/>'; }
+  for (let i = Math.ceil(lo / pas); i * pas <= hi; i++) {
+    const v = +(i * pas).toFixed(2), x = X(v); if (x < 3 || x > W - 3) continue;
+    const maj = Math.abs(v / gros - Math.round(v / gros)) < 1e-6, mid = !maj && Math.abs(v * 2 / gros - Math.round(v * 2 / gros)) < 1e-6;
+    g += '<line class="tk" x1="' + x.toFixed(1) + '" x2="' + x.toFixed(1) + '" y1="' + top + '" y2="' + (top + (maj ? 15 : mid ? 10 : 6)) + '"/>';
+    if (maj && x > 12 && x < W - 12) g += '<text class="tn" x="' + x.toFixed(1) + '" y="' + (top + 30) + '" text-anchor="middle">' + nf(v) + '</text>';
+  }
+  const rep = (v, t) => { const x = X(v), a = x < 70 ? 'start' : x > W - 70 ? 'end' : 'middle'; return '<line class="mk" x1="' + x.toFixed(1) + '" x2="' + x.toFixed(1) + '" y1="' + (top + th - 9) + '" y2="' + (top + th + 5) + '"/><text class="ml" x="' + x.toFixed(1) + '" y="' + (H - 3) + '" text-anchor="' + a + '">' + t + '</text>'; };
+  const loin = o.start != null && o.goal != null ? Math.abs(X(o.start) - X(o.goal)) > 150 : true;
+  if (o.start != null && (loin || o.goal == null)) g += rep(o.start, 'Départ ' + nf(o.start, 1));
+  if (o.goal != null) g += rep(o.goal, 'Objectif ' + nf(o.goal, 1));
+  const xc = o.cur != null ? X(o.cur) : null, x0 = o.start != null && !tapeVu ? X(o.start) : xc;
+  if (xc != null) g += '<path class="ptr" d="M-8,0 L8,0 L0,13 Z" style="transform:translate(' + x0.toFixed(1) + 'px,3px)"/>';
+  el.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(o.label) + '">' + g + '</svg>';
+  if (xc != null && x0 !== xc) requestAnimationFrame(() => requestAnimationFrame(() => { const p = $('.ptr', el); if (p) p.style.transform = 'translate(' + xc.toFixed(1) + 'px,3px)'; }));
+  tapeVu = true;
+}
+function depart(champ) { const a = serie(S.body, champ); if (!a.length) return null; const d0 = S.profile.depart; return (d0 && a.find(x => x.d >= d0)) || a[0]; }
+function mountTape(el) {
+  const k = el.dataset.tape, champ = k === 'taille' ? 't' : 'p', a = serie(S.body, champ); if (!a.length) return;
+  const st = depart(champ), cur = a[a.length - 1], obj = (S.profile.obj || {})[k === 'taille' ? 'taille' : 'poids'];
+  const u = k === 'taille' ? 'cm' : 'kg';
+  drawTape(el, { start: st.v, cur: cur.v, goal: obj || null, min: k === 'taille' ? 4 : 2, label: (k === 'taille' ? 'Tour de taille' : 'Poids') + ' : départ ' + nf(st.v, 1) + ' ' + u + ', actuel ' + nf(cur.v, 1) + ' ' + u + (obj ? ', objectif ' + nf(obj, 1) + ' ' + u : '') });
+}
+
+/* ---------- Graphiques ---------- */
+const CHARTS = {};
+function ticksY(lo, hi, n) {
+  const brut = (hi - lo) / n, p = Math.pow(10, Math.floor(Math.log10(brut))), f = brut / p, st = (f < 1.5 ? 1 : f < 3.5 ? 2 : f < 7.5 ? 5 : 10) * p, a = [];
+  for (let v = Math.ceil(lo / st - 1e-9) * st; v <= hi + 1e-9; v += st) a.push(+v.toFixed(6));
+  return a;
+}
+const fmtTick = v => (v < 0 ? '−' : '') + nf(Math.abs(v), Math.abs(v % 1) > 1e-6 ? 1 : 0);
+function tableVue(el, tetes, lignes) {
+  const d = document.createElement('details'); d.className = 'tbl';
+  const s = document.createElement('summary'); s.textContent = 'Voir les valeurs'; d.appendChild(s);
+  const w = document.createElement('div'); w.className = 'tscroll'; const t = document.createElement('table');
+  const tr = t.insertRow(); for (const x of tetes) { const th = document.createElement('th'); th.textContent = x; tr.appendChild(th); }
+  for (const l of lignes) { const r = t.insertRow(); for (const x of l) r.insertCell().textContent = x; }
+  w.appendChild(t); d.appendChild(w); el.appendChild(d);
+}
+function infobulle(el, x, lignes, titre) {
+  let t = $('.tip', el); if (!t) { t = document.createElement('div'); t.className = 'tip'; el.appendChild(t); }
+  t.textContent = '';
+  const h = document.createElement('div'); h.textContent = titre; t.appendChild(h);
+  for (const l of lignes) { const r = document.createElement('div'); if (l.c) { const k = document.createElement('i'); k.style.background = l.c; r.appendChild(k); } const b = document.createElement('b'); b.textContent = l.v; r.appendChild(b); r.appendChild(document.createTextNode(' ' + l.n)); t.appendChild(r); }
+  const w = el.clientWidth, half = t.offsetWidth / 2; t.style.left = clamp(x, half + 2, w - half - 2) + 'px';
+}
+/* Courbe dans le temps. series : [{name, color, pts:[{x: numéro de jour, y}], line, faint}] */
+function lineChart(el, cfg) {
+  el.textContent = '';
+  const ser = cfg.series.filter(s => s.pts.length); if (!ser.length) return;
+  const W = Math.max(240, el.clientWidth || 328), H = cfg.h || 200, fmt = cfg.fmt || (v => nf(v, 1));
+  const traces = ser.filter(s => s.line !== false);
+  const m = { l: 40, r: 14 + Math.max(0, ...traces.map(s => fmt(s.pts[s.pts.length - 1].y).length)) * 7.4, t: 14, b: 24 };
+  const xs = [...new Set(ser.flatMap(s => s.pts.map(p => p.x)))].sort((a, b) => a - b);
+  let x0 = xs[0], x1 = xs[xs.length - 1]; if (x1 === x0) { x0 -= 3; x1 += 3; }
+  const yv = ser.flatMap(s => s.pts.map(p => p.y)).concat((cfg.refs || []).map(r => r.y)); if (cfg.band) yv.push(cfg.band.lo, cfg.band.hi);
+  let y0 = Math.min(...yv), y1 = Math.max(...yv); const pad = (y1 - y0) * 0.16 || Math.max(0.5, Math.abs(y1) * 0.01); y0 -= pad; y1 += pad;
+  const X = x => m.l + (x - x0) / (x1 - x0) * (W - m.l - m.r), Y = y => m.t + (y1 - y) / (y1 - y0) * (H - m.t - m.b);
+  let g = '';
+  for (const t of ticksY(y0, y1, 4)) g += '<line class="gr" x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + Y(t).toFixed(1) + '" y2="' + Y(t).toFixed(1) + '"/><text x="' + (m.l - 7) + '" y="' + (Y(t) + 4).toFixed(1) + '" text-anchor="end">' + fmtTick(t) + '</text>';
+  if (cfg.band) g += '<rect x="' + m.l + '" y="' + Y(cfg.band.hi).toFixed(1) + '" width="' + (W - m.l - m.r) + '" height="' + (Y(cfg.band.lo) - Y(cfg.band.hi)).toFixed(1) + '" fill="var(--ink2)" opacity=".13"/><text x="' + (m.l + 5) + '" y="' + (Y(cfg.band.hi) + 13).toFixed(1) + '">' + esc(cfg.band.label) + '</text>';
+  const xt = xs.length > 2 ? [xs[0], xs[Math.floor(xs.length / 2)], xs[xs.length - 1]] : xs;
+  [...new Set(xt)].forEach((x, i, a) => { g += '<text x="' + X(x).toFixed(1) + '" y="' + (H - 6) + '" text-anchor="' + (i === 0 ? 'start' : i === a.length - 1 ? 'end' : 'middle') + '">' + esc(fmtJ(isoOf(new Date(x * 864e5)))) + '</text>'; });
+  g += '<line class="ax" x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + (H - m.b) + '" y2="' + (H - m.b) + '"/>';
+  for (const r of cfg.refs || []) g += '<line class="ref" x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + Y(r.y).toFixed(1) + '" y2="' + Y(r.y).toFixed(1) + '"/><text x="' + (W - m.r) + '" y="' + (Y(r.y) - 5).toFixed(1) + '" text-anchor="end">' + esc(r.label) + '</text>';
+  for (const s of ser) {
+    const P = s.pts.map(p => [X(p.x), Y(p.y)]);
+    if (s.line === false) { for (const q of P) g += '<circle cx="' + q[0].toFixed(1) + '" cy="' + q[1].toFixed(1) + '" r="2.5" fill="var(--base)"/>'; continue; }
+    const dpath = P.map((q, i) => (i ? 'L' : 'M') + q[0].toFixed(1) + ',' + q[1].toFixed(1)).join('');
+    if (s.dash) {                                       // ligne de repère (le plan) : tirets neutres, sans points
+      if (P.length > 1) g += '<path d="' + dpath + '" fill="none" stroke="var(--ink2)" stroke-width="2" stroke-dasharray="6 5" stroke-linecap="round"/>';
+      const f = P[P.length - 1]; g += '<text class="end" x="' + (f[0] + 7).toFixed(1) + '" y="' + (f[1] + 4).toFixed(1) + '">' + fmt(s.pts[s.pts.length - 1].y) + '</text>';
+      continue;
+    }
+    if (cfg.area && traces.filter(t => !t.dash).length === 1 && P.length > 1) g += '<path d="' + dpath + 'L' + P[P.length - 1][0].toFixed(1) + ',' + (H - m.b) + 'L' + P[0][0].toFixed(1) + ',' + (H - m.b) + 'Z" fill="' + s.color + '" opacity=".1"/>';
+    if (P.length > 1) g += '<path d="' + dpath + '" fill="none" stroke="' + s.color + '" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>';
+    if (P.length <= 16) for (const q of P.slice(0, -1)) g += '<circle class="dot" cx="' + q[0].toFixed(1) + '" cy="' + q[1].toFixed(1) + '" r="3.5" fill="' + s.color + '"/>';
+    const e = P[P.length - 1];
+    g += '<circle class="dot" cx="' + e[0].toFixed(1) + '" cy="' + e[1].toFixed(1) + '" r="5" fill="' + s.color + '"/><text class="end" x="' + (e[0] + 9).toFixed(1) + '" y="' + (e[1] + 4).toFixed(1) + '">' + fmt(s.pts[s.pts.length - 1].y) + '</text>';
+  }
+  g += '<line class="cross" y1="' + m.t + '" y2="' + (H - m.b) + '" visibility="hidden"/><rect class="hit" x="' + m.l + '" y="0" width="' + (W - m.l - m.r) + '" height="' + H + '" fill="transparent"/>';
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); svg.setAttribute('role', 'img'); svg.setAttribute('tabindex', '0'); svg.setAttribute('aria-label', cfg.label || 'Graphique');
+  svg.innerHTML = g; el.appendChild(svg);
+  if (ser.length > 1) { const lg = document.createElement('div'); lg.className = 'legend'; for (const s of ser) { const sp = document.createElement('span'); const k = document.createElement('i'); if (s.dash) k.className = 'tir'; else k.style.background = s.line === false ? 'var(--base)' : s.color; sp.appendChild(k); sp.appendChild(document.createTextNode(s.name)); lg.appendChild(sp); } el.appendChild(lg); }
+  let idx = -1; const cross = $('.cross', svg);
+  const montrer = i => {
+    idx = clamp(i, 0, xs.length - 1); const x = xs[idx], px = X(x);
+    cross.setAttribute('x1', px); cross.setAttribute('x2', px); cross.setAttribute('visibility', 'visible');
+    infobulle(el, px / W * el.clientWidth, ser.map(s => { const p = s.pts.find(q => q.x === x); return p ? { c: s.dash ? 'var(--ink2)' : s.line === false ? 'var(--base)' : s.color, v: fmt(p.y) + (cfg.unit ? ' ' + cfg.unit : ''), n: s.name } : null; }).filter(Boolean), fmtJ(isoOf(new Date(x * 864e5)), { weekday: 'short', day: 'numeric', month: 'short' }));
+  };
+  const cacher = () => { cross.setAttribute('visibility', 'hidden'); const t = $('.tip', el); if (t) t.remove(); idx = -1; };
+  const proche = ev => { const r = svg.getBoundingClientRect(), vx = (ev.clientX - r.left) / r.width * W; let b = 0, bd = 1e9; xs.forEach((x, i) => { const d = Math.abs(X(x) - vx); if (d < bd) { bd = d; b = i; } }); montrer(b); };
+  svg.addEventListener('pointermove', proche); svg.addEventListener('pointerdown', proche); svg.addEventListener('pointerleave', ev => { if (ev.pointerType === 'mouse') cacher(); });
+  svg.addEventListener('blur', cacher);
+  svg.addEventListener('keydown', ev => { if (ev.key === 'ArrowRight') { montrer(idx < 0 ? xs.length - 1 : idx + 1); ev.preventDefault(); } else if (ev.key === 'ArrowLeft') { montrer(idx < 0 ? xs.length - 1 : idx - 1); ev.preventDefault(); } else if (ev.key === 'Escape') cacher(); });
+  tableVue(el, ['Date'].concat(ser.map(s => s.name + (cfg.unit ? ' (' + cfg.unit + ')' : ''))), xs.slice().reverse().map(x => [fmtJ(isoOf(new Date(x * 864e5)), { day: 'numeric', month: 'short', year: 'numeric' })].concat(ser.map(s => { const p = s.pts.find(q => q.x === x); return p ? fmt(p.y) : ''; }))));
+}
+/* Barres par jour, avec une ligne de repère (la cible). items : [{label, v, long}] */
+function barChart(el, cfg) {
+  el.textContent = '';
+  const it = cfg.items, W = Math.max(240, el.clientWidth || 328), H = cfg.h || 170, m = { l: 40, r: 14, t: 16, b: 24 };
+  const max = Math.max(...it.map(i => i.v || 0), cfg.ref ? cfg.ref.y : 0) * 1.14 || 1;
+  const Y = v => m.t + (1 - v / max) * (H - m.t - m.b), pas = (W - m.l - m.r) / it.length, bw = Math.min(24, pas - 6);
+  let g = '';
+  for (const t of ticksY(0, max, 3)) g += '<line class="gr" x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + Y(t).toFixed(1) + '" y2="' + Y(t).toFixed(1) + '"/><text x="' + (m.l - 7) + '" y="' + (Y(t) + 4).toFixed(1) + '" text-anchor="end">' + nf(t) + '</text>';
+  it.forEach((i, n) => {
+    const cx = m.l + pas * (n + 0.5), y = Y(i.v || 0), b = H - m.b;
+    if (i.v > 0) { const r = Math.min(4, (b - y) / 2); g += '<path d="M' + (cx - bw / 2).toFixed(1) + ',' + b + 'V' + (y + r).toFixed(1) + 'q0,-' + r + ' ' + r + ',-' + r + 'h' + (bw - 2 * r).toFixed(1) + 'q' + r + ',0 ' + r + ',' + r + 'V' + b + 'Z" fill="' + cfg.color + '"/>'; }
+    g += '<text x="' + cx.toFixed(1) + '" y="' + (H - 6) + '" text-anchor="middle">' + esc(i.label) + '</text><rect class="hit" data-n="' + n + '" x="' + (cx - pas / 2).toFixed(1) + '" y="0" width="' + pas.toFixed(1) + '" height="' + (H - m.b) + '" fill="transparent"/>';
+  });
+  g += '<line class="ax" x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + (H - m.b) + '" y2="' + (H - m.b) + '"/>';
+  if (cfg.ref) g += '<line class="ref" x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + Y(cfg.ref.y).toFixed(1) + '" y2="' + Y(cfg.ref.y).toFixed(1) + '"/><text x="' + (W - m.r) + '" y="' + (Y(cfg.ref.y) - 5).toFixed(1) + '" text-anchor="end">' + esc(cfg.ref.label) + '</text>';
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); svg.setAttribute('role', 'img'); svg.setAttribute('tabindex', '0'); svg.setAttribute('aria-label', cfg.label || 'Graphique');
+  svg.innerHTML = g; el.appendChild(svg);
+  let idx = -1;
+  const montrer = n => { idx = clamp(n, 0, it.length - 1); const i = it[idx]; infobulle(el, (m.l + pas * (idx + 0.5)) / W * el.clientWidth, [{ v: i.v ? nf(Math.round(i.v)) + ' ' + cfg.unit : 'rien de noté', n: '' }], i.long); };
+  const cacher = () => { const t = $('.tip', el); if (t) t.remove(); idx = -1; };
+  const sur = ev => { const r = ev.target.closest('.hit'); if (r) montrer(+r.dataset.n); };
+  svg.addEventListener('pointermove', sur); svg.addEventListener('pointerdown', sur); svg.addEventListener('pointerleave', ev => { if (ev.pointerType === 'mouse') cacher(); }); svg.addEventListener('blur', cacher);
+  svg.addEventListener('keydown', ev => { if (ev.key === 'ArrowRight') { montrer(idx + 1); ev.preventDefault(); } else if (ev.key === 'ArrowLeft') { montrer(idx < 0 ? it.length - 1 : idx - 1); ev.preventDefault(); } else if (ev.key === 'Escape') cacher(); });
+  tableVue(el, ['Jour', cfg.name + ' (' + cfg.unit + ')'], it.slice().reverse().map(i => [i.long, i.v ? nf(Math.round(i.v)) : 'rien de noté']));
+}
+
+/* =====================================================================
+   Première ouverture
+   ===================================================================== */
+function viewBienvenue() {
+  const an = new Date().getFullYear();
+  return '<section class="welcome"><h2>Bienvenue</h2><p class="sub" style="margin-top:6px;max-width:60ch">Quelques repères pour calculer tes cibles. Tout reste modifiable ensuite, et tes données ' + (AUTONOME ? 'restent sur ce téléphone.' : 'ne sont visibles que par toi.') + '</p>'
+    + '<form data-f="bienvenue">' + fld('prenom', 'Prénom (facultatif)', '') + '<div class="grid2">' + sel('sexe', 'Sexe', 'h', [['h', 'Homme'], ['f', 'Femme']]) + fld('naissance', 'Année de naissance', '', { mode: 'numeric', ph: String(an - 30) }) + '</div>'
+    + '<div class="grid2">' + fld('taille', 'Taille (cm)', '', { mode: 'numeric', ph: '170' }) + fld('poids', 'Poids actuel (kg)', '', { mode: 'decimal', ph: '80,0' }) + '</div>'
+    + fld('obj', 'Poids visé (kg, facultatif)', '', { mode: 'decimal' })
+    + '<button class="btn wide" style="margin-top:10px">Créer mon carnet</button></form>'
+    + (Sync.mode === 'local' ? '<p class="hint" style="margin-top:22px">Tu as déjà un carnet ailleurs ?</p><div class="acts" style="margin-top:8px"><button class="btn line" data-a="importer">Importer une sauvegarde</button></div>' : '') + '</section>';
+}
+FORMS.bienvenue = f => {
+  const v = { prenom: f.prenom.value.trim().slice(0, 30), sexe: f.sexe.value, naissance: num(f.naissance.value), taille: num(f.taille.value), poids: num(f.poids.value), obj: num(f.obj.value) };
+  const an = new Date().getFullYear();
+  if (!v.naissance || v.naissance < an - 100 || v.naissance > an - 14) return toast('Indique une année de naissance valide.');
+  if (!v.taille || v.taille < 120 || v.taille > 230) return toast('Indique ta taille en centimètres.');
+  if (!v.poids || v.poids < 35 || v.poids > 300) return toast('Indique ton poids en kilos.');
+  if (!canWrite()) return toast('Tes données se chargent. Réessaie dans un instant.');
+  mutate('body', b => { b.m = b.m || {}; b.m[TODAY] = { p: v.poids }; }, { quiet: true });
+  mutate('profile', p => Object.assign(p, { v: 1, prenom: v.prenom, sexe: v.sexe, naissance: v.naissance, taille: v.taille, activite: 'assis', jours: {}, rythme: 'progressif', adj: 0, adjLog: [], obj: { poids: v.obj || null }, prefs: '', eau: 2500, suivi: { whey: true, crea: true }, famille: 1, marges: {}, repos: 90, depart: TODAY }));
+};
+
+/* =====================================================================
+   Accueil
+   ===================================================================== */
+function deltaTxt(d, dec, unite, bonSens, marge) {
+  if (d == null) return '';
+  const nul = Math.abs(d) < Math.pow(10, -dec) / 2, bon = nul || !bonSens || Math.abs(d) <= (marge || 0) + 1e-9 ? null : (d < 0) === (bonSens === 'bas');
+  return '<span class="pill ' + (bon == null ? 't-info' : bon ? 't-ok' : 't-warn') + '">' + ic(nul ? 'equal' : d < 0 ? 'trending-down' : 'trending-up') + '<span class="num">' + sgn(d, dec) + ' ' + unite + '</span></span>';
+}
+const liste = a => (a.length > 1 ? a.slice(0, -1).join(', ') + ' et ' + a[a.length - 1] : a[0] || '');
+
+/* La case du jour : ce qu'il reste à manger, en grand, puis les trois jauges. */
+function caseDuJour(d, type, tot, cj) {
+  const reste = Math.round(cj.k - tot.k), pct = clamp(tot.k / cj.k * 100, 0, 100);
+  return '<section class="today"><div class="today-a"><i class="today-fx" aria-hidden="true"></i><div class="today-h"><span class="plate">' + (type === 'repos' ? 'Jour de repos' : 'Jour de séance ' + TYPES_L[type]) + '</span><button class="chip" data-a="type" data-d="' + d + '">Changer' + ic('chevron-down', 's') + '</button></div>'
+    + '<p class="today-n"><b class="fig num">' + nf(Math.abs(reste)) + '</b><span class="plate">' + (reste >= 0 ? 'kcal restantes' : 'kcal au-dessus de la cible') + '</span></p>'
+    + '<span class="meter thick" style="--c:var(--yellow);--v:' + pct.toFixed(1) + '" role="img" aria-label="Énergie : ' + nf(Math.round(tot.k)) + ' sur ' + nf(cj.k) + ' kcal"><i></i></span>'
+    + '<p class="today-s"><span class="plate num" style="font-size:13px;font-weight:700">' + nf(Math.round(tot.k)) + ' mangées sur ' + nf(cj.k) + '</span></p></div>'
+    + '<div class="today-b">' + meterRow('Protéines', tot.p, cj.p, 'g', 'var(--s1)') + meterRow('Glucides', tot.g, cj.g, 'g', 'var(--s2)') + meterRow('Lipides', tot.l, cj.l, 'g', 'var(--s3)') + '</div>' + resteBloc(d) + '</section>';
+}
+
+/* Après ce qui a été noté aujourd'hui : ce qu'il reste, et les repas à venir adaptés si besoin. */
+function resteBloc(d) {
+  if (d !== TODAY || !TG) return '';
+  const day = S.days[d], cj = cibleJour(TG, typeOf(d)), pj = planJour(d), r = resteDuJour(day, pj, cj);
+  if (r.cas === 'debut') return '';
+  const noms = liste(r.aVenir.map(s => SLOTS_L[s].toLowerCase())), plusieurs = r.aVenir.length > 1, adapte = !!(day && day.aj && pj.aj);
+  let t, p, corps = '';
+  if (r.cas === 'fini') {
+    if (r.reste >= -60) { t = 'Journée bouclée'; p = r.reste > 150 ? 'Il te reste ' + nf(Math.round(r.reste)) + ' kcal. Si tu as encore faim, un fruit ou un skyr passent sans problème.' : 'Tu termines dans ta cible.'; }
+    else { t = 'Journée au-dessus de la cible'; p = 'Tu dépasses de ' + nf(r.depasse) + ' kcal. Rien à rattraper : un jour au-dessus ne change pas la tendance. Reprends simplement ton plan demain.'; }
+  } else if (r.cas === 'ok' || r.cas === 'marge') {
+    t = 'Pour finir la journée';
+    p = 'Il te reste ' + nf(Math.round(r.reste)) + ' kcal et ' + (plusieurs ? 'tes repas à venir (' + noms + ') en comptent ' : 'ton ' + noms + ' en compte ') + nf(Math.round(r.prevu)) + '. '
+      + (r.cas === 'marge' ? 'Tu gardes environ ' + nf(Math.round(r.reste - r.prevu)) + ' kcal de marge : un fruit ou un skyr en plus si tu as faim.' : r.prevu - r.reste > 20 ? 'Tu termines dans ta cible, à ' + nf(Math.round(r.prevu - r.reste)) + ' kcal près.' : 'Tu termines dans ta cible.');
+  } else {
+    t = r.cas === 'ajuste' ? 'Ce que tu peux encore manger' : 'Journée un peu au-dessus';
+    p = (r.reste > 0 ? 'Il te reste ' + nf(Math.round(r.reste)) + ' kcal pour ' + (plusieurs ? 'tes repas à venir (' + noms + '), qui en comptent ' : 'ton ' + noms + ', qui en compte ') + nf(Math.round(r.prevu)) + '. ' : 'Ta cible du jour est atteinte, et il reste ' + (plusieurs ? 'des repas prévus (' + noms + '). ' : 'ton ' + noms + '. '))
+      + (r.cas === 'ajuste' ? 'Avec des féculents allégés, tu termines dans ta cible' + (r.depasse > 20 ? ', à ' + nf(r.depasse) + ' kcal près' : '') + ', sans toucher aux protéines ni aux légumes.' : (r.aj ? 'Même avec des féculents allégés, la' : 'La') + ' journée finira environ ' + nf(r.depasse) + ' kcal au-dessus. Ce n’est pas grave : garde tes repas, sans en sauter, et reprends ton plan demain.');
+    if (r.lignes.length) corps += '<ul>' + r.lignes.map(l => '<li>' + SLOTS_L[l.s] + ' : ' + (l.apres > 0 ? esc(F[l.f].n.toLowerCase()) + ', ' + esc(qtyText(l.f, l.apres)) + ' au lieu de ' + esc(qtyText(l.f, l.avant)) : 'sans ' + esc(F[l.f].n.toLowerCase()) + ' cette fois (' + esc(qtyText(l.f, l.avant)) + ' prévu)') + '</li>').join('') + '</ul>';
+    if (r.aj) corps += '<div class="acts"><button class="btn sm" data-a="aj-ok">Adapter mes repas</button></div>';
+  }
+  if (r.aVenir.length && r.protReste > 25) p += ' Il te manque encore ' + nf(Math.round(r.protReste)) + ' g de protéines : garde la viande, les œufs ou le skyr de tes repas.';
+  if (adapte) corps += '<p>' + pill('ok', 'Portions adaptées à ce que tu as noté') + ' <button class="link" data-a="aj-raz">Revenir aux portions prévues</button></p>';
+  return '<div class="today-c"><h3>' + t + '</h3><p>' + p + '</p>' + corps + '</div>';
+}
+ACTIONS['aj-ok'] = () => {
+  const d = TODAY, r = resteDuJour(S.days[d], planJour(d), cibleJour(TG, typeOf(d))); if (!r.aj) return;
+  if (mutate('days/' + d, day => { day.aj = Object.assign({}, day.aj, r.aj); })) toast('Repas adaptés');
+};
+ACTIONS['aj-raz'] = () => { if (mutate('days/' + TODAY, day => { delete day.aj; })) toast('Portions prévues rétablies'); };
+
+/* Rang de régularité */
+function ligneRang(label, val, sur, txt, color) {
+  return '<div class="mrow"><div class="mrow-h"><span><i class="sw" style="background:' + color + '"></i>' + label + '</span><span class="num">' + txt + '</span></div><span class="meter" style="--c:' + color + ';--v:' + (sur ? clamp(val / sur * 100, 0, 100) : 0).toFixed(1) + '" role="img" aria-label="' + label + ' : ' + txt.replace(/<[^>]+>/g, '') + '"><i></i></span></div>';
+}
+function semaineRangHtml(s) {
+  return ligneRang('Jours notés', s.j, 7, '<b>' + s.j + '</b> sur 7', 'var(--s1)') + ligneRang('Séances', s.s, s.n, '<b>' + s.s + '</b> sur ' + s.n, 'var(--s2)') + ligneRang('Pesée de la semaine', s.p, 1, s.p ? '<b>faite</b>' : 'à faire', 'var(--s3)');
+}
+function rangBloc() {
+  const r = RANG, pop = rangMonte; rangMonte = false;
+  return '<section class="sec"><div class="sec-h"><h2>Rang</h2><button class="link" data-a="rang">Les règles</button></div>'
+    + '<button class="rank" data-a="rang" aria-label="Rang ' + r.lettre + ', ' + nf(r.total) + ' points. Voir le détail"><span class="stamp r-' + r.lettre + (pop ? ' pop' : '') + '" aria-hidden="true"><b>' + r.lettre + '</b></span><span class="rank-m"><span class="row-t">Rang ' + r.lettre + ' <small class="sub num" style="font-style:normal;font-weight:600">' + nf(r.total) + ' points</small></span>'
+    + '<span class="meter" style="--c:var(--orange);--v:' + r.pct.toFixed(1) + '"><i></i></span><span class="sub num">' + (r.suivant ? 'Encore ' + nf(r.suivant.manque) + ' points avant le rang ' + r.suivant.lettre : 'Le plus haut rang. Tu peux être fier de ta régularité.') + '</span></span></button>'
+    + '<div class="mlist" style="margin-top:4px">' + semaineRangHtml(r.semaine) + '</div><p class="hint num" style="margin-top:10px">Cette semaine : ' + r.semaine.pts + ' points sur 100.</p></section>';
+}
+ACTIONS.rang = () => openSheet('rang');
+SHEETS.rang = () => {
+  const r = RANG || rangEtat(S, TODAY), s = r.semaine;
+  let h = '<span class="stamp xl pop r-' + r.lettre + '" aria-hidden="true"><b>' + r.lettre + '</b></span><p style="text-align:center"><b class="big num">' + nf(r.total) + '</b> points</p>'
+    + '<p class="sub num" style="text-align:center;margin-top:2px">' + (r.suivant ? 'Encore ' + nf(r.suivant.manque) + ' points avant le rang ' + r.suivant.lettre : 'Le plus haut rang') + '</p>';
+  h += '<div class="ladder" role="img" aria-label="Échelle des rangs : ' + RANGS.map(x => x[0] + ' à ' + x[1] + ' points').join(', ') + '">' + RANGS.map((x, i) => '<span class="' + (i <= r.idx ? 'fait r-' + x[0] : '') + (i === r.idx ? ' ici' : '') + '"><b>' + x[0] + '</b>' + nf(x[1]) + '</span>').join('') + '</div>';
+  h += '<h3 style="margin-top:20px">Cette semaine</h3><div class="mlist" style="margin-top:10px">' + semaineRangHtml(s) + '</div><p class="hint num" style="margin-top:10px">' + s.pts + ' points sur 100 pour l’instant.</p>';
+  h += '<h3 style="margin-top:20px">Les règles</h3><p style="margin-top:6px;max-width:62ch">Chaque semaine rapporte jusqu’à 100 points : 6 par jour où tu notes au moins deux repas, 38 pour tes séances prévues, 20 pour une pesée. Les points s’additionnent d’une semaine à l’autre.</p>'
+    + '<p style="margin-top:8px;max-width:62ch">Le rang récompense la régularité, jamais la vitesse. Un écart noté compte autant qu’un repas du plan, et manger moins ou perdre plus vite ne rapporte rien.</p>';
+  return { t: 'Rang de régularité', h, f: '<button class="btn" data-a="close">Fermer</button>' };
+};
+
+VIEWS.accueil = () => {
+  const d = TODAY, type = typeOf(d), cj = cibleJour(TG, type), day = S.days[d], tot = totalJour(day);
+  const lw = latestWeight(S.body), st = depart('p'), obj = (S.profile.obj || {}).poids, tr = tendance(serie(S.body, 'p'), d, 21), plan = TG.plan;
+  let h = caseDuJour(d, type, tot, cj);
+  h += '<section class="sec" style="margin-top:26px"><div class="sec-h"><h2>Eau et compléments</h2></div>' + eauBloc(d, day, cj) + suppBloc(d, day, tot) + '</section>';
+
+  /* À suivre : prochain repas prévu et séance du jour */
+  const pj = planJour(d), meals = (day && day.meals) || {};
+  const hh = new Date().getHours() + new Date().getMinutes() / 60, rang = hh < 10.5 ? 0 : hh < 15 ? 1 : hh < 18.5 ? 2 : 3;
+  const prochain = SLOTS.slice(rang).concat(SLOTS.slice(0, rang)).find(s => !(meals[s] && meals[s].length));
+  h += '<section class="sec"><div class="sec-h"><h2>À suivre</h2><button class="link" data-a="go" data-tab="repas" data-sub="journal">Ouvrir le journal</button></div><div class="rows">';
+  if (prochain && pj.slots[prochain]) {
+    const sl = pj.slots[prochain];
+    h += '<div class="plan"><button class="plan-n" data-a="recette" data-j="' + jourKey(d) + '" data-s="' + prochain + '" data-d="' + d + '"><span class="sub">' + SLOTS_L[prochain] + ' prévu' + (sl.aj ? ', portions adaptées' : '') + '</span><span class="row-t">' + esc(sl.meal.n) + '</span><span class="sub num">' + nf(Math.round(sl.tot.k)) + ' kcal, ' + nf(Math.round(sl.tot.p)) + ' g de protéines</span></button><button class="btn sm" data-a="mange" data-d="' + d + '" data-s="' + prochain + '">Mangé</button></div>'
+      + '<div class="plan"><div class="row-m"><span class="sub">Tu as mangé autre chose ?</span></div><button class="btn sm line" data-a="ajout" data-d="' + d + '" data-s="' + prochain + '">' + ic(aiImg() ? 'camera' : 'pencil', 's') + 'Noter un écart</button></div>';
+  } else h += '<div class="row"><div class="row-m"><span class="row-t">Les quatre repas du jour sont notés</span><span class="sub">Ajoute un extra depuis le journal si besoin.</span></div></div>';
+  const br = brouillon(), faite = Object.values(S.workouts).some(w => w.done && w.date === d);
+  if (br) h += '<div class="plan"><div class="row-m"><span class="sub">Séance en cours</span><span class="row-t">' + TYPES_L[br.type] + '</span></div><button class="btn sm" data-a="go" data-tab="sport" data-sub="seance">Reprendre</button></div>';
+  else if (type !== 'repos' && !faite) h += '<div class="plan"><div class="row-m"><span class="sub">Séance du jour</span><span class="row-t">' + TYPES_L[type] + '</span><span class="sub">' + pl(((S.program && S.program[type]) || []).length, 'exercice', 'exercices') + ' au programme</span></div><button class="btn sm" data-a="seance-go" data-t="' + type + '">Démarrer</button></div>';
+  else if (faite) h += '<div class="row"><div class="row-m"><span class="row-t">Séance du jour faite</span></div>' + pill('ok', 'notée') + '</div>';
+  h += '</div></section>';
+
+  h += rangBloc();
+
+  /* Objectif : poids, plan daté, mètre ruban */
+  h += '<section class="sec"><div class="sec-h"><h2>Objectif</h2><button class="link" data-a="objectifs">' + (obj ? 'Modifier' : 'Fixer un objectif') + '</button></div>';
+  h += '<div class="goal-n"><div><span class="lbl">Poids</span><div class="big num">' + nf(lw.v, 1) + '<small>kg</small></div><span class="sub">pesée du ' + fmtJ(lw.d) + '</span></div><dl class="hero-k">';
+  h += '<div><dt>Depuis le ' + fmtJ(st.d) + '</dt><dd class="num">' + (lw.d === st.d ? 'point de départ' : sgn(lw.v - st.v, 1) + ' kg') + '</dd></div>';
+  if (obj) h += '<div><dt>Jusqu’à l’objectif</dt><dd class="num">' + (Math.abs(lw.v - obj) < 0.05 ? 'atteint' : nf(Math.abs(lw.v - obj), 1) + ' kg') + '</dd></div>';
+  h += '<div><dt>Tendance</dt><dd class="num">' + (tr ? sgn(tr.semaine, 1) + ' kg par semaine' : 'lisible dès 4 pesées') + '</dd></div></dl></div>';
+  h += '<div class="tape" data-tape="poids"></div>';
+  if (plan && !plan.atteint && !plan.passe) h += '<p class="sub num" style="margin-top:4px">Plan : ' + nf(plan.cible, 1) + ' kg le ' + fmtJ(plan.fin, { day: 'numeric', month: 'long', year: 'numeric' }) + ', soit ' + nf(TG.parSemaine, 2) + ' kg par semaine' + (plan.limite ? ' (rythme plafonné)' : '') + '.</p>';
+  if (serie(S.body, 'p').length > 1 || (plan && !plan.passe)) h += '<div class="chart" data-chart="poids-accueil" style="margin-top:10px"></div>';
+  h += '<div class="acts"><button class="btn" data-a="mesure">Noter une pesée</button></div></section>';
+
+  /* Composition */
+  const bl = bilans(S.body), b = bl[bl.length - 1], bp = bl[bl.length - 2], ta = serie(S.body, 't'), tl = ta[ta.length - 1], tp = ta[ta.length - 2], MG = Object.assign({}, MARGES, S.profile.marges || {});
+  h += '<section class="sec"><div class="sec-h"><h2>Composition</h2><button class="link" data-a="go" data-tab="corps" data-sub="suivi">Voir le suivi</button></div>';
+  if (b) {
+    const quand = bp ? 'depuis le ' + fmtJ(bp.d) : 'bilan du ' + fmtJ(b.d);
+    h += '<div class="tiles"><button class="tile" data-a="go" data-tab="corps" data-sub="bilans"><span class="lbl">Masse grasse</span><b class="num">' + nf(b.mg, 1) + '<small> kg</small></b><span class="sub num">' + (b.tg != null ? nf(b.tg, 1) + ' %' : '') + '</span>' + (bp ? deltaTxt(b.mg - bp.mg, 1, 'kg', 'bas', MG.mg) : '') + '</button>'
+      + '<button class="tile" data-a="go" data-tab="corps" data-sub="bilans"><span class="lbl">Muscle</span><b class="num">' + nf(b.mm, 1) + '<small> kg</small></b><span class="sub">' + quand + '</span>' + (bp ? deltaTxt(b.mm - bp.mm, 1, 'kg', 'haut', MG.mm) : '') + '</button>'
+      + '<button class="tile" data-a="' + (tl ? 'go' : 'mesure') + '" data-tab="corps"><span class="lbl">Tour de taille</span>' + (tl ? '<b class="num">' + nf(tl.v, 1) + '<small> cm</small></b><span class="sub">le ' + fmtJ(tl.d) + '</span>' + (tp ? deltaTxt(tl.v - tp.v, 1, 'cm', 'bas') : '') : '<b>à mesurer</b><span class="sub">au niveau du nombril</span>') + '</button></div>';
+  } else h += '<p class="empty">Ajoute ton premier bilan de composition corporelle pour suivre la graisse et le muscle séparément.</p><div class="acts"><button class="btn line" data-a="go" data-tab="corps" data-sub="bilans">Ajouter un bilan</button></div>';
+  h += '</section>';
+
+  const an = analyse(S, d), c = an.cartes[0];
+  h += '<section class="sec"><div class="sec-h"><h2>Coach</h2></div><div class="bulle"><button class="note" data-a="go" data-tab="coach"><span class="' + TON[c.ton][1] + '">' + ic(TON[c.ton][0]) + '</span><b>' + esc(c.titre) + '</b><p>' + esc(c.texte) + '</p></button></div></section>';
+  return h;
+};
+
+/* Type de jour (repos, Push, Pull) pour une date */
+ACTIONS.type = el => openSheet('type', { d: el.dataset.d });
+SHEETS.type = s => {
+  const cur = typeOf(s.d);
+  return { t: 'Quel jour est-ce ?', h: '<p class="sub" style="padding:8px 0">Les jours de séance, la cible monte de 200 kcal et la collation se place autour de l’entraînement.</p>'
+    + ['repos', 'push', 'pull'].map(t => '<button class="opt" data-a="type-set" data-t="' + t + '" aria-pressed="' + (cur === t) + '"><span class="row-m"><span class="row-t">' + (t === 'repos' ? 'Jour de repos' : 'Séance ' + TYPES_L[t]) + '</span><span class="sub num">' + nf(cibleJour(TG, t).k) + ' kcal</span></span>' + (cur === t ? ic('check') : '') + '</button>').join('') };
+};
+ACTIONS['type-set'] = el => { const d = SHEET.d, t = el.dataset.t; closeSheet(true); mutate('days/' + d, day => { day.type = t; }); };

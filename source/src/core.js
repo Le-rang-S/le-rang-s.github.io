@@ -1,0 +1,843 @@
+'use strict';
+/* =====================================================================
+   CŒUR : données (aliments, repas, exercices) et calculs.
+   Aucun accès à la page ici : tout se teste séparément.
+   ===================================================================== */
+
+const JOURS = ['lun', 'mar', 'mer', 'jeu', 'ven', 'sam', 'dim'];
+const JOURS_L = { lun: 'Lundi', mar: 'Mardi', mer: 'Mercredi', jeu: 'Jeudi', ven: 'Vendredi', sam: 'Samedi', dim: 'Dimanche' };
+const SLOTS = ['pdj', 'dej', 'col', 'din'];
+const SLOTS_L = { pdj: 'Petit-déjeuner', dej: 'Déjeuner', col: 'Collation', din: 'Dîner', extra: 'En plus' };
+const TYPES_L = { repos: 'Repos', push: 'Push', pull: 'Pull' };
+const RAYONS = [['fl', 'Fruits et légumes'], ['vi', 'Viandes et volailles'], ['fr', 'Frais et œufs'], ['fe', 'Féculents et pain'],
+  ['ep', 'Épicerie et conserves'], ['su', 'Surgelés'], ['co', 'Compléments'], ['pl', 'Placard à vérifier']];
+
+/* ---------- Outils ---------- */
+const r5 = x => Math.round(x / 5) * 5;
+const r10 = x => Math.round(x / 10) * 10;
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const norm = s => String(s || '').trim().toLowerCase();
+function nf(x, d) { d = d || 0; return Number(x).toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d }); }
+function sgn(x, d) { const v = +(+x).toFixed(d || 0); return (v > 0 ? '+' : v < 0 ? '−' : '') + nf(Math.abs(v), d || 0); }
+function isoOf(dt) { return dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0'); }
+function dateOf(iso) { const a = String(iso).split('-').map(Number); return new Date(a[0], a[1] - 1, a[2], 12); }
+function addDays(iso, n) { const d = dateOf(iso); d.setDate(d.getDate() + n); return isoOf(d); }
+function dayNum(iso) { const a = String(iso).split('-').map(Number); return Math.round(Date.UTC(a[0], a[1] - 1, a[2]) / 864e5); }
+function jourKey(iso) { return JOURS[(dateOf(iso).getDay() + 6) % 7]; }
+function mondayOf(iso) { return addDays(iso, -((dateOf(iso).getDay() + 6) % 7)); }
+
+/* =====================================================================
+   1. Aliments
+   Valeurs pour 100 g (ou 100 ml), moyennes de tables de composition.
+   u1 / uN : mesure ménagère (singulier, pluriel) ; ug : grammes par mesure.
+   m : 'f' fractions de mesure, 'n' pièces, 'c' cuillères.
+   liq : quantités en ml. sg : afficher aussi les grammes. half : demi-pièces admises.
+   pk : conditionnement courant [taille, singulier, pluriel]. pl : produit de placard.
+   ===================================================================== */
+const F = {};
+function al(id, n, r, k, p, g, l, u1, uN, ug, m, o) { F[id] = Object.assign({ id, n, r, k, p, g, l, u1, uN, ug, m }, o || {}); }
+
+al('poulet', 'Blanc de poulet', 'vi', 110, 23, 0, 1.8, 'blanc', 'blancs', 150, 'n', { sg: 1, half: 1 });
+al('dinde', 'Escalope de dinde', 'vi', 105, 23.5, 0, 1.2, 'escalope', 'escalopes', 150, 'n', { sg: 1, half: 1 });
+al('boeuf', 'Bœuf haché 5 % MG', 'vi', 125, 21, 0, 5, 'steak haché', 'steaks hachés', 125, 'n', { sg: 1, half: 1 });
+al('porc', 'Filet mignon de porc', 'vi', 120, 22, 0, 3.5, 'part', 'parts', 175, 'n', { sg: 1, half: 1 });
+al('jambon', 'Jambon blanc dégraissé', 'vi', 110, 20, 1, 3, 'tranche', 'tranches', 40, 'n');
+al('blancdinde', 'Blanc de dinde en tranches', 'vi', 105, 21, 1.5, 1.5, 'tranche', 'tranches', 30, 'n');
+
+al('oeuf', 'Œufs', 'fr', 143, 12.6, 0.7, 9.9, '', '', 55, 'n');
+al('skyr', 'Skyr nature', 'fr', 60, 10.5, 4, 0.2, 'pot', 'pots', 150, 'f', { sg: 1, pk: [150, 'pot', 'pots'] });
+al('lait', 'Lait demi-écrémé sans lactose', 'fr', 46, 3.3, 4.8, 1.5, 'verre', 'verres', 250, 'f', { liq: 1, pk: [1000, 'brique d’un litre', 'briques d’un litre'] });
+al('emmental', 'Emmental râpé', 'fr', 370, 27, 0, 29, 'poignée', 'poignées', 30, 'f', { sg: 1, pk: [200, 'sachet', 'sachets'] });
+al('mozza', 'Mozzarella', 'fr', 250, 18, 2, 19, 'boule', 'boules', 125, 'f', { pk: [125, 'boule', 'boules'] });
+al('feta', 'Feta', 'fr', 265, 14, 1, 22, 'bloc', 'blocs', 200, 'f', { sg: 1, pk: [200, 'bloc', 'blocs'] });
+al('parmesan', 'Parmesan râpé', 'fr', 400, 36, 0, 28, 'c. à soupe', 'c. à soupe', 7, 'c', { pl: 1 });
+al('creme', 'Crème légère 15 %', 'fr', 160, 2.5, 4, 15, 'c. à soupe', 'c. à soupe', 15, 'c', { pk: [200, 'briquette', 'briquettes'] });
+
+al('avoine', 'Flocons d’avoine', 'fe', 370, 13, 59, 7, 'c. à soupe', 'c. à soupe', 10, 'c', { sg: 1 });
+al('pain', 'Pain complet', 'fe', 250, 9, 44, 3, 'tranche', 'tranches', 40, 'n');
+al('riz', 'Riz basmati (cru)', 'fe', 350, 7.5, 77, 0.8, 'verre', 'verres', 180, 'f', { sg: 1 });
+al('pates', 'Pâtes complètes (crues)', 'fe', 350, 13, 66, 2.5, 'verre', 'verres', 80, 'f', { sg: 1 });
+al('semoule', 'Semoule de couscous (crue)', 'fe', 360, 12.5, 72, 1.5, 'verre', 'verres', 170, 'f', { sg: 1 });
+al('wrap', 'Tortillas de blé', 'fe', 300, 8, 50, 7, '', '', 60, 'n');
+al('painburger', 'Pain burger complet', 'fe', 270, 9.5, 46, 4.5, '', '', 75, 'n');
+al('galette', 'Galettes de riz', 'fe', 385, 8, 81, 3, '', '', 9, 'n', { pk: [120, 'paquet', 'paquets'] });
+
+al('lentilles', 'Lentilles corail (sèches)', 'ep', 340, 25, 50, 1.5, 'verre', 'verres', 180, 'f', { sg: 1 });
+al('haricotsr', 'Haricots rouges en boîte', 'ep', 110, 8, 15, 0.6, 'boîte', 'boîtes', 250, 'f', { sg: 1, pk: [250, 'boîte', 'boîtes'] });
+al('poischiches', 'Pois chiches en boîte', 'ep', 130, 7, 17, 2.5, 'boîte', 'boîtes', 240, 'f', { sg: 1, pk: [240, 'boîte', 'boîtes'] });
+al('tomconc', 'Tomates concassées', 'ep', 22, 1.1, 3.5, 0.2, 'boîte', 'boîtes', 400, 'f', { pk: [400, 'boîte', 'boîtes'] });
+al('coulis', 'Coulis de tomate', 'ep', 35, 1.5, 6, 0.3, 'verre', 'verres', 200, 'f', { sg: 1, pk: [500, 'brique', 'briques'] });
+al('coco', 'Lait de coco léger', 'ep', 75, 0.8, 2, 7, 'briquette', 'briquettes', 200, 'f', { liq: 1, pk: [200, 'briquette', 'briquettes'] });
+al('mais', 'Maïs doux', 'ep', 90, 3, 16, 1.5, 'petite boîte', 'petites boîtes', 140, 'f', { pk: [140, 'petite boîte', 'petites boîtes'] });
+al('huile', 'Huile d’olive', 'ep', 900, 0, 0, 100, 'c. à soupe', 'c. à soupe', 10, 'c', { pl: 1 });
+al('bcac', 'Beurre de cacahuète', 'ep', 625, 25, 13, 52, 'c. à soupe', 'c. à soupe', 15, 'c', { pl: 1 });
+al('amandes', 'Amandes ou noix', 'ep', 610, 20, 8, 54, 'poignée', 'poignées', 25, 'f', { sg: 1 });
+al('miel', 'Miel', 'ep', 304, 0.3, 82, 0, 'c. à café', 'c. à café', 7, 'c', { pl: 1 });
+al('choco', 'Chocolat noir 70 %', 'ep', 580, 9, 35, 43, 'carré', 'carrés', 10, 'n');
+al('pesto', 'Pesto', 'ep', 470, 5, 5, 47, 'c. à soupe', 'c. à soupe', 15, 'c', { pl: 1 });
+al('whey', 'Whey', 'co', 390, 78, 7, 6, 'dose', 'doses', 30, 'n', { sg: 1, pl: 1 });
+
+al('banane', 'Bananes', 'fl', 89, 1.1, 20, 0.3, '', '', 120, 'n');
+al('pomme', 'Pommes', 'fl', 52, 0.3, 12, 0.2, '', '', 150, 'n');
+al('clementine', 'Clémentines', 'fl', 47, 0.8, 10.5, 0.2, '', '', 70, 'n');
+al('brocoli', 'Brocoli', 'fl', 30, 3, 3, 0.4, 'poignée', 'poignées', 100, 'f', { sg: 1 });
+al('courgette', 'Courgettes', 'fl', 17, 1.2, 2.2, 0.3, '', '', 200, 'n', { half: 1 });
+al('poivron', 'Poivrons', 'fl', 27, 1, 5, 0.3, '', '', 150, 'n', { half: 1 });
+al('tomate', 'Tomates', 'fl', 18, 0.9, 3, 0.2, '', '', 120, 'n', { half: 1 });
+al('carotte', 'Carottes', 'fl', 36, 0.8, 7, 0.2, '', '', 80, 'n');
+al('oignon', 'Oignons', 'fl', 40, 1.1, 8, 0.1, '', '', 100, 'n', { half: 1 });
+al('salade', 'Salade verte', 'fl', 15, 1.3, 1.5, 0.2, 'poignée', 'poignées', 30, 'f', { pk: [200, 'sachet ou une salade', 'sachets ou salades'] });
+al('concombre', 'Concombre', 'fl', 12, 0.6, 2, 0.1, '', '', 300, 'n', { half: 1 });
+al('champignons', 'Champignons de Paris', 'fl', 22, 3, 1.5, 0.3, 'barquette', 'barquettes', 250, 'f', { sg: 1, pk: [250, 'barquette', 'barquettes'] });
+al('pdt', 'Pommes de terre', 'fl', 80, 2, 17, 0.1, '', '', 150, 'n', { sg: 1, half: 1 });
+
+al('fruitsrouges', 'Fruits rouges surgelés', 'su', 45, 1, 8, 0.4, 'poignée', 'poignées', 80, 'f', { sg: 1 });
+al('haricotsv', 'Haricots verts surgelés', 'su', 30, 2, 4, 0.2, 'poignée', 'poignées', 100, 'f', { sg: 1 });
+al('epinards', 'Épinards surgelés', 'su', 23, 2.9, 1.5, 0.4, 'poignée', 'poignées', 100, 'f', { sg: 1 });
+al('wok', 'Légumes pour wok surgelés', 'su', 35, 2, 5, 0.4, 'poignée', 'poignées', 100, 'f', { sg: 1 });
+
+/* Hors plan : estimations rapides pour le journal, par portion. [nom, kcal, protéines, glucides, lipides] */
+const HORS = [
+  ['Baguette (un quart)', 165, 5.5, 33, 0.8], ['Croissant', 250, 5, 27, 13], ['Pain au chocolat', 290, 5.5, 32, 15],
+  ['Gaufre de Liège', 400, 5.5, 50, 19], ['Frites (petit cornet)', 450, 5, 57, 22], ['Mayonnaise (1 c. à soupe)', 100, 0.2, 0.3, 11],
+  ['Pizza (une demie)', 500, 22, 62, 18], ['Burger de fast-food', 520, 27, 42, 26], ['Dürüm au poulet', 750, 40, 75, 30],
+  ['Pâtes carbonara (assiette)', 750, 28, 85, 32], ['Lasagnes (portion)', 520, 28, 45, 24], ['Sandwich garni (demi-baguette)', 480, 22, 55, 18],
+  ['Bière pils (25 cl)', 105, 1, 8, 0], ['Bière spéciale (33 cl)', 230, 2, 15, 0], ['Vin (un verre)', 90, 0.1, 1, 0],
+  ['Soda (33 cl)', 140, 0, 35, 0], ['Jus d’orange (20 cl)', 90, 1.4, 20, 0.2], ['Chips (une poignée)', 160, 2, 15, 10],
+  ['Glace (2 boules)', 200, 3.5, 24, 10], ['Chocolat au lait (2 carrés)', 108, 1.5, 11.5, 6.2], ['Biscuits (2 pièces)', 120, 1.5, 17, 5],
+  ['Fromage (une portion)', 110, 7.5, 0, 9], ['Yaourt aux fruits', 115, 4, 17, 3], ['Barre protéinée', 200, 20, 18, 6],
+  ['Cacahuètes salées (une poignée)', 180, 7.5, 3, 15], ['Compote sans sucre ajouté', 55, 0.3, 12, 0.2],
+];
+
+/* =====================================================================
+   2. Repas
+   s : créneaux possibles (pdj, dej, col, cols = collation des jours de séance, din).
+   ing : [aliment, grammes, 1 si c'est le féculent qui s'ajuste à la cible du jour].
+   ===================================================================== */
+const MEALS = [];
+function repas(id, s, n, t, tags, ing, st, steps, tip) { MEALS.push({ id, s, n, t, tags, ing, st: st || [], steps, tip: tip || '' }); }
+
+/* Petits-déjeuners */
+repas('b1', ['pdj'], 'Porridge protéiné à la banane', 5, ['rapide'],
+  [['avoine', 40, 1], ['lait', 200], ['whey', 30], ['banane', 120], ['amandes', 12.5]], ['cannelle'],
+  ['Chauffe les flocons avec le lait 2 min au micro-ondes (ou 4 min à la casserole) en remuant.',
+    'Hors du feu, ajoute la whey et mélange bien. Un trait de lait si c’est trop épais.',
+    'Ajoute la banane en rondelles, les amandes et une pincée de cannelle.'],
+  'Sans whey : mange un pot de skyr à côté.');
+repas('b2', ['pdj'], 'Tartines aux œufs brouillés', 8, ['rapide'],
+  [['pain', 80, 1], ['oeuf', 110], ['jambon', 80], ['tomate', 120]], [],
+  ['Fais griller le pain.', 'Bats les œufs et cuis-les 2 min à feu doux dans une poêle antiadhésive, en remuant.',
+    'Sers sur les tartines avec le jambon et la tomate en tranches.']);
+repas('b3', ['pdj'], 'Bol de skyr, flocons et fruits rouges', 3, ['rapide'],
+  [['skyr', 300], ['avoine', 40, 1], ['fruitsrouges', 80], ['amandes', 12.5], ['miel', 7]], [],
+  ['Verse le skyr dans un bol.', 'Ajoute les flocons, les fruits rouges (décongelés la veille ou 30 s au micro-ondes) et les amandes.',
+    'Termine par le miel.']);
+repas('b4', ['pdj'], 'Pancakes banane-avoine', 10, ['famille'],
+  [['banane', 120], ['oeuf', 110], ['avoine', 40, 1], ['skyr', 150], ['miel', 7]], [],
+  ['Écrase la banane, mélange avec les œufs et les flocons (mixés si tu veux une pâte lisse).',
+    'Cuis 4 petits pancakes, 1 à 2 min par face, dans une poêle antiadhésive.', 'Sers avec le skyr et le miel.'],
+  'La pâte se double facilement pour toute la famille.');
+repas('b5', ['pdj'], 'Shake whey-banane et tartine', 2, ['rapide', 'à emporter'],
+  [['lait', 300], ['whey', 30], ['banane', 120], ['pain', 40, 1]], [],
+  ['Mixe le lait, la whey et la banane.', 'Mange la tartine grillée à côté.']);
+repas('b6', ['pdj'], 'Omelette jambon-fromage', 8, ['rapide'],
+  [['oeuf', 110], ['jambon', 80], ['emmental', 15], ['pain', 80, 1]], [],
+  ['Bats les œufs et verse-les dans une poêle chaude.', 'Ajoute le jambon en lanières et le fromage, replie quand l’omelette est prise.',
+    'Sers avec le pain grillé.']);
+repas('b7', ['pdj'], 'Overnight oats chocolat-cacahuète', 3, ['à préparer la veille', 'à emporter'],
+  [['avoine', 40, 1], ['lait', 200], ['whey', 30], ['bcac', 15]], ['cacao non sucré'],
+  ['La veille, mélange dans un bocal les flocons, le lait, la whey et une cuillère à café de cacao non sucré.',
+    'Laisse au frigo toute la nuit.', 'Le matin, ajoute le beurre de cacahuète. Ça se mange froid, même en route.']);
+
+/* Déjeuners */
+repas('l1', ['dej', 'din'], 'Bowl poulet, riz et brocoli', 15, ['se garde 2 jours', 'à emporter'],
+  [['poulet', 150], ['riz', 90, 1], ['brocoli', 200], ['huile', 10]], ['sauce soja'],
+  ['Lance le riz (10 min dans l’eau bouillante).', 'Coupe le poulet en dés et fais-le dorer 6 à 8 min dans l’huile.',
+    'Cuis le brocoli 5 min à la vapeur ou au micro-ondes.', 'Assemble et arrose d’un trait de sauce soja.'],
+  'Double les quantités : le bowl se garde 2 jours au frigo.');
+repas('l2', ['dej'], 'Wraps poulet-crudités', 10, ['rapide', 'à emporter'],
+  [['wrap', 120], ['poulet', 120], ['salade', 30], ['tomate', 120], ['skyr', 50], ['emmental', 20]], ['paprika'],
+  ['Fais dorer le poulet en lanières 6 min, ou utilise un reste de poulet cuit.',
+    'Tartine les tortillas de skyr assaisonné (sel, poivre, paprika).', 'Garnis de poulet, salade, tomate et fromage, puis roule.'],
+  'Pour le bureau : prépare-les le matin, emballés serrés dans du papier.');
+repas('l3', ['dej'], 'Salade poulet, feta et pois chiches', 10, ['rapide', 'à emporter'],
+  [['poulet', 120], ['feta', 40], ['poischiches', 120], ['salade', 60], ['tomate', 120], ['concombre', 150], ['huile', 10], ['pain', 40, 1]], ['vinaigre', 'moutarde'],
+  ['Fais dorer le poulet en dés 6 min, ou utilise un reste.', 'Rince les pois chiches, coupe la tomate et le concombre.',
+    'Mélange le tout avec la salade et la feta émiettée.', 'Assaisonne : huile d’olive, vinaigre, moutarde. Sers avec le pain.']);
+repas('l4', ['dej'], 'Sandwichs jambon-œuf et skyr', 5, ['rapide', 'à emporter'],
+  [['pain', 120, 1], ['jambon', 80], ['oeuf', 110], ['tomate', 120], ['salade', 30], ['skyr', 150]], ['moutarde'],
+  ['Cuis les œufs durs 9 min (ça se fait la veille).', 'Monte les sandwichs : pain, jambon, œuf en rondelles, tomate, salade, un peu de moutarde.',
+    'Skyr en dessert.']);
+repas('l5', ['dej', 'din'], 'Pâtes au poulet et pesto', 15, ['famille'],
+  [['pates', 80, 1], ['poulet', 130], ['pesto', 15], ['courgette', 200], ['parmesan', 7], ['tomate', 120], ['huile', 5]], [],
+  ['Cuis les pâtes.', 'Pendant ce temps, fais revenir le poulet en dés et la courgette en demi-rondelles 8 min dans l’huile.',
+    'Mélange avec les pâtes égouttées, le pesto et la tomate en dés. Parmesan au-dessus.']);
+repas('l6', ['dej', 'din'], 'Omelette aux champignons, pommes de terre et salade', 15, ['sans viande rouge'],
+  [['oeuf', 165], ['jambon', 40], ['champignons', 125], ['pdt', 300, 1], ['salade', 60], ['huile', 5]], [],
+  ['Cuis les pommes de terre en cubes 8 min au micro-ondes avec un fond d’eau (ou 15 min à l’eau).',
+    'Fais revenir les champignons émincés, ajoute les œufs battus et le jambon en dés.', 'Sers avec les pommes de terre et la salade.']);
+repas('l8', ['dej', 'din'], 'Burrito bowl bœuf et haricots rouges', 15, ['se garde 2 jours'],
+  [['boeuf', 125], ['riz', 60, 1], ['haricotsr', 125], ['mais', 70], ['tomate', 120], ['skyr', 50], ['huile', 5]], ['paprika', 'cumin'],
+  ['Lance le riz.', 'Fais revenir le bœuf dans l’huile avec paprika et cumin, ajoute les haricots rincés et le maïs 3 min.',
+    'Sers sur le riz avec la tomate en dés et une cuillère de skyr.']);
+repas('l9', ['dej', 'din'], 'Couscous express poulet et légumes', 12, ['rapide', 'famille'],
+  [['semoule', 57, 1], ['poulet', 130], ['courgette', 200], ['carotte', 80], ['poischiches', 80], ['huile', 10]], ['ras el hanout ou cumin', 'bouillon'],
+  ['Fais revenir le poulet en dés, la carotte et la courgette en petits cubes 8 min dans l’huile avec les épices.',
+    'Ajoute les pois chiches et un demi-verre de bouillon, laisse 3 min.',
+    'Verse la même hauteur d’eau bouillante sur la semoule, couvre 5 min, égrène.']);
+repas('l10', ['dej'], 'Croque-madame, salade et skyr', 10, ['famille'],
+  [['pain', 80, 1], ['jambon', 80], ['emmental', 30], ['oeuf', 55], ['salade', 60], ['tomate', 120], ['skyr', 150], ['pomme', 150]], [],
+  ['Monte le croque : pain, jambon, fromage, pain. Fais-le dorer à la poêle ou à l’appareil à croques.',
+    'Cuis l’œuf au plat et pose-le dessus.', 'Sers avec la salade et la tomate. Skyr et pomme en dessert.']);
+
+/* Dîners */
+repas('d1', ['din', 'dej'], 'Chili con carne et riz', 25, ['famille', 'se congèle'],
+  [['boeuf', 125], ['haricotsr', 125], ['tomconc', 200], ['oignon', 50], ['poivron', 75], ['riz', 60, 1], ['huile', 10]], ['paprika', 'cumin'],
+  ['Fais revenir l’oignon et le poivron émincés dans l’huile, ajoute le bœuf et les épices.',
+    'Verse les tomates concassées et les haricots rincés, laisse mijoter 15 min.', 'Sers avec le riz.'],
+  'Prévois une portion de plus : elle fait le déjeuner du lendemain.');
+repas('d2', ['din', 'dej'], 'Poulet curry coco, riz et haricots verts', 20, ['famille'],
+  [['poulet', 150], ['coco', 100], ['oignon', 50], ['haricotsv', 200], ['riz', 90, 1], ['huile', 5]], ['curry'],
+  ['Lance le riz.', 'Fais revenir l’oignon puis le poulet en dés dans l’huile, ajoute une cuillère à soupe de curry.',
+    'Verse le lait de coco et laisse 8 min à feu doux.', 'Cuis les haricots verts 6 min à l’eau ou à la vapeur.']);
+repas('d3', ['din', 'dej'], 'Pâtes bolognaise maison', 20, ['famille', 'se congèle'],
+  [['pates', 80, 1], ['boeuf', 125], ['coulis', 150], ['oignon', 50], ['carotte', 80], ['parmesan', 14], ['huile', 5], ['salade', 60]], ['herbes de Provence'],
+  ['Fais revenir l’oignon et la carotte râpée dans l’huile, ajoute le bœuf.', 'Verse le coulis et les herbes, laisse mijoter 10 min.',
+    'Cuis les pâtes, mélange avec la sauce, parmesan au-dessus. Salade à côté.']);
+repas('d4', ['din'], 'Fajitas de poulet', 20, ['famille'],
+  [['wrap', 120], ['poulet', 150], ['poivron', 150], ['oignon', 100], ['skyr', 50], ['emmental', 20], ['huile', 5], ['salade', 30]], ['paprika', 'cumin'],
+  ['Fais revenir l’oignon et le poivron en lanières 5 min dans l’huile.', 'Ajoute le poulet en lanières et les épices, 7 min.',
+    'Réchauffe les tortillas, garnis, ajoute skyr, fromage et salade.'],
+  'Chacun garnit la sienne à table.');
+repas('d5', ['din'], 'Burger maison et potatoes au four', 30, ['famille', 'plaisir'],
+  [['painburger', 75], ['boeuf', 125], ['emmental', 20], ['tomate', 60], ['salade', 30], ['pdt', 225, 1], ['huile', 5], ['oignon', 30]], ['paprika'],
+  ['Coupe les pommes de terre en quartiers, mélange avec l’huile et le paprika, enfourne 25 min à 210 °C.',
+    'Cuis le steak 3 min par face et pose le fromage dessus en fin de cuisson.',
+    'Monte le burger : pain grillé, salade, tomate, oignon, steak.']);
+repas('d6', ['din'], 'Filet mignon à la moutarde, pommes de terre et haricots verts', 25, ['famille'],
+  [['porc', 175], ['creme', 30], ['pdt', 300, 1], ['haricotsv', 200], ['huile', 5], ['oignon', 50]], ['moutarde'],
+  ['Cuis les pommes de terre à l’eau 15 min et les haricots verts 6 min.',
+    'Fais dorer le filet mignon en médaillons 3 min par face dans l’huile avec l’oignon.',
+    'Ajoute la crème et une cuillère à soupe de moutarde, laisse 2 min.']);
+repas('d7', ['din', 'dej'], 'Wok de dinde aux légumes et riz', 15, ['rapide'],
+  [['dinde', 150], ['wok', 300], ['riz', 90, 1], ['huile', 10], ['amandes', 12.5]], ['sauce soja', 'ail'],
+  ['Lance le riz.', 'Saisis la dinde en lanières 4 min dans l’huile bien chaude.',
+    'Ajoute les légumes surgelés, 6 min à feu vif, puis la sauce soja. Parsème d’amandes ou de noix concassées.']);
+repas('d8', ['din', 'dej'], 'Dahl de lentilles corail et riz', 25, ['sans viande', 'économique', 'se congèle'],
+  [['lentilles', 90], ['coco', 100], ['tomconc', 200], ['oignon', 50], ['epinards', 100], ['riz', 45, 1], ['huile', 10], ['skyr', 150]], ['curry', 'ail'],
+  ['Fais revenir l’oignon dans l’huile avec le curry.',
+    'Ajoute les lentilles rincées, les tomates, le lait de coco et un verre d’eau. Laisse 15 min.',
+    'Ajoute les épinards 3 min avant la fin. Sers avec le riz, skyr en dessert.']);
+repas('d9', ['din', 'dej'], 'Gratin de pâtes poulet-brocoli', 25, ['famille'],
+  [['pates', 80, 1], ['poulet', 130], ['brocoli', 200], ['creme', 45], ['emmental', 30]], [],
+  ['Cuis les pâtes et ajoute le brocoli dans la casserole 4 min avant la fin.', 'Fais dorer le poulet en dés.',
+    'Mélange le tout avec la crème dans un plat, fromage au-dessus, 10 min sous le gril.']);
+repas('d10', ['din'], 'Pizzas tortilla jambon-champignons', 12, ['rapide', 'famille', 'plaisir'],
+  [['wrap', 120], ['coulis', 80], ['mozza', 62.5], ['jambon', 120], ['champignons', 125], ['salade', 60], ['huile', 5]], ['origan'],
+  ['Étale le coulis sur les tortillas, ajoute jambon, champignons émincés, mozzarella et origan.', 'Enfourne 8 min à 220 °C.',
+    'Sers avec la salade assaisonnée.']);
+repas('d11', ['din', 'dej'], 'Poulet rôti, pommes de terre et carottes au four', 40, ['famille', 'une seule plaque'],
+  [['poulet', 160], ['pdt', 300, 1], ['carotte', 160], ['oignon', 100], ['huile', 10]], ['herbes de Provence', 'paprika'],
+  ['Coupe pommes de terre, carottes et oignon en morceaux, mélange avec l’huile et les herbes sur une plaque.',
+    'Pose le poulet assaisonné au milieu.', 'Enfourne 30 min à 200 °C, en retournant à mi-cuisson.'],
+  '10 min de préparation, le four fait le reste. Avec un poulet entier pour la famille, garde le blanc pour toi.');
+repas('d14', ['din', 'dej'], 'Boulettes de bœuf à la tomate, semoule et courgettes', 25, ['famille'],
+  [['boeuf', 150], ['coulis', 150], ['semoule', 85, 1], ['courgette', 200], ['oignon', 50], ['huile', 5], ['parmesan', 7]], ['herbes de Provence'],
+  ['Forme des boulettes avec le bœuf, l’oignon haché, du sel et du poivre.',
+    'Fais-les dorer dans l’huile, ajoute le coulis et la courgette en dés, couvre 12 min.',
+    'Prépare la semoule : même hauteur d’eau bouillante, 5 min à couvert.']);
+
+/* Collations des jours de repos */
+repas('s1', ['col'], 'Skyr, fruits rouges et amandes', 2, ['rapide'], [['skyr', 150], ['fruitsrouges', 80], ['amandes', 25]], [],
+  ['Mélange le tout dans un bol.']);
+repas('s2', ['col'], 'Shake whey au lait', 1, ['rapide', 'à emporter'], [['whey', 30], ['lait', 250]], [],
+  ['Secoue la whey avec le lait bien froid.']);
+repas('s3', ['col'], 'Pomme, beurre de cacahuète et skyr', 2, ['rapide'], [['pomme', 150], ['bcac', 15], ['skyr', 150]], [],
+  ['Coupe la pomme en quartiers et trempe-les dans le beurre de cacahuète. Skyr à côté.']);
+repas('s4', ['col'], 'Galettes de riz, blanc de dinde et amandes', 3, ['rapide', 'à emporter'], [['galette', 27], ['blancdinde', 90], ['tomate', 120], ['amandes', 12.5]], [],
+  ['Pose une tranche de dinde et une rondelle de tomate sur chaque galette. Les amandes à côté.']);
+repas('s5', ['col'], 'Œufs durs et clémentines', 2, ['à emporter'], [['oeuf', 110], ['clementine', 140]], [],
+  ['Cuis les œufs 9 min (plusieurs à la fois, ils se gardent 4 jours au frigo).']);
+repas('s6', ['col'], 'Skyr et chocolat noir', 1, ['rapide', 'plaisir'], [['skyr', 150], ['choco', 20], ['clementine', 70]], [],
+  ['Deux carrés de chocolat noir avec le skyr, une clémentine pour finir.']);
+
+/* Collations des jours de séance : une partie avant (glucides), le reste après (protéines) */
+repas('x1', ['cols'], 'Banane avant, shake whey-avoine après', 3, ['autour de la séance'],
+  [['banane', 120], ['whey', 30], ['lait', 300], ['avoine', 30, 1]], [],
+  ['Banane 30 à 45 min avant la séance.', 'Après : mixe la whey, le lait et les flocons.']);
+repas('x2', ['cols'], 'Tartines miel-cacahuète avant, whey après', 3, ['autour de la séance'],
+  [['pain', 80, 1], ['bcac', 15], ['miel', 7], ['whey', 30]], [],
+  ['Tartines 45 min avant la séance.', 'Après : whey dans un grand verre d’eau.']);
+repas('x3', ['cols'], 'Bol de skyr, banane et flocons', 2, ['autour de la séance'],
+  [['skyr', 300], ['banane', 120], ['avoine', 30, 1], ['miel', 7]], [],
+  ['Une moitié 45 min avant la séance, l’autre dans l’heure qui suit. Ou tout après si tu t’entraînes à jeun.']);
+
+const MEAL = {};
+for (const m of MEALS) MEAL[m.id] = m;
+
+/* Semaine type : les déjeuners du mardi, du jeudi et du vendredi sont les restes du dîner de la veille. */
+const SEMAINE = {
+  lun: { pdj: 'b1', dej: 'l1', col: 's1', cols: 'x1', din: 'd1' },
+  mar: { pdj: 'b2', dej: 'd1', col: 's3', cols: 'x2', din: 'd7' },
+  mer: { pdj: 'b3', dej: 'l4', col: 's4', cols: 'x3', din: 'd3' },
+  jeu: { pdj: 'b5', dej: 'd3', col: 's5', cols: 'x1', din: 'd2' },
+  ven: { pdj: 'b7', dej: 'd2', col: 's2', cols: 'x2', din: 'd4' },
+  sam: { pdj: 'b4', dej: 'l10', col: 's6', cols: 'x1', din: 'd5' },
+  dim: { pdj: 'b6', dej: 'd11', col: 's1', cols: 'x3', din: 'd8' },
+};
+
+/* =====================================================================
+   3. Quantités ménagères
+   ===================================================================== */
+const FRACS = (() => { const s = new Set(); for (let k = 1; k <= 24; k++) { s.add(+(k / 4).toFixed(2)); s.add(+(k / 3).toFixed(2)); } return [...s].sort((a, b) => a - b); })();
+const GLYPH = { 25: '¼', 33: '⅓', 50: '½', 67: '⅔', 75: '¾' };
+
+/* Fraction lisible la plus proche de n (¼, ⅓, ½, ⅔, ¾ et entiers), ou null si rien n'est assez proche. */
+function fracText(n, tol) {
+  let best = null, bd = 9;
+  for (const f of FRACS) { const d = Math.abs(f - n); if (d < bd) { bd = d; best = f; } }
+  if (best == null || bd > (tol == null ? 0.09 : tol)) return null;
+  const w = Math.floor(best + 0.001), rest = Math.round((best - w) * 100);
+  const g = GLYPH[rest] || '';
+  return { v: best, t: (w ? String(w) : '') + (w && g ? ' ' : '') + g || '0' };
+}
+function grText(q) { const g = q >= 30 ? r5(q) : Math.round(q); return g >= 1000 ? nf(g / 1000, 1) + ' kg' : nf(g) + ' g'; }
+function clText(q) { return q >= 1000 ? nf(q / 1000, 1) + ' L' : nf(Math.round(q / 10)) + ' cl'; }
+
+/* « ½ verre (90 g) », « 2 tranches », « 1 c. à soupe », « 130 g » */
+function qtyText(id, q) {
+  const f = F[id];
+  const poids = f.liq ? clText(q) : grText(q);
+  const fr = fracText(q / f.ug);
+  if (!fr) return poids;
+  const unite = f.u1 ? ' ' + (fr.v >= 2 ? f.uN : f.u1) : '';
+  return fr.t + unite + (f.sg || f.liq ? ' (' + poids + ')' : '');
+}
+
+/* Crans possibles pour un aliment qui s'ajuste (en grammes). */
+function crans(id) {
+  const f = F[id];
+  if (f.m === 'f') return FRACS.map(x => x * f.ug);
+  const pas = f.half ? 0.5 : 1;
+  return Array.from({ length: 24 }, (_, i) => (i + 1) * pas * f.ug);
+}
+function cranProche(id, q, lo, hi) {
+  let best = null, bd = 1e9;
+  for (const c of crans(id)) { if (c < lo - 0.5 || c > hi + 0.5) continue; const d = Math.abs(c - q); if (d < bd) { bd = d; best = c; } }
+  return best == null ? q : best;
+}
+
+function macros(ings) {
+  const t = { k: 0, p: 0, g: 0, l: 0 };
+  for (const i of ings) { const f = F[i.f || i[0]], q = (i.q != null ? i.q : i[1]) / 100; t.k += f.k * q; t.p += f.p * q; t.g += f.g * q; t.l += f.l * q; }
+  return t;
+}
+function macrosRepas(id) { return macros(MEAL[id].ing); }
+
+/* =====================================================================
+   4. Menus du jour, ajustés à la cible
+   ===================================================================== */
+function idsDuJour(plan, jour, type) {
+  const d = Object.assign({}, SEMAINE[jour], plan && plan.sem && plan.sem[jour]);
+  return { pdj: d.pdj, dej: d.dej, col: type && type !== 'repos' ? d.cols : d.col, din: d.din };
+}
+
+/* Construit les 4 repas d'un jour. Les féculents marqués s'ajustent par crans ménagers
+   (¼ de verre, une tranche, une demi-pomme de terre) pour approcher la cible en kcal. */
+function buildDay(plan, jour, type, cible) {
+  const ids = idsDuJour(plan, jour, type), slots = {}, leviers = [];
+  let fixe = 0;
+  for (const s of SLOTS) {
+    const m = MEAL[ids[s]]; if (!m) continue;
+    const ing = m.ing.map(x => ({ f: x[0], q: x[1], base: x[1], lv: !!x[2] }));
+    slots[s] = { id: m.id, meal: m, ing };
+    for (const i of ing) { if (i.lv) leviers.push(i); else fixe += F[i.f].k * i.q / 100; }
+  }
+  const kcalLev = () => leviers.reduce((a, i) => a + F[i.f].k * i.q / 100, 0);
+  if (cible && leviers.length) {
+    const base = kcalLev();
+    const ech = clamp((cible - fixe) / base, 0.5, 1.8);
+    for (const i of leviers) i.q = cranProche(i.f, i.base * ech, i.base * 0.5, i.base * 1.8);
+    for (let n = 0; n < 10; n++) {                       // affinage : un cran à la fois tant que l'écart diminue
+      const ecart = cible - fixe - kcalLev();
+      if (Math.abs(ecart) < 25) break;
+      let mieux = null;
+      for (const i of leviers) {
+        const cs = crans(i.f); let idx = 0, bd = 1e9;
+        cs.forEach((c, j) => { const d = Math.abs(c - i.q); if (d < bd) { bd = d; idx = j; } });
+        const j = idx + (ecart > 0 ? 1 : -1); if (j < 0 || j >= cs.length) continue;
+        const q2 = cs[j]; if (q2 < i.base * 0.5 - 0.5 || q2 > i.base * 1.8 + 0.5) continue;
+        const reste = Math.abs(ecart - F[i.f].k * (q2 - i.q) / 100);
+        if (reste < Math.abs(ecart) - 5 && (!mieux || reste < mieux.reste)) mieux = { i, q2, reste };
+      }
+      if (!mieux) break;
+      mieux.i.q = mieux.q2;
+    }
+  }
+  const tot = { k: 0, p: 0, g: 0, l: 0 };
+  for (const s of SLOTS) { if (!slots[s]) continue; const t = macros(slots[s].ing); slots[s].tot = t; for (const x in tot) tot[x] += t[x]; }
+  return { jour, type: type || 'repos', slots, tot, cible };
+}
+
+/* Repas équivalents pour un créneau, du plus proche au plus éloigné (énergie et protéines). */
+function alternatives(creneau, idActuel) {
+  const ref = idActuel && MEAL[idActuel] ? macrosRepas(idActuel) : null;
+  return MEALS.filter(m => m.s.includes(creneau)).map(m => { const t = macrosRepas(m.id); return { m, t, ecart: ref ? Math.abs(t.k - ref.k) + 6 * Math.abs(t.p - ref.p) : 0 }; })
+    .sort((a, b) => a.ecart - b.ecart);
+}
+
+/* Tire une nouvelle semaine : pas deux fois le même plat, des restes au déjeuner un jour sur deux environ. */
+function nouvelleSemaine(rnd) {
+  rnd = rnd || Math.random;
+  const pick = (pool, deja) => { const libres = pool.filter(m => !deja.has(m.id)); const src = libres.length ? libres : pool; return src[Math.floor(rnd() * src.length)]; };
+  const par = c => MEALS.filter(m => m.s[0] === c || (c === 'dej' && m.s[0] === 'dej'));
+  const pdj = par('pdj'), dej = par('dej'), col = par('col'), cols = par('cols'), din = MEALS.filter(m => m.s[0] === 'din');
+  const sem = {}, vu = { pdj: new Set(), dej: new Set(), col: new Set(), cols: new Set(), din: new Set() };
+  let hier = null;
+  JOURS.forEach((j, n) => {
+    const d = {};
+    let m = pick(pdj, vu.pdj); vu.pdj.add(m.id); if (vu.pdj.size >= pdj.length) vu.pdj.clear(); d.pdj = m.id;
+    if (hier && MEAL[hier].s.includes('dej') && n % 2 === 1) d.dej = hier;
+    else { m = pick(dej, vu.dej); vu.dej.add(m.id); d.dej = m.id; }
+    m = pick(col, vu.col); vu.col.add(m.id); if (vu.col.size >= col.length) vu.col.clear(); d.col = m.id;
+    m = pick(cols, vu.cols); vu.cols.add(m.id); if (vu.cols.size >= cols.length) vu.cols.clear(); d.cols = m.id;
+    m = pick(din, vu.din); vu.din.add(m.id); d.din = m.id; hier = m.id;
+    sem[j] = d;
+  });
+  return sem;
+}
+
+/* =====================================================================
+   5. Liste de courses
+   ===================================================================== */
+function achatText(id, q) {
+  const f = F[id];
+  if (f.pl) { const n = Math.max(1, Math.ceil(q / f.ug)); return n + ' ' + (n >= 2 ? f.uN : f.u1); }
+  if (f.pk) { const n = Math.max(1, Math.ceil(q / f.pk[0] - 0.05)); return n + ' ' + (n >= 2 ? f.pk[2] : f.pk[1]); }
+  if (f.liq) return clText(Math.ceil(q / 50) * 50);
+  if (f.m === 'n') {
+    const n = Math.max(1, Math.ceil(q / f.ug - 0.05));
+    return n + (f.u1 ? ' ' + (n >= 2 ? f.uN : f.u1) : '') + (f.sg ? ' (environ ' + grText(Math.ceil(q / 50) * 50) + ')' : '');
+  }
+  return 'environ ' + grText(Math.ceil(q / 50) * 50);
+}
+
+function courses(plan, profile, T) {
+  const sommes = {}, placard = new Set();
+  const fam = Math.max(1, (profile && profile.famille) || 1);
+  for (const j of JOURS) {
+    const type = (profile && profile.jours && profile.jours[j]) || 'repos';
+    const jour = buildDay(plan, j, type, T ? (type === 'repos' ? T.repos : T.sport) : null);
+    for (const s of SLOTS) {
+      const sl = jour.slots[s]; if (!sl) continue;
+      const mult = s === 'din' ? fam : 1;
+      for (const i of sl.ing) sommes[i.f] = (sommes[i.f] || 0) + i.q * mult;
+      for (const x of sl.meal.st) placard.add(x);
+    }
+  }
+  const rayons = RAYONS.map(r => ({ id: r[0], nom: r[1], items: [] }));
+  const par = {}; rayons.forEach(r => { par[r.id] = r; });
+  for (const id of Object.keys(sommes)) { const f = F[id]; par[f.pl ? 'pl' : f.r].items.push({ id, n: f.n, q: achatText(id, sommes[id]), g: sommes[id] }); }
+  for (const x of [...placard].sort()) par.pl.items.push({ id: 'st:' + x, n: x.charAt(0).toUpperCase() + x.slice(1), q: '' });
+  rayons.forEach(r => r.items.sort((a, b) => a.n.localeCompare(b.n, 'fr')));
+  return rayons.filter(r => r.items.length);
+}
+
+/* =====================================================================
+   6. Corps : mesures, bilans, cibles
+   ===================================================================== */
+function mesures(body) { return Object.keys((body && body.m) || {}).sort().map(d => Object.assign({ d }, body.m[d])); }
+function bilans(body) { return Object.keys((body && body.b) || {}).sort().map(d => Object.assign({ d }, body.b[d])); }
+function serie(body, champ) { return mesures(body).filter(x => x[champ] != null).map(x => ({ d: x.d, v: x[champ] })); }
+function latestWeight(body) { const a = serie(body, 'p'); return a.length ? a[a.length - 1] : null; }
+function latestBilan(body) { const a = bilans(body); return a.length ? a[a.length - 1] : null; }
+
+const RYTHMES = { maintien: [0, 'Maintien'], doux: [0.10, 'Doux'], progressif: [0.17, 'Progressif'], soutenu: [0.22, 'Soutenu'], date: [null, 'Selon ma date d’objectif'] };
+const ACTIVITES = { assis: [1.25, 'Surtout assis'], debout: [1.4, 'Souvent debout ou en déplacement'], physique: [1.55, 'Travail physique'] };
+const MARGES = { poids: 0.5, mg: 1.0, tg: 1.0, mm: 1.0, tronc: 1.0, bras: 0.3, jambes: 0.6, visc: 1, taille: 1.0 };
+
+/* Plan daté : une ligne droite du point de départ (date, poids) jusqu'à l'objectif (date, poids).
+   Le point de départ est fixé quand l'objectif est enregistré, pour que les cibles ne bougent pas chaque jour. */
+function planObjectif(profile, body) {
+  const o = (profile && profile.obj) || {};
+  if (!o.poids || !/^\d{4}-\d{2}-\d{2}$/.test(o.date || '')) return null;
+  const a = serie(body, 'p');
+  const de = o.de && o.de.d && o.de.v ? o.de : ((profile.depart && a.find(x => x.d >= profile.depart)) || a[0]);
+  if (!de) return null;
+  const jours = dayNum(o.date) - dayNum(de.d);
+  if (jours < 7) return null;
+  const kg = de.v - o.poids;
+  return { de: { d: de.d, v: de.v }, fin: o.date, cible: o.poids, jours, kg, parSemaine: kg / (jours / 7) };
+}
+/* Poids prévu par le plan un jour donné. */
+function poidsPlan(plan, iso) { return plan.de.v - plan.kg * clamp((dayNum(iso) - dayNum(plan.de.d)) / plan.jours, 0, 1); }
+/* Rythme le plus rapide que l'application accepte : 25 % de déficit et 1 % du poids par semaine, en kcal par jour. */
+function deficitMax(tdee, poids) { return Math.min(tdee * 0.25, 0.01 * poids * 7700 / 7); }
+
+/* Cibles du moment. Garde-fous : jamais sous le métabolisme de base (formule de Mifflin-St Jeor),
+   jamais plus de 25 % de déficit, pas de déficit si l'IMC est déjà bas. */
+function computeTargets(profile, body, today) {
+  const p = profile || {};
+  const lw = latestWeight(body), lb = latestBilan(body);
+  const poids = lw ? lw.v : (lb ? lb.poids : null);
+  if (!poids || !p.taille) return null;
+  const age = clamp(dateOf(today).getFullYear() - (p.naissance || 1990), 14, 100);
+  const bmrM = 10 * poids + 6.25 * p.taille - 5 * age + (p.sexe === 'f' ? -161 : 5);
+  const lbm = lb && lb.mg != null && lb.poids ? lb.poids - lb.mg : null;
+  let bmr = bmrM, src = 'formule de Mifflin-St Jeor';
+  if (lb && lb.bmr) { bmr = (bmrM + lb.bmr) / 2; src = 'moyenne entre la formule de Mifflin-St Jeor et la mesure Tanita'; }
+  else if (lbm) { bmr = (bmrM + 370 + 21.6 * lbm) / 2; src = 'moyenne des formules de Mifflin-St Jeor et de Katch-McArdle'; }
+  const seances = Object.values(p.jours || {}).filter(t => t && t !== 'repos').length;
+  const fact = Math.min(1.9, (ACTIVITES[p.activite] || ACTIVITES.assis)[0] + 0.0625 * seances);
+  const tdee = bmr * fact;
+  const imc = poids / Math.pow(p.taille / 100, 2);
+  const enPause = !!(p.pause && today <= p.pause);
+  const bas = imc < 20;
+  const rythme = RYTHMES[p.rythme] ? p.rythme : 'progressif';
+  let def = RYTHMES[rythme][0], plan = null;
+  if (rythme === 'date') {
+    plan = planObjectif(p, body);
+    if (!plan) def = RYTHMES.progressif[0];                               // pas de date valable : rythme progressif
+    else if (plan.kg <= 0 || poids <= plan.cible + 0.2) { def = 0; plan.atteint = true; }
+    else if (today >= plan.fin) { def = RYTHMES.progressif[0]; plan.passe = true; }
+    else {
+      const besoin = plan.parSemaine * 7700 / 7, max = deficitMax(tdee, poids);
+      def = Math.min(besoin, max) / tdee;
+      if (besoin > max + 1) plan.limite = 'rythme';
+    }
+  }
+  if (bas || enPause) def = 0;
+  const plancher = r10(Math.max(bmrM, tdee * 0.75));
+  const adj = clamp(p.adj || 0, -300, 400);
+  let moyenne = r10(tdee * (1 - def)) + (def > 0 ? adj : Math.max(0, adj));
+  if (def > 0 && moyenne < plancher) { moyenne = plancher; if (plan && !plan.limite) plan.limite = 'plancher'; }
+  const bonus = 200;
+  const repos = Math.max(r10(moyenne - seances * bonus / 7), r10(bmrM));
+  const sport = repos + bonus;
+  const prot = clamp(r5(lbm ? 2.3 * lbm : 1.8 * poids), r5(1.4 * poids), r5(2.2 * poids));
+  const lip = Math.max(50, r5(0.75 * poids));
+  const gl = k => Math.max(0, Math.round((k - prot * 4 - lip * 9) / 4));
+  const deficit = Math.round(tdee - moyenne);
+  if (plan && plan.limite && deficit > 0) plan.arrivee = addDays(plan.de.d, Math.ceil(plan.kg / (deficit * 7 / 7700) * 7));   // date réaliste au rythme plafonné
+  return {
+    poids, age, imc, lbm, bmrM: Math.round(bmrM), bmrT: (lb && lb.bmr) || null, bmr: Math.round(bmr), src, fact, seances,
+    tdee: r10(tdee), rythme, def, plancher, adj, moyenne, repos, sport, prot, lip, glRepos: gl(repos), glSport: gl(sport),
+    deficit, parSemaine: deficit * 7 / 7700, enPause, bas, auPlancher: def > 0 && moyenne <= plancher, eau: p.eau || 2500, plan,
+  };
+}
+function cibleJour(T, type) {
+  const sp = !!type && type !== 'repos';
+  return { k: sp ? T.sport : T.repos, p: T.prot, l: T.lip, g: sp ? T.glSport : T.glRepos, eau: T.eau + (sp ? 500 : 0) };
+}
+
+/* Tendance du poids : droite de régression sur les `fen` derniers jours.
+   Il faut au moins 4 pesées étalées sur 10 jours pour conclure. */
+function tendance(points, today, fen) {
+  fen = fen || 21;
+  const t0 = dayNum(today) - fen;
+  const pts = points.filter(s => dayNum(s.d) > t0).map(s => ({ x: dayNum(s.d), y: s.v }));
+  if (pts.length < 4 || pts[pts.length - 1].x - pts[0].x < 10) return null;
+  const n = pts.length, mx = pts.reduce((a, q) => a + q.x, 0) / n, my = pts.reduce((a, q) => a + q.y, 0) / n;
+  let num = 0, den = 0;
+  for (const q of pts) { num += (q.x - mx) * (q.y - my); den += (q.x - mx) * (q.x - mx); }
+  const pente = den ? num / den : 0, dernier = pts[n - 1].y;
+  return { semaine: pente * 7, pct: -pente * 7 / dernier * 100, n, jours: pts[n - 1].x - pts[0].x, dernier };
+}
+
+/* Moyenne glissante sur 7 jours, pour lisser les variations d'eau. */
+function lissage(points) {
+  return points.map((s, i) => {
+    const x = dayNum(s.d); let a = 0, c = 0;
+    for (let j = i; j >= 0 && x - dayNum(points[j].d) < 7; j--) { a += points[j].v; c++; }
+    return { d: s.d, v: a / c };
+  });
+}
+
+/* Lecture d'un écart entre deux bilans, en tenant compte de la marge d'erreur de la mesure. */
+function lecture(delta, marge) { return Math.abs(delta) <= marge + 1e-9 ? 'marge' : delta < 0 ? 'baisse' : 'hausse'; }
+function segSomme(v) { return Array.isArray(v) ? v.reduce((a, x) => a + (x || 0), 0) : v; }
+function comparer(a, b, marges) {
+  const M = Object.assign({}, MARGES, marges || {});
+  const lignes = [
+    ['poids', 'Poids', 'kg', 1, a.poids, b.poids, null],
+    ['mg', 'Masse grasse', 'kg', 1, a.mg, b.mg, 'bas'],
+    ['tg', 'Taux de masse grasse', '%', 1, a.tg, b.tg, 'bas'],
+    ['mm', 'Masse musculaire', 'kg', 1, a.mm, b.mm, 'haut'],
+    ['tronc', 'Muscle du tronc', 'kg', 1, a.seg && a.seg.mt, b.seg && b.seg.mt, 'haut'],
+    ['bras', 'Muscle des bras', 'kg', 1, a.seg && segSomme(a.seg.mb), b.seg && segSomme(b.seg.mb), 'haut'],
+    ['jambes', 'Muscle des jambes', 'kg', 1, a.seg && segSomme(a.seg.mj), b.seg && segSomme(b.seg.mj), 'haut'],
+    ['visc', 'Graisse viscérale', '', 1, a.visc, b.visc, 'bas'],
+  ];
+  return lignes.filter(l => l[4] != null && l[5] != null).map(l => {
+    const d = +(l[5] - l[4]).toFixed(2), lec = lecture(d, M[l[0]]);
+    const bon = lec === 'marge' || !l[6] ? null : (lec === 'baisse') === (l[6] === 'bas');
+    return { id: l[0], nom: l[1], unite: l[2], dec: l[3], a: l[4], b: l[5], d, marge: M[l[0]], lec, bon };
+  });
+}
+
+/* =====================================================================
+   7. Journal et séances
+   ===================================================================== */
+function totalJour(day) {
+  const t = { k: 0, p: 0, g: 0, l: 0, n: 0, whey: 0 };
+  if (!day || !day.meals) return t;
+  for (const s of Object.keys(day.meals)) for (const it of day.meals[s] || []) {
+    const x = it.x || 1; t.k += (it.k || 0) * x; t.p += (it.p || 0) * x; t.g += (it.g || 0) * x; t.l += (it.l || 0) * x; t.n++; t.whey += (it.w || 0) * x;
+  }
+  return t;
+}
+
+/* Moyennes des journées bien renseignées (au moins 900 kcal notées) sur les n jours précédents. */
+function statsJournal(days, today, n) {
+  let k = 0, p = 0, c = 0, eau = 0, ce = 0; const faim = [], ener = [], recup = [];
+  for (let i = 0; i <= n; i++) {
+    const d = days[addDays(today, -i)]; if (!d) continue;
+    if (d.ci) { if (d.ci.f) faim.push(d.ci.f); if (d.ci.e) ener.push(d.ci.e); if (d.ci.r) recup.push(d.ci.r); }
+    if (i === 0) continue;
+    const t = totalJour(d);
+    if (t.k >= 900) { k += t.k; p += t.p; c++; }
+    if (d.eau) { eau += d.eau; ce++; }
+  }
+  const moy = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
+  return { n: c, k: c ? k / c : null, p: c ? p / c : null, eau: ce ? eau / ce : null, faim: moy(faim), ener: moy(ener), recup: moy(recup), nci: faim.length };
+}
+
+/* Après un écart : ce qu'il reste pour la journée, et les repas à venir allégés par crans ménagers.
+   Règles : on ne touche qu'aux féculents marqués (un féculent peut être laissé de côté pour un repas), jamais aux protéines
+   ni aux légumes, aucun repas n'est supprimé, et l'allègement s'arrête dès que la journée revient à la cible : il ne creuse
+   jamais le déficit. Si cela ne suffit pas, la journée finit au-dessus de la cible, sans rattrapage le lendemain. */
+function resteDuJour(day, pj, cj) {
+  const tot = totalJour(day), meals = (day && day.meals) || {};
+  let dernier = -1; SLOTS.forEach((s, i) => { if ((meals[s] || []).length) dernier = i; });
+  const aVenir = SLOTS.filter((s, i) => i > dernier && pj.slots[s]);
+  const reste = cj.k - tot.k, prevu = aVenir.reduce((a, s) => a + pj.slots[s].tot.k, 0);
+  const out = { tot, reste, protReste: Math.max(0, cj.p - tot.p), aVenir, prevu, fin: tot.k + prevu, cas: 'fini', aj: null, gain: 0, depasse: 0, lignes: [] };
+  if (!aVenir.length) { out.depasse = Math.max(0, Math.round(-reste)); return out; }
+  if (tot.n === 0) { out.cas = 'debut'; return out; }
+  const ecart = prevu - reste;                                      // positif : les repas prévus dépassent ce qu'il reste
+  if (ecart <= 100) { out.cas = ecart < -150 ? 'marge' : 'ok'; return out; }          // à 100 kcal près, la journée est dans la cible
+  const lev = [];
+  for (const s of aVenir) for (const i of pj.slots[s].ing) if (i.lv) lev.push({ s, i, q: i.q });
+  let gagne = 0;
+  for (let n = 0; n < 40; n++) {
+    const besoin = ecart - gagne; if (besoin <= 40) break;
+    let mieux = null;
+    for (const l of lev) {
+      if (l.q <= 0) continue;
+      const plusBas = crans(l.i.f).filter(c => c < l.q - 0.5);
+      const q2 = plusBas.length ? plusBas[plusBas.length - 1] : 0, g = F[l.i.f].k * (l.q - q2) / 100, apres = Math.abs(besoin - g);
+      if (apres < besoin - 1 && (!mieux || apres < mieux.apres)) mieux = { l, q2, g, apres };
+    }
+    if (!mieux) break;
+    mieux.l.q = mieux.q2; gagne += mieux.g;
+  }
+  if (gagne >= 60) {                                                  // en dessous, l'allègement ne vaut pas le dérangement
+    out.aj = {}; out.gain = gagne;
+    for (const l of lev) if (l.q < l.i.q - 0.5) {
+      (out.aj[l.s] = out.aj[l.s] || { id: pj.slots[l.s].id, q: {} }).q[l.i.f] = l.q;
+      out.lignes.push({ s: l.s, f: l.i.f, avant: l.i.q, apres: l.q });
+    }
+  }
+  out.fin = tot.k + prevu - out.gain;
+  out.depasse = Math.max(0, Math.round(out.fin - cj.k));
+  out.cas = out.fin - cj.k <= 100 ? 'ajuste' : 'depasse';
+  return out;
+}
+/* Applique au plan du jour les portions adaptées enregistrées (day.aj), si le repas prévu n'a pas changé depuis. */
+function appliquerAj(pj, aj) {
+  if (!aj) return pj;
+  let touche = false;
+  for (const s of Object.keys(aj)) {
+    const sl = pj.slots[s], a = aj[s]; if (!sl || !a || a.id !== sl.id || !a.q) continue;
+    for (const i of sl.ing) if (i.lv && typeof a.q[i.f] === 'number' && a.q[i.f] >= 0 && a.q[i.f] <= i.q) { i.q = a.q[i.f]; touche = true; }
+    sl.aj = true; sl.tot = macros(sl.ing);
+  }
+  if (touche) { pj.tot = { k: 0, p: 0, g: 0, l: 0 }; for (const s of SLOTS) if (pj.slots[s]) for (const x in pj.tot) pj.tot[x] += pj.slots[s].tot[x]; pj.aj = true; }
+  return pj;
+}
+
+function epley(kg, reps) { return reps > 1 ? kg * (1 + reps / 30) : kg; }
+function seancesFaites(workouts) {
+  return Object.values(workouts || {}).filter(w => w && w.done).sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : (a.t0 || 0) - (b.t0 || 0));
+}
+function resumeSeance(w) {
+  let series = 0, reps = 0, vol = 0, exos = 0;
+  for (const e of (w && w.ex) || []) {
+    const ok = (e.sets || []).filter(s => s.ok !== false && s.reps > 0);
+    if (ok.length) exos++;
+    for (const s of ok) { series++; reps += s.reps; vol += s.reps * (s.kg || 0); }
+  }
+  return { series, reps, vol, exos };
+}
+/* Rang de régularité, de E à S. Chaque semaine rapporte au plus 100 points :
+   6 par jour où au moins deux repas sont notés, 38 pour les séances prévues, 20 pour une pesée.
+   Les points ne récompensent ni la vitesse de perte ni le fait de manger moins : un écart noté compte comme un repas noté.
+   Les semaines récentes sont recalculées d'après les données chargées, les plus anciennes viennent du registre (S.rang). */
+const RANGS = [['E', 0], ['D', 150], ['C', 400], ['B', 800], ['A', 1300], ['S', 1900]];
+function jourNote(day) { if (!day || !day.meals) return false; let n = 0; for (const s of Object.keys(day.meals)) if ((day.meals[s] || []).length) n++; return n >= 2; }
+function ptsSemaine(e) { const n = Math.max(1, e[3] || 2); return Math.round(Math.min(7, e[0] || 0) * 6 + 38 * Math.min(e[1] || 0, n) / n + (e[2] ? 20 : 0)); }
+function semaineRang(lundi, S, prevues) {
+  const fin = addDays(lundi, 6), m = (S.body && S.body.m) || {}, b = (S.body && S.body.b) || {};
+  let j = 0; for (let i = 0; i < 7; i++) if (jourNote((S.days || {})[addDays(lundi, i)])) j++;
+  const s = Math.min(prevues, seancesFaites(S.workouts).filter(w => w.date >= lundi && w.date <= fin).length);
+  const p = Object.keys(m).some(d => d >= lundi && d <= fin && m[d] && m[d].p != null) || Object.keys(b).some(d => d >= lundi && d <= fin) ? 1 : 0;
+  return [j, s, p, prevues];
+}
+function rangEtat(S, today) {
+  const p = S.profile || {}, prevues = Math.max(1, Object.values(p.jours || {}).filter(t => t && t !== 'repos').length || 2);
+  const w = {}, vieux = (S.rang && S.rang.w) || {};
+  for (const k of Object.keys(vieux)) if (/^\d{4}-\d{2}-\d{2}$/.test(k) && Array.isArray(vieux[k])) w[k] = vieux[k].slice(0, 4).map(x => +x || 0);
+  const cette = mondayOf(today), limite = addDays(cette, -56);          // neuf semaines : toujours couvertes par les données chargées
+  for (let l = cette; l >= limite; l = addDays(l, -7)) {
+    const e = semaineRang(l, S, l === cette ? prevues : ((w[l] && w[l][3]) || prevues));
+    if (e[0] || e[1] || e[2]) w[l] = e; else delete w[l];
+  }
+  let total = 0; for (const k of Object.keys(w)) total += ptsSemaine(w[k]);
+  let idx = 0; RANGS.forEach((r, i) => { if (total >= r[1]) idx = i; });
+  const suiv = RANGS[idx + 1] || null, base = RANGS[idx][1], e = w[cette] || [0, 0, 0, prevues];
+  return {
+    w, total, idx, lettre: RANGS[idx][0], suivant: suiv ? { lettre: suiv[0], seuil: suiv[1], manque: suiv[1] - total } : null,
+    pct: suiv ? clamp((total - base) / (suiv[1] - base) * 100, 0, 100) : 100, etoiles: suiv ? 0 : Math.floor((total - base) / 500),
+    semaine: { j: e[0], s: e[1], p: e[2], n: prevues, pts: ptsSemaine([e[0], e[1], e[2], prevues]) },
+  };
+}
+
+/* Meilleure série d'un exercice : force estimée (formule d'Epley), ou répétitions si la charge est nulle. */
+function forceExo(e) {
+  let best = 0, top = null, vol = 0;
+  for (const s of (e && e.sets) || []) {
+    if (s.ok === false || !(s.reps > 0)) continue;
+    const v = s.kg > 0 ? epley(s.kg, s.reps) : s.reps / 1000;
+    vol += (s.kg || 0) * s.reps;
+    if (v > best) { best = v; top = s; }
+  }
+  return top ? { v: best, kg: top.kg || 0, reps: top.reps, vol } : null;
+}
+function histoExo(workouts, nom) {
+  const key = norm(nom), out = [];
+  for (const w of seancesFaites(workouts)) for (const e of w.ex || []) if (norm(e.n) === key) { const f = forceExo(e); if (f) out.push(Object.assign({ d: w.date }, f)); }
+  return out;
+}
+function dernierExo(workouts, nom, type) {
+  const key = norm(nom), done = seancesFaites(workouts);
+  for (let i = done.length - 1; i >= 0; i--) { if (type && done[i].type !== type) continue; const e = (done[i].ex || []).find(x => norm(x.n) === key); if (e) return { e, d: done[i].date }; }
+  for (let i = done.length - 1; i >= 0; i--) { const e = (done[i].ex || []).find(x => norm(x.n) === key); if (e) return { e, d: done[i].date }; }
+  return null;
+}
+/* Compare les deux dernières séances de chaque type, exercice par exercice. */
+function tendancePerf(workouts) {
+  const done = seancesFaites(workouts); let up = 0, down = 0, n = 0;
+  for (const type of ['push', 'pull']) {
+    const s = done.filter(w => w.type === type); if (s.length < 2) continue;
+    const a = s[s.length - 2], b = s[s.length - 1];
+    for (const e of b.ex || []) {
+      const pa = (a.ex || []).find(x => norm(x.n) === norm(e.n)); if (!pa) continue;
+      const fa = forceExo(pa), fb = forceExo(e); if (!fa || !fb) continue;
+      n++; if (fb.v > fa.v * 1.01) up++; else if (fb.v < fa.v * 0.98) down++;
+    }
+  }
+  return { up, down, n };
+}
+
+/* =====================================================================
+   8. Coach : lecture de la progression et ajustements prudents
+   ===================================================================== */
+function peutBaisser(profile, T, today) {
+  if (!T || T.def <= 0) return false;
+  if (T.moyenne - 100 < T.plancher) return false;
+  if ((profile.adj || 0) - 100 < -300) return false;
+  const bas = (profile.adjLog || []).filter(a => a.delta < 0).map(a => a.d).sort().pop();
+  return !bas || dayNum(today) - dayNum(bas) >= 14;
+}
+/* Une hausse à la fois : on laisse 7 jours à un ajustement avant d'en proposer un autre. */
+function derniereHausse(profile) { return (profile.adjLog || []).filter(a => a.delta > 0).map(a => a.d).sort().pop() || null; }
+function peutMonter(profile, today) {
+  if ((profile.adj || 0) + 100 > 400) return false;
+  const h = derniereHausse(profile);
+  return !h || dayNum(today) - dayNum(h) >= 7;
+}
+
+function analyse(S, today) {
+  const profile = S.profile || {}, T = computeTargets(profile, S.body, today);
+  if (!T) return { T: null, cartes: [], titre: 'Profil incomplet', ton: 'info' };
+  const tr = tendance(serie(S.body, 'p'), today, 21);
+  const st = statsJournal(S.days || {}, today, 7);
+  const perf = tendancePerf(S.workouts);
+  const bl = bilans(S.body);
+  const cartes = [];
+  const monter = (delta, pourquoi) => peutMonter(profile, today) ? { type: 'adj', delta, label: 'Ajouter ' + delta + ' kcal par jour', pourquoi } : null;
+  const perte = T.def > 0;
+
+  if (T.bas) cartes.push({ id: 'imc', ton: 'warn', titre: 'Pas de déficit avec cet IMC', texte: 'Ton IMC est sous 20 : les cibles sont au maintien. Pour perdre du poids à partir de là, vois un médecin ou un diététicien.' });
+  if (T.enPause) cartes.push({ id: 'pause', ton: 'info', titre: 'Semaine de maintenance en cours', texte: 'Jusqu’au ' + dateOf(profile.pause).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }) + ', tu manges à ton niveau de maintien (' + nf(T.moyenne) + ' kcal en moyenne). Le déficit reprend ensuite tout seul.' });
+
+  if (!tr) {
+    const n = serie(S.body, 'p').length;
+    cartes.push({ id: 'pesees', ton: 'info', titre: 'Pas encore assez de pesées', texte: 'Il me faut 4 pesées étalées sur au moins 10 jours pour lire une tendance fiable' + (n ? ' (' + n + ' pour l’instant)' : '') + '. Pèse-toi 2 à 3 fois par semaine, le matin à jeun.' });
+  } else if (perte) {
+    const kg = -tr.semaine, pct = tr.pct;
+    if (pct > 1) cartes.push({ id: 'rapide', ton: 'warn', titre: 'Perte trop rapide', texte: 'Tu perds environ ' + nf(kg, 1) + ' kg par semaine, soit ' + nf(pct, 1) + ' % de ton poids. Au-delà de 1 % par semaine, le risque de perdre du muscle augmente.', action: monter(150, 'perte trop rapide') });
+    else if (pct >= 0.25) cartes.push({ id: 'ok', ton: 'ok', titre: 'Rythme dans la cible', texte: 'Environ ' + nf(kg, 1) + ' kg par semaine sur les ' + tr.jours + ' derniers jours. On ne change rien.' });
+    else {
+      const sens = pct <= -0.15 ? 'Ton poids remonte légèrement' : 'Ton poids est stable';
+      if (st.n < 4) cartes.push({ id: 'journal', ton: 'info', titre: sens + ', journal incomplet', texte: 'Avant de toucher aux calories, note tes repas au moins 5 jours cette semaine : je saurai si l’écart vient de l’assiette ou de la cible.' });
+      else if (st.k > T.moyenne * 1.08) cartes.push({ id: 'audessus', ton: 'info', titre: sens + ' : apports au-dessus de la cible', texte: 'Moyenne de ' + nf(r10(st.k)) + ' kcal pour une cible de ' + nf(T.moyenne) + '. Reviens d’abord à la cible, sans la baisser.' });
+      else if (peutBaisser(profile, T, today)) cartes.push({ id: 'plateau', ton: 'info', titre: sens + ' depuis ' + tr.jours + ' jours', texte: 'Tu suis bien la cible et la balance ne bouge plus. Deux options : retirer 100 kcal par jour (un cran de féculents en moins, les menus s’adaptent), ou ajouter 2 000 à 3 000 pas par jour sans rien changer à l’assiette.', action: { type: 'adj', delta: -100, label: 'Retirer 100 kcal par jour', pourquoi: 'poids stable' } });
+      else cartes.push({ id: 'plancher', ton: 'info', titre: sens + ', sans marge pour baisser', texte: T.auPlancher ? 'Ta cible est déjà au plancher (' + nf(T.plancher) + ' kcal). Je ne descends pas plus bas : ajoute plutôt 2 000 à 3 000 pas par jour.' : 'Le dernier ajustement à la baisse date de moins de 14 jours. Laisse-lui le temps d’agir, et ajoute un peu de marche si tu veux accélérer.' });
+    }
+  }
+
+  if (T.plan && T.plan.limite) cartes.push({ id: 'date', ton: 'warn', titre: 'Date trop proche pour un rythme sûr', texte: 'Atteindre ' + nf(T.plan.cible, 1) + ' kg le ' + dateOf(T.plan.fin).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }) + ' demanderait ' + nf(T.plan.parSemaine, 1) + ' kg par semaine. Je plafonne à ' + nf(T.parSemaine, 1) + ' kg pour protéger ton muscle' + (T.plan.arrivee ? ' : arrivée vers le ' + dateOf(T.plan.arrivee).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) + '.' : '.') });
+  if (T.plan && T.plan.passe) cartes.push({ id: 'datepassee', ton: 'info', titre: 'Date d’objectif passée', texte: 'Tu es à ' + nf(T.poids - T.plan.cible, 1) + ' kg de ton objectif. Choisis une nouvelle date dans tes objectifs : en attendant, le rythme progressif s’applique.' });
+  if (T.plan && T.plan.atteint) cartes.push({ id: 'atteint', ton: 'ok', titre: 'Objectif de poids atteint', texte: 'Tes cibles sont passées au maintien. Fixe un nouvel objectif quand tu veux, ou reste à ce niveau quelques semaines pour le stabiliser.' });
+  if (T.plan && perte && !T.plan.limite && !T.plan.passe && tr && dayNum(today) - dayNum(T.plan.de.d) >= 14) {
+    const li = lissage(serie(S.body, 'p')), cur = li[li.length - 1], ecartPlan = cur.v - poidsPlan(T.plan, cur.d);
+    if (ecartPlan > 1) cartes.push({ id: 'retard', ton: 'info', titre: 'Un peu au-dessus de la ligne du plan', texte: 'Ta moyenne est ' + nf(ecartPlan, 1) + ' kg au-dessus du poids prévu à cette date. Rien à rattraper d’un coup : la régularité des prochaines semaines compte plus qu’un jour parfait.' });
+    else if (ecartPlan < -1) cartes.push({ id: 'avance', ton: 'ok', titre: 'En avance sur ton plan', texte: 'Ta moyenne est ' + nf(-ecartPlan, 1) + ' kg sous le poids prévu à cette date. Pas besoin d’aller plus vite : garde tes apports.' });
+  }
+
+  if (st.n >= 3 && st.p < T.prot * 0.85) cartes.push({ id: 'prot', ton: 'warn', titre: 'Protéines trop basses', texte: 'Moyenne de ' + nf(Math.round(st.p)) + ' g pour une cible de ' + nf(T.prot) + ' g. C’est le levier principal pour garder ton muscle : ajoute une collation protéinée (skyr ou whey).' });
+  if (st.faim != null && st.faim >= 4) cartes.push({ id: 'faim', ton: 'info', titre: 'Faim élevée ces derniers jours', texte: 'Ajoute des légumes à volonté aux deux repas, garde la collation et bois un grand verre d’eau avant de manger.' + (tr && tr.pct >= 0.6 ? ' Comme la perte est déjà rapide, tu peux aussi remonter un peu.' : ''), action: tr && tr.pct >= 0.6 ? monter(100, 'faim élevée') : null });
+  if ((st.ener != null && st.ener <= 2) || (st.recup != null && st.recup <= 2)) cartes.push({ id: 'recup', ton: 'warn', titre: 'Énergie ou récupération en baisse', texte: 'Signe classique d’un déficit trop marqué ou d’un sommeil trop court. Vise 7 heures de sommeil et remonte légèrement les apports.', action: perte ? monter(100, 'récupération en baisse') : null });
+  if (perf.n >= 3 && perf.down >= 2 && perf.down > perf.up) cartes.push({ id: 'perfbas', ton: 'warn', titre: 'Charges en baisse sur ' + perf.down + ' exercices', texte: 'Une séance moins bonne arrive. Si cela se répète, le déficit pèse sur ta force.', action: perte && tr && tr.pct > 0.7 ? monter(150, 'performances en baisse') : null });
+  else if (perf.n >= 3 && perf.up >= 2 && perf.up > perf.down) cartes.push({ id: 'perfhaut', ton: 'ok', titre: 'Performances en hausse', texte: 'Progression sur ' + perf.up + ' exercices par rapport à la séance précédente. Ton muscle est bien nourri.' });
+  if (st.eau != null && st.eau < T.eau * 0.6) cartes.push({ id: 'eau', ton: 'info', titre: 'Hydratation basse', texte: 'Moyenne de ' + nf(st.eau / 1000, 1) + ' L par jour pour un objectif de ' + nf(T.eau / 1000, 1) + ' L. Garde une gourde à portée de main, surtout avec la créatine.' });
+
+  if (bl.length >= 2) {
+    const a = bl[bl.length - 2], b = bl[bl.length - 1], M = Object.assign({}, MARGES, profile.marges || {});
+    if (a.mm != null && b.mm != null && b.mm - a.mm < -M.mm) cartes.push({ id: 'muscle', ton: 'warn', titre: 'Masse musculaire en baisse au-delà de la marge', texte: nf(b.mm - a.mm, 1) + ' kg entre les deux derniers bilans, pour une marge de ±' + nf(M.mm, 1) + ' kg. Vérifie tes protéines et ralentis un peu la perte.', action: perte ? monter(150, 'masse musculaire en baisse') : null });
+    if (a.mg != null && b.mg != null && b.mg - a.mg < -M.mg) cartes.push({ id: 'graisse', ton: 'ok', titre: 'Graisse en baisse nette', texte: nf(b.mg - a.mg, 1) + ' kg de masse grasse entre les deux derniers bilans : au-delà de la marge d’erreur, la perte est réelle.' });
+  }
+  if (perte && profile.depart && dayNum(today) - dayNum(profile.depart) >= 84 && !(profile.pauses || []).some(d => dayNum(today) - dayNum(d) < 84)) {
+    cartes.push({ id: 'longue', ton: 'info', titre: '12 semaines de déficit', texte: 'Une semaine au niveau de maintien aide à tenir sur la durée, sans effacer les progrès.', action: { type: 'pause', jours: 7, label: 'Lancer une semaine de maintenance' } });
+  }
+  if (!cartes.length) cartes.push({ id: 'rien', ton: 'ok', titre: 'Tout est dans la cible', texte: 'Continue comme ça.' });
+  const ordre = { warn: 0, info: 1, ok: 2 };
+  cartes.sort((x, y) => ordre[x.ton] - ordre[y.ton]);
+  /* Un seul ajustement proposé à la fois, et un rappel si une hausse vient d'être faite. */
+  let vu = false;
+  for (const c of cartes) if (c.action && c.action.type === 'adj') { if (vu) c.action = null; else vu = true; }
+  const h = derniereHausse(profile);
+  if (h && dayNum(today) - dayNum(h) < 7) { const c = cartes.find(x => ['rapide', 'recup', 'perfbas', 'muscle'].includes(x.id)); if (c) c.texte += ' Tu as déjà remonté tes apports le ' + dateOf(h).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }) + ' : laisse une semaine à ce changement avant de juger.'; }
+  return { T, tr, st, perf, cartes, titre: cartes[0].titre, ton: cartes[0].ton };
+}
+
+/* Applique un ajustement du coach en respectant les garde-fous. */
+function appliquerAdj(profile, delta, today, pourquoi) {
+  const p = profile;
+  p.adj = clamp((p.adj || 0) + delta, -300, 400);
+  p.adjLog = (p.adjLog || []).concat([{ d: today, delta, why: pourquoi || '' }]).slice(-30);
+  return p;
+}
+
+/* =====================================================================
+   9. Exercices proposés à la saisie
+   ===================================================================== */
+const EXERCICES = ['Machine papillon', 'Presse pour les pectoraux', 'Développé couché', 'Développé couché avec haltères sur banc incliné', 'Écarté à la poulie',
+  'Élévation latérale avec haltères', 'Seated shoulder press', 'Développé militaire', 'Machine à dips', 'Triceps barre de traction avec poulie',
+  'Extensions des triceps avec poulie', 'Barre au front', 'Pompes', 'Cable Lat Pulldown', 'Tractions assistées', 'Seated cable row', 'Seated row wide grip',
+  'Rowing haltère', 'Tirage buste penché', 'Face Pull - Cable - Rope', 'Oiseau à la machine', 'Bayesian Curls', 'Seated bicep curl', 'Curl marteau',
+  'Curl à la barre', 'Shrugs', 'Extension lombaires', 'Presse à abdos', 'Gainage', 'Presse à cuisses', 'Leg extension', 'Leg curl'];
+const CARDIOS = ['Vélo', 'Tapis de course', 'Elliptique', 'Rameur', 'Stepper', 'Marche inclinée'];
+
+if (typeof module !== 'undefined') module.exports = { F, MEALS, MEAL, SEMAINE, JOURS, SLOTS, HORS, qtyText, achatText, macros, macrosRepas, buildDay, alternatives, nouvelleSemaine, courses, computeTargets, cibleJour, tendance, lissage, comparer, totalJour, statsJournal, resumeSeance, forceExo, histoExo, dernierExo, tendancePerf, analyse, appliquerAdj, peutBaisser, fracText, addDays, jourKey, mondayOf, dayNum, nf, sgn, isoOf, dateOf, planObjectif, poidsPlan, resteDuJour, appliquerAj, rangEtat, ptsSemaine, jourNote, RANGS, crans };

@@ -1,0 +1,293 @@
+/* =====================================================================
+   INTERFACE (2/3) : repas (journal, menus, courses)
+   ===================================================================== */
+VIEWS.repas = () => seg('repas', [['journal', 'Journal'], ['menus', 'Menus'], ['courses', 'Courses']]) + ({ journal: vJournal, menus: vMenus, courses: vCourses }[UI.repas] || vJournal)();
+
+function facts(t) {
+  return '<div class="facts"><div class="kv"><b>Énergie</b><b class="num">' + nf(Math.round(t.k)) + ' kcal</b></div><div class="kv"><span>Protéines</span><span class="num">' + nf(Math.round(t.p)) + ' g</span></div>'
+    + '<div class="kv"><span>Glucides</span><span class="num">' + nf(Math.round(t.g)) + ' g</span></div><div class="kv"><span>Lipides</span><span class="num">' + nf(Math.round(t.l)) + ' g</span></div></div>';
+}
+const typeChip = (d, type) => '<button class="chip" data-a="type" data-d="' + d + '">' + (type === 'repos' ? 'Jour de repos' : 'Jour ' + TYPES_L[type]) + ic('chevron-down', 's') + '</button>';
+
+/* ---------- Journal ---------- */
+function slotBloc(d, s, items, sl) {
+  const k = items.reduce((a, it) => a + (it.k || 0) * (it.x || 1), 0);
+  let h = '<article class="slot"><header><h3>' + SLOTS_L[s] + '</h3>' + (items.length ? '<span class="sub num">' + nf(Math.round(k)) + ' kcal</span>' : '') + '</header>';
+  for (const it of items) {
+    const x = it.x || 1, fr = fracText(x, 0.02);
+    h += '<button class="item" data-a="item" data-d="' + d + '" data-s="' + s + '" data-i="' + esc(it.id) + '">' + ic('check', 's') + '<span>' + esc(it.n) + (x !== 1 ? ' <small class="sub">× ' + (fr ? fr.t : fv(x)) + '</small>' : '') + '</span><span class="num sub">' + nf(Math.round((it.p || 0) * x)) + ' g prot.</span><span class="num">' + nf(Math.round((it.k || 0) * x)) + ' kcal</span></button>';
+  }
+  if (!items.length && sl) h += '<div class="plan"><button class="plan-n" data-a="recette" data-j="' + jourKey(d) + '" data-s="' + s + '" data-d="' + d + '"><span class="row-t">' + esc(sl.meal.n) + '</span><span class="sub num">' + (sl.aj ? 'Portions adaptées : ' : 'Prévu : ') + nf(Math.round(sl.tot.k)) + ' kcal, ' + nf(Math.round(sl.tot.p)) + ' g de protéines</span></button><button class="btn sm" data-a="mange" data-d="' + d + '" data-s="' + s + '">Mangé</button></div>';
+  h += '<button class="link" data-a="ajout" data-d="' + d + '" data-s="' + s + '">' + (s === 'extra' ? 'Ajouter un extra' : items.length ? 'Ajouter autre chose' : 'J’ai mangé autre chose') + '</button></article>';
+  return h;
+}
+function ressenti(d, day) {
+  const ci = (day && day.ci) || {};
+  const q = [['f', 'Faim', 'aucune', 'constante'], ['e', 'Énergie', 'à plat', 'en pleine forme'], ['r', 'Récupération et sommeil', 'mauvais', 'excellents']];
+  return '<section class="sec"><div class="sec-h"><h2>Ressenti du jour</h2></div><p class="hint">Facultatif. Le coach s’en sert pour ajuster tes apports.</p>'
+    + q.map(x => '<div class="f"><span class="flabel">' + x[1] + ' <small class="sub">de 1 (' + x[2] + ') à 5 (' + x[3] + ')</small></span><div class="dots" role="group" aria-label="' + x[1] + '">'
+      + [1, 2, 3, 4, 5].map(n => '<button data-a="ci" data-d="' + d + '" data-k="' + x[0] + '" data-n="' + n + '" aria-pressed="' + (ci[x[0]] === n) + '">' + n + '</button>').join('') + '</div></div>').join('') + '</section>';
+}
+function vJournal() {
+  const d = UI.jour || TODAY, type = typeOf(d), cj = cibleJour(TG, type), day = S.days[d], tot = totalJour(day), pj = planJour(d), meals = (day && day.meals) || {};
+  const titre = d === TODAY ? 'Aujourd’hui' : d === addDays(TODAY, -1) ? 'Hier' : d === addDays(TODAY, 1) ? 'Demain' : cap(fmtJ(d, { weekday: 'long' }));
+  let h = '<div class="dnav"><button class="ibtn" data-a="jour" data-n="-1" aria-label="Jour précédent">' + ic('chevron-left') + '</button><button class="dnav-c" data-a="jour-auj" aria-label="Revenir à aujourd’hui"><b>' + titre + '</b><span class="sub">' + fmtJ(d, { day: 'numeric', month: 'long' }) + '</span></button><button class="ibtn" data-a="jour" data-n="1" aria-label="Jour suivant"' + (d >= addDays(TODAY, 7) ? ' disabled' : '') + '>' + ic('chevron-right') + '</button></div>';
+  const rb = resteBloc(d);
+  h += '<section class="sec" style="margin-top:8px"><div class="sec-h"><h2>Apports</h2>' + typeChip(d, type) + '</div>' + apports(tot, cj) + (rb ? '<div class="reste">' + rb + '</div>' : '') + '</section>';
+  h += '<section class="sec"><div class="sec-h"><h2>Repas</h2></div><div class="rows">';
+  for (const s of SLOTS) h += slotBloc(d, s, meals[s] || [], pj.slots[s]);
+  h += slotBloc(d, 'extra', meals.extra || [], null) + '</div></section>';
+  h += '<section class="sec"><div class="sec-h"><h2>Eau et compléments</h2></div>' + eauBloc(d, day, cj) + suppBloc(d, day, tot) + '</section>';
+  return h + ressenti(d, day);
+}
+const joursVus = new Set();
+async function chargerJour(d) {
+  if (Sync.mode !== 'cloud' || !Sync.synced || S.days[d] || joursVus.has(d) || d > addDays(TODAY, -60)) return;
+  joursVus.add(d);
+  try { const snap = await refOf('days/' + d).get(); if (snap.exists && !Sync.dirty.has('days/' + d)) { S.days[d] = clone(snap.data()); scheduleRender(); } } catch (e) { joursVus.delete(d); }
+}
+ACTIONS.jour = el => { const d = addDays(UI.jour || TODAY, +el.dataset.n); if (d > addDays(TODAY, 7)) return; UI.jour = d === TODAY ? null : d; chargerJour(d); render(); };
+ACTIONS['jour-auj'] = () => { UI.jour = null; render(); };
+ACTIONS.ci = el => mutate('days/' + el.dataset.d, day => { day.ci = day.ci || {}; const n = +el.dataset.n; if (day.ci[el.dataset.k] === n) delete day.ci[el.dataset.k]; else day.ci[el.dataset.k] = n; });
+
+function itemDuCreneau(sl) {
+  const w = sl.ing.filter(i => i.f === 'whey').reduce((a, i) => a + i.q / 30, 0);
+  const it = { id: newId(), n: sl.meal.n, k: Math.round(sl.tot.k), p: +sl.tot.p.toFixed(1), g: +sl.tot.g.toFixed(1), l: +sl.tot.l.toFixed(1), x: 1, mid: sl.meal.id };
+  if (w) it.w = +w.toFixed(2);
+  return it;
+}
+ACTIONS.mange = el => {
+  const d = el.dataset.d, s = el.dataset.s, sl = planJour(d).slots[s]; if (!sl) return;
+  if (SHEET) closeSheet(true);
+  if (mutate('days/' + d, day => { day.meals = day.meals || {}; (day.meals[s] = day.meals[s] || []).push(itemDuCreneau(sl)); })) toast(SLOTS_L[s] + ' noté');
+};
+
+/* Élément du journal : portion, retrait */
+ACTIONS.item = el => openSheet('item', { d: el.dataset.d, s: el.dataset.s, i: el.dataset.i });
+function itemCourant() { const day = SHEET && S.days[SHEET.d]; return day && day.meals && (day.meals[SHEET.s] || []).find(x => x.id === SHEET.i); }
+SHEETS.item = () => {
+  const it = itemCourant(); if (!it) return { t: 'Journal', h: '<p class="empty">Cet élément n’est plus dans le journal.</p>' };
+  const x = it.x || 1;
+  return { t: it.n, h: facts({ k: it.k * x, p: it.p * x, g: it.g * x, l: it.l * x }) + '<div class="f"><span class="flabel">Portion mangée</span><div class="chips">'
+    + [0.5, 0.75, 1, 1.25, 1.5, 2].map(v => '<button class="chip" data-a="item-x" data-x="' + v + '" aria-pressed="' + (x === v) + '">' + fracText(v, 0.02).t + '</button>').join('') + '</div></div>',
+    f: '<button class="btn line" data-a="item-del">Retirer du journal</button><button class="btn" data-a="close">Terminé</button>' };
+};
+ACTIONS['item-x'] = el => { const { d, s, i } = SHEET, x = +el.dataset.x; mutate('days/' + d, day => { const it = (day.meals[s] || []).find(q => q.id === i); if (it) it.x = x; }); renderSheet(); };
+ACTIONS['item-del'] = () => { const { d, s, i } = SHEET; closeSheet(true); mutate('days/' + d, day => { day.meals[s] = (day.meals[s] || []).filter(q => q.id !== i); }); toast('Retiré du journal'); };
+
+/* ---------- Ajouter un aliment, noter un écart ---------- */
+const plat = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+ACTIONS.ajout = el => openSheet('ajout', { d: el.dataset.d, s: el.dataset.s, etape: 'liste', q: '' });
+function resultats(q) {
+  const k = plat(q.trim()), ok = n => !k || plat(n).includes(k), out = [];
+  const mes = ((S.foods && S.foods.list) || []).filter(f => ok(f.n)).slice(0, k ? 12 : 6);
+  if (mes.length) out.push(['Mes aliments', mes.map(f => ['c:' + f.id, f.n, nf(Math.round(f.k)) + ' kcal, ' + nf(Math.round(f.p)) + ' g de protéines'])]);
+  if (k) {
+    const pl = MEALS.filter(m => ok(m.n)).slice(0, 8);
+    if (pl.length) out.push(['Plats du carnet', pl.map(m => { const t = macrosRepas(m.id); return ['m:' + m.id, m.n, nf(Math.round(t.k)) + ' kcal, ' + nf(Math.round(t.p)) + ' g de protéines']; })]);
+    const fo = Object.values(F).filter(f => ok(f.n)).slice(0, 10);
+    if (fo.length) out.push(['Aliments', fo.map(f => ['f:' + f.id, f.n, qtyText(f.id, f.ug) + ' : ' + nf(Math.round(f.k * f.ug / 100)) + ' kcal'])]);
+  }
+  const ho = HORS.map((x, i) => [x, i]).filter(x => ok(x[0][0])).slice(0, k ? 10 : 30);
+  if (ho.length) out.push(['Hors plan, valeurs approximatives', ho.map(x => ['h:' + x[1], x[0][0], nf(x[0][1]) + ' kcal, ' + nf(Math.round(x[0][2])) + ' g de protéines'])]);
+  if (!out.length) return '<p class="empty">Rien ne correspond. Note les calories toi-même' + (aiOk() ? ', ou fais estimer ton repas' : '') + '.</p>';
+  return out.map(g => '<h3 style="margin-top:14px">' + g[0] + '</h3>' + g[1].map(r => '<button class="opt" data-a="ajout-sel" data-k="' + esc(r[0]) + '"><span class="row-m"><span class="row-t">' + esc(r[1]) + '</span><span class="sub num">' + esc(r[2]) + '</span></span>' + ic('plus') + '</button>').join('')).join('');
+}
+function selection(k) {
+  const t = k.slice(0, 1), id = k.slice(2);
+  if (t === 'f') { const f = F[id]; return { type: 'f', id, n: f.n, pas: f.m === 'f' ? 0.25 : f.half ? 0.5 : 1 }; }
+  if (t === 'm') { const m = MEAL[id], x = macrosRepas(id); return { type: 'x', n: m.n, k: x.k, p: x.p, g: x.g, l: x.l, mid: id, w: m.ing.filter(i => i[0] === 'whey').reduce((a, i) => a + i[1] / 30, 0) }; }
+  if (t === 'h') { const x = HORS[+id]; return { type: 'x', n: x[0], k: x[1], p: x[2], g: x[3], l: x[4] }; }
+  const c = ((S.foods && S.foods.list) || []).find(f => f.id === id); return c ? { type: 'x', n: c.n, k: c.k, p: c.p, g: c.g, l: c.l, cid: c.id } : null;
+}
+const totalEst = res => res.filter(x => x.on).reduce((a, x) => { a.k += x.k; a.p += x.p * x.f; return a; }, { k: 0, p: 0 });
+const totalEstTxt = res => { const t = totalEst(res); return nf(Math.round(t.k)) + ' kcal, ' + nf(Math.round(t.p)) + ' g de protéines'; };
+SHEETS.ajout = s => {
+  if (s.etape === 'portion') {
+    const c = s.sel; let t, corps;
+    if (c.type === 'f') {
+      const f = F[c.id], q = s.g != null ? s.g : s.n * f.ug; t = { k: f.k * q / 100, p: f.p * q / 100, g: f.g * q / 100, l: f.l * q / 100 };
+      corps = '<div class="kv"><span>Quantité</span><span class="step"><button class="ibtn" data-a="ajout-n" data-n="-1" aria-label="Moins">' + ic('minus') + '</button><b class="num" id="ajout-qte" style="min-width:150px">' + esc(s.g != null ? (f.liq ? clText(q) : grText(q)) : qtyText(c.id, q)) + '</b><button class="ibtn" data-a="ajout-n" data-n="1" aria-label="Plus">' + ic('plus') + '</button></span></div>'
+        + fld('ajout-g', f.liq ? 'Ou une quantité précise (ml)' : 'Ou une quantité précise (g)', s.g != null ? fv(s.g) : '', { mode: 'decimal', i: 'ajout-g' });
+    } else {
+      const x = s.n; t = { k: c.k * x, p: c.p * x, g: c.g * x, l: c.l * x };
+      corps = '<div class="f"><span class="flabel">Portion</span><div class="chips">' + [0.5, 0.75, 1, 1.25, 1.5, 2].map(v => '<button class="chip" data-a="ajout-x" data-x="' + v + '" aria-pressed="' + (x === v) + '">' + fracText(v, 0.02).t + '</button>').join('') + '</div></div>';
+    }
+    return { t: c.n, back: 'ajout-retour', h: '<div id="ajout-facts">' + facts(t) + '</div>' + corps, f: '<button class="btn" data-a="ajout-ok">Ajouter au journal</button>' };
+  }
+  if (s.etape === 'libre') {
+    const v = s.val || {};
+    return { t: 'Noter les calories', back: 'ajout-retour', h: '<form data-f="ajout-libre" id="f-libre">' + fld('k', 'Énergie (kcal)', fv(v.k), { mode: 'decimal', ph: '650' }) + fld('n', 'Nom (facultatif)', v.n || '', { ph: 'Sandwich du midi' })
+      + '<div class="grid3">' + fld('p', 'Protéines (g)', fv(v.p), { mode: 'decimal' }) + fld('g', 'Glucides (g)', fv(v.g), { mode: 'decimal' }) + fld('l', 'Lipides (g)', fv(v.l), { mode: 'decimal' }) + '</div>'
+      + '<p class="hint">Seules les calories sont nécessaires. Les protéines, glucides et lipides se lisent sur l’emballage quand il y en a un.</p>'
+      + '<label class="check"><input type="checkbox" id="garder" name="garder"><span>Garder dans mes aliments pour la prochaine fois</span></label></form>',
+      f: '<button class="btn" form="f-libre">Ajouter au journal</button>' };
+  }
+  if (s.etape === 'ia') {
+    const photo = s.url ? '<img class="photo" src="' + esc(s.url) + '" alt="Photo du repas à estimer">' : '';
+    return { t: s.img ? 'Photo du repas' : 'Décrire le repas', back: 'ajout-retour', h: photo + '<form data-f="ajout-ia" id="f-ia"><div class="f"><label for="desc">' + (s.img ? 'Précision (facultatif)' : 'Qu’as-tu mangé ?') + '</label><textarea class="in" id="desc" name="desc" data-i="ajout-desc" placeholder="' + (s.img ? 'J’ai mangé la moitié de l’assiette, sans le pain' : 'Une assiette de spaghetti bolognaise au restaurant et une eau pétillante') + '">' + esc(s.desc || '') + '</textarea>'
+      + '<span class="hint">Claude estime les calories, tu vérifies avant d’ajouter.' + (AUTONOME ? ' La photo part directement chez Anthropic avec ta clé API.' : '') + '</span></div></form>' + (s.msg ? '<p class="empty">' + esc(s.msg) + '</p>' : ''),
+      f: (aiImg() ? '<label class="btn line filebtn">' + ic('camera', 's') + (s.img ? 'Changer' : 'Photo') + '<input type="file" accept="image/*" id="ajout-photo2" data-c="ajout-photo"' + (s.busy ? ' disabled' : '') + '></label>' : '') + '<button class="btn" form="f-ia"' + (s.busy ? ' disabled' : '') + '>' + (s.busy ? 'Estimation en cours…' : 'Estimer') + '</button>' };
+  }
+  if (s.etape === 'est') {
+    const conf = { haute: 'Estimation assez sûre', moyenne: 'Estimation moyenne, à vérifier', faible: 'Estimation incertaine, à vérifier de près' }[s.conf] || 'Estimation à vérifier';
+    return { t: 'Vérifie l’estimation', back: 'ajout-est-retour', h: (s.url ? '<img class="photo" src="' + esc(s.url) + '" alt="Photo du repas estimé" style="max-height:22vh">' : '')
+      + '<p style="padding:8px 0 2px">' + pill(s.conf === 'haute' ? 'ok' : 'info', conf) + '</p>' + (s.rem ? '<p class="hint">' + esc(s.rem) + '</p>' : '')
+      + '<div class="rows" style="margin-top:6px">' + s.res.map((x, i) => '<div class="est"><input type="checkbox" class="okc" id="est-on-' + i + '" data-c="est-on" data-n="' + i + '"' + (x.on ? ' checked' : '') + ' aria-label="Compter ' + esc(x.n) + '"><label for="est-on-' + i + '" class="row-m"><span class="row-t">' + esc(x.n) + '</span><span class="sub">' + esc(x.portion) + '</span></label><input class="nin" id="est-k-' + i + '" inputmode="numeric" value="' + Math.round(x.k) + '" data-i="est-k" data-n="' + i + '" aria-label="Calories de ' + esc(x.n) + '"></div>').join('') + '</div>'
+      + '<div class="kv" style="border-top:3px solid var(--line);margin-top:4px"><b>Total</b><b class="num" id="est-total">' + totalEstTxt(s.res) + '</b></div><p class="hint">Corrige les calories d’une ligne ou décoche ce que tu n’as pas mangé. Une estimation sur photo peut s’écarter d’un quart de la réalité.</p>',
+      f: '<button class="btn" data-a="est-ok">Ajouter au journal</button>' };
+  }
+  const titre = { pdj: 'Ajouter au petit-déjeuner', dej: 'Ajouter au déjeuner', col: 'Ajouter à la collation', din: 'Ajouter au dîner', extra: 'Ajouter un extra' }[s.s];
+  let rapide = '<div class="quick">';
+  if (aiImg()) rapide += '<label class="btn filebtn">' + ic('camera') + 'Photo du repas<input type="file" accept="image/*" id="ajout-photo" data-c="ajout-photo"></label>';
+  if (aiOk()) rapide += '<button class="btn line" data-a="ajout-etape" data-e="ia">' + ic('message-circle') + 'Décrire</button>';
+  rapide += '<button class="btn line" data-a="ajout-etape" data-e="libre">' + ic('pencil') + 'Noter les calories</button></div>';
+  if (AUTONOME && !aiOk()) rapide += '<p class="hint" style="margin-top:8px">Pour estimer un repas en photo, <button class="link" data-a="reglages" style="padding:0">ajoute ta clé API dans les réglages</button>.</p>';
+  return { t: titre, h: rapide + '<div class="f" style="margin-top:16px"><label for="ajout-q">Ou cherche un aliment, un plat</label><input class="in" id="ajout-q" data-i="ajout-q" value="' + esc(s.q) + '" placeholder="poulet, pizza, skyr" autocomplete="off"></div><div id="ajout-res">' + resultats(s.q) + '</div>' };
+};
+INPUTS['ajout-q'] = el => { SHEET.q = el.value; $('#ajout-res').innerHTML = resultats(el.value); };
+INPUTS['ajout-desc'] = el => { SHEET.desc = el.value; };
+ACTIONS['ajout-sel'] = el => { const c = selection(el.dataset.k); if (!c) return; SHEET.sel = c; SHEET.n = 1; SHEET.g = null; SHEET.etape = 'portion'; renderSheet(); };
+ACTIONS['ajout-retour'] = () => { if (SHEET.ctl) { try { SHEET.ctl.abort(); } catch (e) { /* rien */ } } if (SHEET.url) { try { URL.revokeObjectURL(SHEET.url); } catch (e) { /* rien */ } } Object.assign(SHEET, { etape: 'liste', msg: '', busy: false, img: null, url: null, res: null }); renderSheet(); };
+ACTIONS['ajout-est-retour'] = () => { SHEET.etape = 'ia'; SHEET.msg = ''; renderSheet(); };
+ACTIONS['ajout-etape'] = el => { SHEET.etape = el.dataset.e; SHEET.val = null; SHEET.msg = ''; renderSheet(); };
+ACTIONS['ajout-n'] = el => { const c = SHEET.sel; SHEET.g = null; SHEET.n = Math.max(c.pas, +(SHEET.n + c.pas * +el.dataset.n).toFixed(2)); renderSheet(); };
+ACTIONS['ajout-x'] = el => { SHEET.n = +el.dataset.x; renderSheet(); };
+INPUTS['ajout-g'] = el => {
+  const g = num(el.value), f = F[SHEET.sel.id]; SHEET.g = g && g > 0 ? Math.min(g, 3000) : null;
+  const q = SHEET.g != null ? SHEET.g : SHEET.n * f.ug;
+  $('#ajout-facts').innerHTML = facts({ k: f.k * q / 100, p: f.p * q / 100, g: f.g * q / 100, l: f.l * q / 100 });
+  $('#ajout-qte').textContent = SHEET.g != null ? (f.liq ? clText(q) : grText(q)) : qtyText(f.id, q);
+};
+function ajouterAuJournal(items, message) {
+  const { d, s } = SHEET, a = Array.isArray(items) ? items : [items]; closeSheet(true);
+  if (mutate('days/' + d, day => { day.meals = day.meals || {}; const l = (day.meals[s] = day.meals[s] || []); for (const it of a) l.push(Object.assign({ id: newId(), x: 1 }, it)); })) toast(message || 'Ajouté au journal');
+}
+ACTIONS['ajout-ok'] = () => {
+  const c = SHEET.sel;
+  if (c.type === 'f') { const f = F[c.id], q = SHEET.g != null ? SHEET.g : SHEET.n * f.ug; const it = { n: f.n + ', ' + (SHEET.g != null ? (f.liq ? clText(q) : grText(q)) : qtyText(c.id, q)), k: Math.round(f.k * q / 100), p: +(f.p * q / 100).toFixed(1), g: +(f.g * q / 100).toFixed(1), l: +(f.l * q / 100).toFixed(1) }; if (c.id === 'whey') it.w = +(q / 30).toFixed(2); return ajouterAuJournal(it); }
+  const it = { n: c.n, k: Math.round(c.k), p: +c.p.toFixed(1), g: +c.g.toFixed(1), l: +c.l.toFixed(1), x: SHEET.n }; if (c.mid) it.mid = c.mid; if (c.w) it.w = +c.w.toFixed(2);
+  ajouterAuJournal(it);
+};
+FORMS['ajout-libre'] = f => {
+  const nom = f.n.value.trim().slice(0, 80), it = { n: nom || 'Repas hors plan', k: num(f.k.value), p: num(f.p.value) || 0, g: num(f.g.value) || 0, l: num(f.l.value) || 0 };
+  if (it.k == null || it.k <= 0 || it.k > 5000) return toast('Indique les calories, en kcal.');
+  it.k = Math.round(it.k);
+  if (f.garder.checked && !nom) return toast('Donne un nom à cet aliment pour le garder.');
+  if (f.garder.checked) mutate('foods', fo => { fo.list = (fo.list || []).filter(x => plat(x.n) !== plat(it.n)); fo.list.unshift(Object.assign({ id: newId() }, it)); fo.list = fo.list.slice(0, 80); }, { quiet: true });
+  ajouterAuJournal(it);
+};
+
+/* Estimation par photo ou par description : Claude propose, la personne valide ligne par ligne. */
+CHANGES['ajout-photo'] = async el => {
+  const file = el.files && el.files[0]; el.value = ''; if (!file || !SHEET || SHEET.name !== 'ajout') return;
+  const sh = SHEET; let img;
+  try { img = await reduire(file, 1280); } catch (e) { if (SHEET === sh) { sh.etape = 'ia'; sh.msg = 'Cette image n’est pas lisible. Essaie une autre photo.'; renderSheet(); } return; }
+  if (SHEET !== sh) return;
+  if (sh.url) { try { URL.revokeObjectURL(sh.url); } catch (e) { /* rien */ } }
+  sh.img = img; sh.url = URL.createObjectURL(img); sh.etape = 'ia'; sh.msg = ''; renderSheet();
+};
+const PROMPT_REPAS = 'Tu estimes les valeurs nutritionnelles d’un repas pour un journal alimentaire. '
+  + 'S’il y a une photo, identifie chaque aliment ou plat visible et estime la quantité servie d’après la taille de l’assiette, des couverts et des contenants. Si la photo montre une étiquette nutritionnelle ou un emballage, relève les valeurs imprimées et applique-les à la quantité indiquée. '
+  + 'Si la personne ajoute une description, elle prime sur ce que tu crois voir. Donne une estimation réaliste, ni basse ni haute, en comptant l’huile, le beurre, les sauces et les boissons sucrées visibles ou probables. Pour une quantité non précisée, prends une portion courante. '
+  + 'Réponds avec un seul objet JSON, sans texte autour : {"plats":[{"nom":"libellé court en français","portion":"quantité estimée, par exemple 1 assiette (300 g)","kcal":nombre,"p":protéines en g,"g":glucides en g,"l":lipides en g}],"confiance":"haute, moyenne ou faible","remarque":"ce qui rend l’estimation incertaine, en une courte phrase, ou une chaîne vide"}. Huit plats au plus. Si rien ne correspond à de la nourriture, renvoie une liste "plats" vide et explique-le dans "remarque".';
+FORMS['ajout-ia'] = async f => {
+  const desc = f.desc.value.trim().slice(0, 600), sh = SHEET;
+  if (!aiOk() || sh.busy) return;
+  if (!desc && !sh.img) return toast('Ajoute une photo ou décris ton repas.');
+  sh.desc = desc; sh.busy = true; sh.msg = ''; sh.ctl = new AbortController(); renderSheet();
+  try {
+    const r = await aiJson(PROMPT_REPAS + (desc ? '\n\nDescription de la personne : « ' + desc + ' »' : ''), { images: sh.img ? [sh.img] : null, signal: sh.ctl.signal });
+    if (SHEET !== sh) return;
+    const res = (r && Array.isArray(r.plats) ? r.plats : []).slice(0, 8).map(x => { const k = num(x && x.kcal); return k != null && k > 0 && k <= 5000 ? { n: String((x && x.nom) || 'Plat').slice(0, 60), portion: String((x && x.portion) || '').slice(0, 60), k: Math.round(k), k0: Math.round(k), p: clamp(num(x.p) || 0, 0, 400), g: clamp(num(x.g) || 0, 0, 800), l: clamp(num(x.l) || 0, 0, 400), f: 1, on: true } : null; }).filter(Boolean);
+    sh.busy = false;
+    if (!res.length) sh.msg = (r && r.remarque ? String(r.remarque).slice(0, 200) + ' ' : '') + 'Aucun aliment reconnu. Reprends la photo de plus près, ou note les calories toi-même.';
+    else { sh.res = res; sh.conf = ['haute', 'moyenne', 'faible'].includes(r.confiance) ? r.confiance : 'moyenne'; sh.rem = String(r.remarque || '').slice(0, 200); sh.etape = 'est'; }
+  } catch (e) { if (SHEET !== sh) return; sh.busy = false; sh.msg = aiErr(e) || 'Estimation interrompue.'; }
+  renderSheet();
+};
+/* Corriger les calories d'une ligne garde ses proportions de protéines, glucides et lipides. */
+INPUTS['est-k'] = el => { const x = SHEET.res[+el.dataset.n], k = num(el.value); if (!x) return; x.k = k != null && k >= 0 ? Math.min(Math.round(k), 5000) : 0; x.f = x.k0 ? x.k / x.k0 : 1; $('#est-total').textContent = totalEstTxt(SHEET.res); };
+CHANGES['est-on'] = el => { const x = SHEET.res[+el.dataset.n]; if (!x) return; x.on = el.checked; $('#est-total').textContent = totalEstTxt(SHEET.res); };
+ACTIONS['est-ok'] = () => {
+  const a = SHEET.res.filter(x => x.on && x.k > 0).map(x => ({ n: x.n + (x.portion ? ', ' + x.portion : ''), k: x.k, p: +(x.p * x.f).toFixed(1), g: +(x.g * x.f).toFixed(1), l: +(x.l * x.f).toFixed(1), est: 1 }));
+  if (!a.length) return toast('Garde au moins une ligne, avec ses calories.');
+  ajouterAuJournal(a, a.length > 1 ? a.length + ' éléments ajoutés au journal' : 'Ajouté au journal');
+};
+
+/* ---------- Menus de la semaine ---------- */
+function typeSemaine(j) { return (S.profile.jours || {})[j] || 'repos'; }
+function vMenus() {
+  const j = UI.menuJour || jourKey(TODAY), type = typeSemaine(j), day = buildDay(S.plan, j, type, type === 'repos' ? TG.repos : TG.sport), auj = jourKey(TODAY);
+  const veille = idsDuJour(S.plan, JOURS[(JOURS.indexOf(j) + 6) % 7], 'repos').din;
+  let h = '<div class="week" role="group" aria-label="Jour de la semaine">' + JOURS.map(x => { const t = typeSemaine(x); return '<button data-a="menu-jour" data-j="' + x + '" aria-pressed="' + (x === j) + '"' + (x === auj ? ' class="auj"' : '') + ' aria-label="' + JOURS_L[x] + (t !== 'repos' ? ', séance ' + TYPES_L[t] : '') + '">' + JOURS_L[x].slice(0, 3) + '<small>' + (t !== 'repos' ? TYPES_L[t] : 'repos') + '</small></button>'; }).join('') + '</div>';
+  h += '<section class="sec" style="margin-top:16px"><div class="sec-h"><h2>' + JOURS_L[j] + '</h2><button class="chip" data-a="type-sem" data-j="' + j + '">' + (type === 'repos' ? 'Repos' : 'Séance ' + TYPES_L[type]) + ic('chevron-down', 's') + '</button></div>';
+  h += '<p class="sub num">' + nf(Math.round(day.tot.k)) + ' kcal prévues pour une cible de ' + nf(day.cible) + '. Protéines ' + nf(Math.round(day.tot.p)) + ' g, glucides ' + nf(Math.round(day.tot.g)) + ' g, lipides ' + nf(Math.round(day.tot.l)) + ' g.</p><div class="rows" style="margin-top:6px">';
+  for (const s of SLOTS) {
+    const sl = day.slots[s];
+    h += '<div class="row"><button class="plan-n" data-a="recette" data-j="' + j + '" data-s="' + s + '"><span class="sub">' + SLOTS_L[s] + (s === 'dej' && sl.id === veille ? ', reste de la veille' : '') + '</span><span class="row-t">' + esc(sl.meal.n) + '</span><span class="sub num">' + nf(Math.round(sl.tot.k)) + ' kcal, ' + nf(Math.round(sl.tot.p)) + ' g de protéines, ' + sl.meal.t + ' min</span></button><button class="ibtn" data-a="swap" data-j="' + j + '" data-s="' + s + '" aria-label="Remplacer ce repas">' + ic('arrow-left-right') + '</button></div>';
+  }
+  h += '</div></section><div class="acts"><button class="btn line" data-a="sem-nouvelle">Tirer une nouvelle semaine</button>' + (S.plan && S.plan.sem ? '<button class="btn quiet" data-a="sem-type">Revenir à la semaine type</button>' : '') + '</div>';
+  return h + '<p class="hint" style="margin-top:14px;max-width:62ch">Les féculents s’ajustent tout seuls à ta cible du jour, par crans simples : un quart de verre, une tranche, une demi-pomme de terre. Un verre, c’est un verre de cuisine de 20 cl.</p>';
+}
+ACTIONS['menu-jour'] = el => { UI.menuJour = el.dataset.j; render(); };
+ACTIONS['sem-nouvelle'] = () => { if (mutate('plan', p => { p.sem = nouvelleSemaine(); })) toast('Nouvelle semaine de menus'); };
+ACTIONS['sem-type'] = () => { if (mutate('plan', p => { delete p.sem; })) toast('Semaine type rétablie'); };
+ACTIONS['type-sem'] = el => openSheet('typesem', { j: el.dataset.j });
+SHEETS.typesem = s => {
+  const cur = typeSemaine(s.j);
+  return { t: JOURS_L[s.j] + ', chaque semaine', h: '<p class="sub" style="padding:8px 0">Ton rythme habituel. Pour un jour précis, change-le depuis l’accueil ou le journal.</p>'
+    + ['repos', 'push', 'pull'].map(t => '<button class="opt" data-a="typesem-set" data-t="' + t + '" aria-pressed="' + (cur === t) + '"><span class="row-m"><span class="row-t">' + (t === 'repos' ? 'Jour de repos' : 'Séance ' + TYPES_L[t]) + '</span></span>' + (cur === t ? ic('check') : '') + '</button>').join('') };
+};
+ACTIONS['typesem-set'] = el => { const j = SHEET.j, t = el.dataset.t; closeSheet(true); mutate('profile', p => { p.jours = Object.assign({}, p.jours); if (t === 'repos') delete p.jours[j]; else p.jours[j] = t; }); };
+
+ACTIONS.recette = el => openSheet('recette', { j: el.dataset.j, s: el.dataset.s, d: el.dataset.d || null });
+function typeFeuille(s) { return s.d ? typeOf(s.d) : typeSemaine(s.j); }
+SHEETS.recette = s => {
+  const type = typeFeuille(s), day = s.d ? planJour(s.d) : buildDay(S.plan, s.j, type, type === 'repos' ? TG.repos : TG.sport), sl = day.slots[s.s], m = sl.meal;
+  let h = '<p class="sub" style="padding-top:8px">' + SLOTS_L[s.s] + ' du ' + JOURS_L[s.j].toLowerCase() + ', ' + m.t + ' min</p><div class="tags">' + m.tags.map(t => '<span class="tag">' + esc(t) + '</span>').join('') + '</div>' + facts(sl.tot);
+  h += '<h3 style="margin-top:16px">Pour une personne</h3><div class="rows">' + sl.ing.map(i => '<div class="kv"><span>' + esc(F[i.f].n) + (i.lv && Math.abs(i.q - i.base) > 1 ? ' <small class="sub">' + (sl.aj ? 'adapté à ta journée' : 'ajusté à ta cible') + '</small>' : '') + '</span><b class="num" style="text-align:right">' + (i.q > 0 ? esc(qtyText(i.f, i.q)) : 'laissé de côté') + '</b></div>').join('') + '</div>';
+  if (m.st.length) h += '<p class="hint" style="margin-top:8px">Du placard : ' + esc(m.st.join(', ')) + '.</p>';
+  h += '<h3 style="margin-top:18px">Préparation</h3><ol class="steps">' + m.steps.map(x => '<li>' + esc(x) + '</li>').join('') + '</ol>';
+  if (m.tip) h += '<p class="hint" style="margin-top:12px;max-width:62ch">' + esc(m.tip) + '</p>';
+  return { t: m.n, h, f: '<button class="btn line" data-a="swap" data-j="' + s.j + '" data-s="' + s.s + '">Remplacer</button>' + (s.d ? '<button class="btn" data-a="mange" data-d="' + s.d + '" data-s="' + s.s + '">Mangé</button>' : '<button class="btn" data-a="close">Fermer</button>') };
+};
+ACTIONS.swap = el => openSheet('swap', { j: el.dataset.j, s: el.dataset.s, d: (SHEET && SHEET.d) || null });
+SHEETS.swap = s => {
+  const type = typeFeuille(s), cle = s.s === 'col' && type !== 'repos' ? 'cols' : s.s, cur = idsDuJour(S.plan, s.j, type)[s.s];
+  return { t: 'Autres idées de ' + SLOTS_L[s.s].toLowerCase(), h: '<p class="sub" style="padding:8px 0">Pour le ' + JOURS_L[s.j].toLowerCase() + ', chaque semaine. Du plus proche au plus éloigné en énergie et en protéines.</p>'
+    + alternatives(cle, cur).map(a => '<button class="opt" data-a="swap-set" data-id="' + a.m.id + '" aria-pressed="' + (a.m.id === cur) + '"><span class="row-m"><span class="row-t">' + esc(a.m.n) + '</span><span class="sub num">' + nf(Math.round(a.t.k)) + ' kcal, ' + nf(Math.round(a.t.p)) + ' g de protéines, ' + a.m.t + ' min</span></span></button>').join('') };
+};
+ACTIONS['swap-set'] = el => {
+  const j = SHEET.j, type = typeFeuille(SHEET), cle = SHEET.s === 'col' && type !== 'repos' ? 'cols' : SHEET.s, id = el.dataset.id;
+  closeSheet(true);
+  if (mutate('plan', p => { p.sem = p.sem || {}; p.sem[j] = Object.assign({}, p.sem[j]); p.sem[j][cle] = id; })) toast('Menu du ' + JOURS_L[j].toLowerCase() + ' mis à jour');
+};
+
+/* ---------- Liste de courses ---------- */
+function vCourses() {
+  const shop = (S.plan && S.plan.shop) || {}, ck = shop.ck || {}, extra = shop.extra || [], fam = Math.max(1, S.profile.famille || 1);
+  const ray = courses(S.plan, S.profile, TG);
+  const total = ray.reduce((a, r) => a + r.items.length, 0) + extra.length, fait = ray.reduce((a, r) => a + r.items.filter(i => ck[i.id]).length, 0) + extra.filter(e => e.ck).length;
+  let h = '<section class="sec" style="margin-top:16px"><div class="sec-h"><h2>Courses de la semaine</h2><span class="sub num">' + fait + ' sur ' + total + '</span></div>';
+  h += '<div class="kv" style="align-items:center"><span>Dîners cuisinés pour</span><span class="step"><button class="ibtn" data-a="fam" data-n="-1" aria-label="Une personne de moins">' + ic('minus') + '</button><b class="num">' + fam + '</b><button class="ibtn" data-a="fam" data-n="1" aria-label="Une personne de plus">' + ic('plus') + '</button></span></div>';
+  h += '<p class="hint" style="max-width:62ch">Calculée d’après tes menus : tes portions pour sept jours, et les dîners multipliés par le nombre de personnes à table.</p></section>';
+  for (const r of ray) h += '<section class="sec"><div class="sec-h"><h2>' + r.nom + '</h2></div><div class="rows">' + r.items.map(i => '<label class="check barre"><input type="checkbox" id="ck-' + esc(i.id.replace(/[^a-z0-9]/gi, '-')) + '" data-c="course" data-id="' + esc(i.id) + '"' + (ck[i.id] ? ' checked' : '') + '><span>' + esc(i.n) + '</span><em class="num">' + esc(i.q) + '</em></label>').join('') + '</div></section>';
+  h += '<section class="sec"><div class="sec-h"><h2>Autres articles</h2></div><div class="rows">' + extra.map(e => '<label class="check barre"><input type="checkbox" id="cx-' + esc(e.id) + '" data-c="course-x" data-id="' + esc(e.id) + '"' + (e.ck ? ' checked' : '') + '><span>' + esc(e.n) + '</span><button class="ibtn" data-a="course-del" data-id="' + esc(e.id) + '" aria-label="Retirer ' + esc(e.n) + '">' + ic('x') + '</button></label>').join('')
+    + '</div><form data-f="course-add" class="ask"><input class="in" name="n" id="course-n" placeholder="Ajouter un article" aria-label="Ajouter un article" autocomplete="off"><button class="btn">Ajouter</button></form></section>';
+  return h + '<div class="acts"><button class="btn line" data-a="course-copie">Copier la liste</button><button class="btn quiet" data-a="course-raz">Tout décocher</button></div>';
+}
+ACTIONS.fam = el => mutate('profile', p => { p.famille = clamp((p.famille || 1) + +el.dataset.n, 1, 10); });
+CHANGES.course = el => mutate('plan', p => { p.shop = p.shop || {}; p.shop.ck = Object.assign({}, p.shop.ck); if (el.checked) p.shop.ck[el.dataset.id] = true; else delete p.shop.ck[el.dataset.id]; }, { wait: true });
+CHANGES['course-x'] = el => mutate('plan', p => { const e = ((p.shop || {}).extra || []).find(x => x.id === el.dataset.id); if (e) e.ck = el.checked; }, { wait: true });
+ACTIONS['course-del'] = (el, ev) => { ev.preventDefault(); mutate('plan', p => { p.shop.extra = (p.shop.extra || []).filter(x => x.id !== el.dataset.id); }); };
+FORMS['course-add'] = f => { const n = f.n.value.trim().slice(0, 60); if (!n) return; f.n.value = ''; f.n.blur(); mutate('plan', p => { p.shop = p.shop || {}; (p.shop.extra = p.shop.extra || []).push({ id: newId(), n, ck: false }); }); };
+ACTIONS['course-raz'] = () => { if (mutate('plan', p => { p.shop = p.shop || {}; p.shop.ck = {}; (p.shop.extra || []).forEach(e => { e.ck = false; }); })) toast('Liste remise à zéro'); };
+ACTIONS['course-copie'] = async () => {
+  const shop = (S.plan && S.plan.shop) || {}, ck = shop.ck || {}, lignes = ['Courses, semaine du ' + fmtJ(mondayOf(TODAY))];
+  for (const r of courses(S.plan, S.profile, TG)) { const it = r.items.filter(i => !ck[i.id]); if (!it.length) continue; lignes.push('', r.nom); for (const i of it) lignes.push('- ' + i.n + (i.q ? ' : ' + i.q : '')); }
+  const ex = (shop.extra || []).filter(e => !e.ck); if (ex.length) { lignes.push('', 'Autres articles'); for (const e of ex) lignes.push('- ' + e.n); }
+  const txt = lignes.join('\n');
+  try { await navigator.clipboard.writeText(txt); toast('Liste copiée'); } catch (e) { openSheet('texte', { t: 'Liste de courses', txt }); }
+};
+SHEETS.texte = s => ({ t: s.t, h: '<p class="hint" style="padding:8px 0">La copie automatique n’est pas permise ici. Sélectionne le texte et copie-le.</p><textarea class="in" style="min-height:50vh" readonly>' + esc(s.txt) + '</textarea>' });
