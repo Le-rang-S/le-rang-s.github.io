@@ -209,7 +209,12 @@ SHEETS.exo = s => {
     const u = PHOTOS.url(s.nom0);
     h += '<div class="f"><span class="flabel">Photo de l’exercice</span>' + (u ? '<img class="photo" src="' + u + '" alt="Photo de l’exercice">' : '') + '<div class="acts" style="margin:8px 0 0">' + boutonPhoto(s.nom0, u ? 'Changer la photo' : 'Ajouter une photo') + (u ? '<button type="button" class="btn quiet sm" data-a="exo-photo-suppr" data-n="' + esc(s.nom0) + '">Retirer la photo</button>' : '') + '</div><span class="hint">Prends la machine en photo, ou choisis une image de ta galerie. Elle reste sur cet appareil.</span></div>';
   }
-  if (!neuf) h += '<div class="acts">' + (s.ctx === 'prog' ? '<button class="btn quiet sm" data-a="exo-bouge" data-n="-1">Monter</button><button class="btn quiet sm" data-a="exo-bouge" data-n="1">Descendre</button>' : '') + '<button class="btn line sm" data-a="exo-suppr">Retirer</button></div>';
+  if (!neuf) {
+    const seance = s.ctx === 'seance';
+    h += '<div class="f"><span class="flabel">' + (seance ? 'Ordre dans cette séance' : 'Ordre dans le programme') + '</span><div class="acts" style="margin:8px 0 0"><button class="btn quiet sm" data-a="exo-bouge" data-n="-1">Monter</button><button class="btn quiet sm" data-a="exo-bouge" data-n="1">Descendre</button>' + (seance ? '<button class="btn quiet sm" data-a="exo-bouge" data-n="fin">À la fin</button>' : '') + '</div></div>'
+      + '<div class="acts"><button class="btn line sm" data-a="exo-suppr">' + (seance ? 'Retirer de cette séance' : 'Retirer du programme') + '</button></div>'
+      + (seance ? '<p class="hint" style="max-width:62ch">Machine prise ou pas le temps : change l’ordre ou retire l’exercice. Cela ne vaut que pour cette séance, ton programme reste tel quel.</p>' : '');
+  }
   return { t: neuf ? 'Nouvel exercice' : 'Modifier l’exercice', h, f: '<button class="btn" form="f-exo">' + (neuf ? 'Ajouter' : 'Enregistrer') + '</button>' };
 };
 INPUTS['exo-n'] = el => { SHEET.nom = el.value; };
@@ -230,8 +235,16 @@ FORMS.exo = () => {
     mutate('program', p => { p[s.type] = p[s.type] || []; const e = { n: nom, sets: s.sets.filter(x => x.reps > 0).map(x => ({ kg: x.kg || 0, reps: x.reps })) }; if (!e.sets.length) e.sets = [{ kg: 0, reps: 10 }]; if (s.e != null) p[s.type][s.e] = e; else p[s.type].push(e); });
   }
 };
-ACTIONS['exo-suppr'] = () => { const s = SHEET; closeSheet(true); if (s.ctx === 'seance') majSeance(w => { w.ex.splice(s.e, 1); }); else mutate('program', p => { p[s.type].splice(s.e, 1); }); };
-ACTIONS['exo-bouge'] = el => { const s = SHEET, n = +el.dataset.n, a = S.program[s.type], j = s.e + n; if (j < 0 || j >= a.length) return; mutate('program', p => { const l = p[s.type], x = l[s.e]; l[s.e] = l[j]; l[j] = x; }); s.e = j; toast(n < 0 ? 'Monté d’un rang' : 'Descendu d’un rang'); };
+ACTIONS['exo-suppr'] = () => { const s = SHEET; closeSheet(true); if (s.ctx === 'seance') { if (majSeance(w => { w.ex.splice(s.e, 1); })) toast('Retiré de cette séance, ton programme ne change pas'); } else if (mutate('program', p => { p[s.type].splice(s.e, 1); })) toast('Retiré du programme'); };
+/* Monter, descendre ou envoyer à la fin : dans la séance en cours (pour aujourd'hui seulement) ou dans le programme. La fiche reste ouverte. */
+ACTIONS['exo-bouge'] = el => {
+  const s = SHEET, seance = s.ctx === 'seance', a = seance ? (brouillon() || {}).ex : (S.program || {})[s.type]; if (!a || s.e == null) return;
+  const fin = el.dataset.n === 'fin', j = fin ? a.length - 1 : s.e + (+el.dataset.n), de = s.e;
+  if (j < 0) return toast('Déjà en premier'); if (j >= a.length || j === de) return toast('Déjà en dernier');
+  const bouger = l => { const x = l.splice(de, 1)[0]; l.splice(j, 0, x); };
+  if (!(seance ? majSeance(w => bouger(w.ex)) : mutate('program', p => bouger(p[s.type])))) return;
+  s.e = j; toast(fin ? 'Placé à la fin de la séance' : j < de ? 'Monté d’un rang' : 'Descendu d’un rang');
+};
 
 function vProgramme() {
   const prog = S.program || DEFAUT.program(), c = prog.cardio || { type: 'Vélo', min: 20 }; let h = '';
