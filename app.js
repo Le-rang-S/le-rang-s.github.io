@@ -883,7 +883,7 @@ const fmtLong = iso => dateOf(iso).toLocaleDateString('fr-FR', { weekday: 'long'
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 const pl = (n, un, des) => n + ' ' + (n > 1 ? des : un);
 const VIEWS = {}, ACTIONS = {}, CHANGES = {}, INPUTS = {}, FORMS = {}, SHEETS = {};
-const VERSION = '28 décembre 2026 (2ffeedae)';
+const VERSION = '28 décembre 2026 (ff9dcd42)';
 
 /* ---------- État ---------- */
 const S = { profile: null, plan: null, program: null, body: null, foods: null, coach: null, rang: null, days: {}, workouts: {} };
@@ -1597,7 +1597,7 @@ VIEWS.accueil = () => {
   if (prochain && pj.slots[prochain]) {
     const sl = pj.slots[prochain];
     h += '<div class="plan"><button class="plan-n" data-a="recette" data-j="' + jourKey(d) + '" data-s="' + prochain + '" data-d="' + d + '"><span class="sub">' + SLOTS_L[prochain] + ' prévu' + (sl.aj ? ', portions adaptées' : '') + '</span><span class="row-t">' + esc(sl.meal.n) + '</span><span class="sub num">' + nf(Math.round(sl.tot.k)) + ' kcal, ' + nf(Math.round(sl.tot.p)) + ' g de protéines</span></button><button class="btn sm" data-a="mange" data-d="' + d + '" data-s="' + prochain + '">Mangé</button></div>'
-      + '<div class="plan"><div class="row-m"><span class="sub">Tu as mangé autre chose ?</span></div><button class="btn sm line" data-a="ajout" data-d="' + d + '" data-s="' + prochain + '">' + ic(aiImg() ? 'camera' : 'pencil', 's') + 'Noter un écart</button></div>';
+      + '<div class="plan"><div class="row-m"><span class="sub">Tu as mangé autre chose ? Photo, étiquette ou calories.</span></div><button class="btn sm line" data-a="ajout" data-d="' + d + '" data-s="' + prochain + '">' + ic(aiImg() ? 'camera' : 'pencil', 's') + 'Noter un écart</button></div>';
   } else h += '<div class="row"><div class="row-m"><span class="row-t">Les quatre repas du jour sont notés</span><span class="sub">Ajoute un extra depuis le journal si besoin.</span></div></div>';
   const br = brouillon(), faite = Object.values(S.workouts).some(w => w.done && w.date === d);
   if (br) h += '<div class="plan"><div class="row-m"><span class="sub">Séance en cours</span><span class="row-t">' + TYPES_L[br.type] + '</span></div><button class="btn sm" data-a="go" data-tab="sport" data-sub="seance">Reprendre</button></div>';
@@ -1785,9 +1785,11 @@ SHEETS.ajout = s => {
   const titre = { pdj: 'Ajouter au petit-déjeuner', dej: 'Ajouter au déjeuner', col: 'Ajouter à la collation', din: 'Ajouter au dîner', extra: 'Ajouter un extra' }[s.s];
   let rapide = '<div class="quick">';
   if (aiImg()) rapide += '<label class="btn filebtn">' + ic('camera') + 'Photo du repas<input type="file" accept="image/*" id="ajout-photo" data-c="ajout-photo"></label>';
+  else if (AUTONOME && !aiOk()) rapide += '<button class="btn" data-a="reglages">' + ic('camera') + 'Activer la photo</button>';   // sans clé : l'option reste visible et mène aux réglages
   if (aiOk()) rapide += '<button class="btn line" data-a="ajout-etape" data-e="ia">' + ic('message-circle') + 'Décrire</button>';
   rapide += '<button class="btn line" data-a="ajout-etape" data-e="libre">' + ic('pencil') + 'Noter les calories</button></div>';
-  if (AUTONOME && !aiOk()) rapide += '<p class="hint" style="margin-top:8px">Pour estimer un repas en photo, <button class="link" data-a="reglages" style="padding:0">ajoute ta clé API dans les réglages</button>.</p>';
+  if (aiImg()) rapide += '<p class="hint" style="margin-top:8px">En photo : ton plat, ou l’étiquette de l’emballage.</p>';
+  if (AUTONOME && !aiOk()) rapide += '<p class="hint" style="margin-top:8px">Pour estimer un repas d’après une photo du plat ou de l’étiquette, <button class="link" data-a="reglages" style="padding:0">ajoute ta clé API dans les réglages</button>.</p>';
   return { t: titre, h: rapide + '<div class="f" style="margin-top:16px"><label for="ajout-q">Ou cherche un aliment, un plat</label><input class="in" id="ajout-q" data-i="ajout-q" value="' + esc(s.q) + '" placeholder="poulet, pizza, skyr" autocomplete="off"></div><div id="ajout-res">' + resultats(s.q) + '</div>' };
 };
 INPUTS['ajout-q'] = el => { SHEET.q = el.value; $('#ajout-res').innerHTML = resultats(el.value); };
