@@ -1,0 +1,14 @@
+# Dépendances et fichiers de travail
+node_modules/
+source/dist/
+source/site/
+
+# Sauvegardes exportées depuis le carnet : données personnelles, jamais dans ce dépôt public
+rang-s-*.json
+carnet-de-forme-*.json
+*sauvegarde*.json
+*.prive.*
+
+# Clés et réglages locaux
+.env
+.env.*
