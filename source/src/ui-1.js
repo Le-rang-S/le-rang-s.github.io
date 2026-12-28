@@ -767,7 +767,14 @@ function serieTuile(k) {
     + '<span class="serie-e">' + (s.auj ? ic('check', 's') + 'Validé' : s.n ? 'En jeu' : 'À lancer') + '</span><span class="serie-t">' + ic(L[4], 's') + L[3] + '</span>' + feu(s)
     + '<span class="serie-l">' + (s.n > 1 ? L[1] : L[0]) + '<small>de suite</small></span><span class="serie-s">' + serieEtat(k) + '</span><span class="serie-r num">' + (s.record ? 'Record : ' + s.record : 'Pas encore de record') + '</span></button>';
 }
-function seriesBloc() { return SERIES ? '<section class="sec"><div class="sec-h"><h2>Séries</h2></div><div class="series">' + serieTuile('eau') + serieTuile('sport') + '</div></section>' : ''; }
+/* Rappels activés puis perdus (abonnement expiré, ou code changé) : sans ce mot, les notifications s'arrêteraient sans que personne le sache. */
+function rappelsAvis() {
+  if (!AUTONOME) return '';
+  const c = RAPPELS.conf(); if (!c || !c.change) return '';
+  return '<p class="hint" id="rappels-avis" style="margin:14px 5px 0 3px">' + (c.e ? 'Le code des rappels a changé : ' : 'Les rappels ne passent plus sur ce téléphone : ')
+    + '<button class="link" data-a="reglages" style="padding:0">' + (c.e ? 'recopie-le depuis les réglages' : 'réactive-les dans les réglages') + '</button>.</p>';
+}
+function seriesBloc() { return SERIES ? '<section class="sec"><div class="sec-h"><h2>Séries</h2></div><div class="series">' + serieTuile('eau') + serieTuile('sport') + '</div>' + rappelsAvis() + '</section>' : ''; }
 /* Version sur une ligne, pour l'onglet Sport */
 function serieLigne(k) {
   const s = SERIES && SERIES[k]; if (!s) return ''; const L = SERIE_L[k];

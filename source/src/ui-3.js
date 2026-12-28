@@ -881,6 +881,7 @@ const RAPPELS = {
       const abo = await (await navigator.serviceWorker.ready).pushManager.getSubscription();
       if (abo && abo.endpoint === c.e) return;
       c.e = abo ? abo.endpoint : null; c.change = Date.now(); LS.set('fj1:rappels', c);
+      scheduleRender();                                                // l'accueil le signale sous les séries, tant que ce n'est pas réglé
     } catch (e) { /* vérification impossible pour l'instant */ }
   },
 };
@@ -914,7 +915,7 @@ ACTIONS['rappels-on'] = async () => {
     if (abo && !meme) { await abo.unsubscribe(); abo = null; }
     if (!abo) abo = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: pub });
     c.e = abo.endpoint; c.t = Date.now(); delete c.change; LS.set('fj1:rappels', c);
-    RAPPELS.noter(); direRappels('Rappels activés sur ce téléphone. Il reste à coller le code dans GitHub.');
+    RAPPELS.noter(); scheduleRender(); direRappels('Rappels activés sur ce téléphone. Il reste à coller le code dans GitHub.');
   } catch (e) { direRappels('Activation impossible pour l’instant. Vérifie ta connexion, puis réessaie.'); }
 };
 ACTIONS['rappels-essai'] = async el => {
@@ -927,7 +928,7 @@ ACTIONS['rappels-essai'] = async el => {
 };
 ACTIONS['rappels-code'] = async () => {
   const code = RAPPELS.code(); if (!code) return;
-  try { await navigator.clipboard.writeText(code); const c = RAPPELS.conf(); if (c.change) { delete c.change; LS.set('fj1:rappels', c); } direRappels('Code copié. Colle-le dans GitHub, dans le secret RAPPELS.'); }
+  try { await navigator.clipboard.writeText(code); const c = RAPPELS.conf(); if (c.change) { delete c.change; LS.set('fj1:rappels', c); scheduleRender(); } direRappels('Code copié. Colle-le dans GitHub, dans le secret RAPPELS.'); }
   catch (e) { openSheet('texte', { t: 'Code des rappels', txt: code }); }
 };
 ACTIONS['rappels-off'] = () => confirmer('Désactiver les rappels ?', 'Ce téléphone ne recevra plus de notification de Rang S. Tes séries continuent dans l’appli.', 'Désactiver', async () => {
