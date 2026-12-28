@@ -941,7 +941,7 @@ const fmtLong = iso => dateOf(iso).toLocaleDateString('fr-FR', { weekday: 'long'
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 const pl = (n, un, des) => n + ' ' + (n > 1 ? des : un);
 const VIEWS = {}, ACTIONS = {}, CHANGES = {}, INPUTS = {}, FORMS = {}, SHEETS = {};
-const VERSION = '28 décembre 2026 (59d9e01f)';
+const VERSION = '28 décembre 2026 (0e8ec1bf)';
 
 /* ---------- État ---------- */
 const S = { profile: null, plan: null, program: null, body: null, foods: null, coach: null, rang: null, days: {}, workouts: {} };
@@ -1694,7 +1694,14 @@ function serieTuile(k) {
     + '<span class="serie-e">' + (s.auj ? ic('check', 's') + 'Validé' : s.n ? 'En jeu' : 'À lancer') + '</span><span class="serie-t">' + ic(L[4], 's') + L[3] + '</span>' + feu(s)
     + '<span class="serie-l">' + (s.n > 1 ? L[1] : L[0]) + '<small>de suite</small></span><span class="serie-s">' + serieEtat(k) + '</span><span class="serie-r num">' + (s.record ? 'Record : ' + s.record : 'Pas encore de record') + '</span></button>';
 }
-function seriesBloc() { return SERIES ? '<section class="sec"><div class="sec-h"><h2>Séries</h2></div><div class="series">' + serieTuile('eau') + serieTuile('sport') + '</div></section>' : ''; }
+/* Rappels activés puis perdus (abonnement expiré, ou code changé) : sans ce mot, les notifications s'arrêteraient sans que personne le sache. */
+function rappelsAvis() {
+  if (!AUTONOME) return '';
+  const c = RAPPELS.conf(); if (!c || !c.change) return '';
+  return '<p class="hint" id="rappels-avis" style="margin:14px 5px 0 3px">' + (c.e ? 'Le code des rappels a changé : ' : 'Les rappels ne passent plus sur ce téléphone : ')
+    + '<button class="link" data-a="reglages" style="padding:0">' + (c.e ? 'recopie-le depuis les réglages' : 'réactive-les dans les réglages') + '</button>.</p>';
+}
+function seriesBloc() { return SERIES ? '<section class="sec"><div class="sec-h"><h2>Séries</h2></div><div class="series">' + serieTuile('eau') + serieTuile('sport') + '</div>' + rappelsAvis() + '</section>' : ''; }
 /* Version sur une ligne, pour l'onglet Sport */
 function serieLigne(k) {
   const s = SERIES && SERIES[k]; if (!s) return ''; const L = SERIE_L[k];
@@ -2997,6 +3004,7 @@ const RAPPELS = {
       const abo = await (await navigator.serviceWorker.ready).pushManager.getSubscription();
       if (abo && abo.endpoint === c.e) return;
       c.e = abo ? abo.endpoint : null; c.change = Date.now(); LS.set('fj1:rappels', c);
+      scheduleRender();                                                // l'accueil le signale sous les séries, tant que ce n'est pas réglé
     } catch (e) { /* vérification impossible pour l'instant */ }
   },
 };
@@ -3030,7 +3038,7 @@ ACTIONS['rappels-on'] = async () => {
     if (abo && !meme) { await abo.unsubscribe(); abo = null; }
     if (!abo) abo = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: pub });
     c.e = abo.endpoint; c.t = Date.now(); delete c.change; LS.set('fj1:rappels', c);
-    RAPPELS.noter(); direRappels('Rappels activés sur ce téléphone. Il reste à coller le code dans GitHub.');
+    RAPPELS.noter(); scheduleRender(); direRappels('Rappels activés sur ce téléphone. Il reste à coller le code dans GitHub.');
   } catch (e) { direRappels('Activation impossible pour l’instant. Vérifie ta connexion, puis réessaie.'); }
 };
 ACTIONS['rappels-essai'] = async el => {
@@ -3043,7 +3051,7 @@ ACTIONS['rappels-essai'] = async el => {
 };
 ACTIONS['rappels-code'] = async () => {
   const code = RAPPELS.code(); if (!code) return;
-  try { await navigator.clipboard.writeText(code); const c = RAPPELS.conf(); if (c.change) { delete c.change; LS.set('fj1:rappels', c); } direRappels('Code copié. Colle-le dans GitHub, dans le secret RAPPELS.'); }
+  try { await navigator.clipboard.writeText(code); const c = RAPPELS.conf(); if (c.change) { delete c.change; LS.set('fj1:rappels', c); scheduleRender(); } direRappels('Code copié. Colle-le dans GitHub, dans le secret RAPPELS.'); }
   catch (e) { openSheet('texte', { t: 'Code des rappels', txt: code }); }
 };
 ACTIONS['rappels-off'] = () => confirmer('Désactiver les rappels ?', 'Ce téléphone ne recevra plus de notification de Rang S. Tes séries continuent dans l’appli.', 'Désactiver', async () => {

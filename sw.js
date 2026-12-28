@@ -1,7 +1,7 @@
 /* Rang S : fonctionnement hors ligne.
    Le socle de l'appli est gardé en cache à l'installation ; le reste des fichiers du site l'est à la première utilisation.
    Les appels à l'API de Claude ne passent jamais par ici : ils vont directement du téléphone à Anthropic. */
-const CACHE = 'rang-s-59d9e01f';
+const CACHE = 'rang-s-0e8ec1bf';
 const SOCLE = ["./","index.html","app.js","manifest.webmanifest","icons/icone-192.png","icons/badge-96.png","fonts/archivo.woff2","fonts/archivo-italique.woff2","fonts/kanji.woff2"];
 
 self.addEventListener('install', e => {
@@ -64,14 +64,13 @@ function montrer(tag, titre, texte, o) {
     actions: o.verre ? [{ action: 'verre', title: 'J’ai bu un verre' }] : [], ...(o.discret ? {} : { vibrate: [80, 60, 80] }),
   });
 }
-const fermer = async tag => { for (const n of await self.registration.getNotifications({ tag })) n.close(); };
 const lEau = s => (s.valide ? ['Cible d’eau atteinte', 'Série : ' + pl(s.n, 'jour', 'jours') + ' de suite.'] : ['Pense à boire', 'Encore ' + pl(s.verres, 'verre', 'verres') + ' aujourd’hui' + (s.n0 ? ' pour garder ta série de ' + pl(s.n0, 'jour', 'jours') + '.' : ' pour lancer ta série.')]);
 
 /* Un réveil : au plus un message sur l'eau et, le vendredi, un sur le sport. essai : aperçu demandé depuis les réglages, qui ne compte pas comme un envoi. */
 async function rappel(essai) {
   const now = new Date(), s = await situation(now), h = now.getHours() + now.getMinutes() / 60, env = (await lire('envois')) || {};
   if (!essai) await ecrire('recu', { t: Date.now() });
-  if (!s) return montrer('eau', 'Pense à boire', 'Ouvre Rang S pour suivre tes séries.');
+  if (!s) return secours();
   const suite = [];
   // le vendredi, une fois : la série de sport, s'il manque une séance
   if ((essai === 'sport' || (now.getDay() === 5 && h >= 9 && env.sem !== s.lun)) && !s.semOk) {
@@ -80,9 +79,10 @@ async function rappel(essai) {
   }
   if (essai === 'sport') return Promise.all(suite);
   if (s.valide) {
-    // cible atteinte : on le dit une fois, sans bruit ; ensuite plus rien ne s'affiche (une notification muette est retirée aussitôt)
-    const deja = env.atteint === s.auj; if (!essai) env.atteint = s.auj;
-    suite.push(montrer('eau', ...lEau(s), { discret: true }).then(() => (deja && !essai ? new Promise(r => setTimeout(r, 250)).then(() => fermer('eau')) : null)));
+    // cible atteinte : le message passe en discret (ni son ni vibration) et reste affiché jusqu'à ce qu'on le balaie ou qu'on ouvre l'appli.
+    // Il ne faut pas le retirer ici : Chrome vérifie après chaque réveil qu'une notification est visible, sinon il affiche la sienne
+    // (« Ce site a été mis à jour en arrière-plan »).
+    suite.push(montrer('eau', ...lEau(s), { discret: true }));
   } else if ((essai === 'serie' || (h >= 18.5 && env.jour !== s.auj)) && s.n0 > 0) {
     // le soir, une fois : la série du jour est en jeu
     suite.push(montrer('eau', 'Série de ' + pl(s.n0, 'jour', 'jours') + ' en jeu', 'Encore ' + pl(s.verres, 'verre', 'verres') + ' avant minuit pour ne pas la casser.', { verre: true }));
@@ -91,7 +91,9 @@ async function rappel(essai) {
   if (!essai) await ecrire('envois', env);
   return Promise.all(suite);
 }
-self.addEventListener('push', e => e.waitUntil(rappel(false)));
+// Quoi qu'il arrive (état illisible, stockage en panne), un réveil se termine par une notification visible.
+const secours = () => montrer('eau', 'Pense à boire', 'Ouvre Rang S pour suivre tes séries.');
+self.addEventListener('push', e => e.waitUntil(rappel(false).catch(secours)));
 self.addEventListener('message', e => { const d = e.data || {}; if (d.rappels === 'essai') e.waitUntil(rappel(d.quoi || true)); });
 self.addEventListener('notificationclick', e => {
   const n = e.notification, tag = (n.data && n.data.tag) || n.tag; n.close();

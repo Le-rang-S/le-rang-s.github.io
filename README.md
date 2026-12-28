@@ -30,7 +30,7 @@ L'estimation d'un repas en photo, la lecture d'un bilan et les questions au coac
 
 ## Rappels (facultatif)
 
-Une appli web fermée ne peut pas sonner seule. Aux heures prévues (vers 9 h, 11 h, 13 h, 15 h, 17 h, 19 h et 20 h 30, heure de Bruxelles), le fichier `.github/workflows/rappels.yml` réveille donc l'appli installée sur le téléphone. Il n'envoie aucun texte : c'est le téléphone qui choisit le message, d'après ce qui est noté dans l'appli.
+Une appli web fermée ne peut pas sonner seule. Aux heures prévues (vers 9 h, 11 h, 13 h, 15 h, 17 h, 19 h et 20 h 30, heure de Bruxelles), le fichier `.github/workflows/rappels.yml` réveille donc l'appli installée sur le téléphone. Il n'envoie aucun texte : c'est le téléphone qui choisit le message, d'après ce qui est noté dans l'appli. Une fois la cible d'eau du jour atteinte, le rappel devient un message discret, sans son ni vibration.
 
 Mise en place :
 
