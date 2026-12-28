@@ -883,7 +883,7 @@ const fmtLong = iso => dateOf(iso).toLocaleDateString('fr-FR', { weekday: 'long'
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 const pl = (n, un, des) => n + ' ' + (n > 1 ? des : un);
 const VIEWS = {}, ACTIONS = {}, CHANGES = {}, INPUTS = {}, FORMS = {}, SHEETS = {};
-const VERSION = '28 décembre 2026 (06c35d2a)';
+const VERSION = '28 décembre 2026 (2ffeedae)';
 
 /* ---------- État ---------- */
 const S = { profile: null, plan: null, program: null, body: null, foods: null, coach: null, rang: null, days: {}, workouts: {} };
@@ -1305,9 +1305,11 @@ const sel = (id, label, val, opts, c) => '<div class="f"><label for="' + id + '"
 const seg = (k, opts) => '<div class="seg" role="group">' + opts.map(o => '<button data-a="sub" data-k="' + k + '" data-v="' + o[0] + '" aria-pressed="' + (UI[k] === o[0]) + '">' + o[1] + '</button>').join('') + '</div>';
 const TON = { ok: ['circle-check', 't-ok'], info: ['info', 't-info'], warn: ['triangle-alert', 't-warn'], crit: ['circle-alert', 't-crit'] };
 const pill = (ton, txt) => '<span class="pill ' + TON[ton][1] + '">' + ic(TON[ton][0]) + esc(txt) + '</span>';
+/* Exemples affichés entre parenthèses sous chaque famille de nutriments, pour savoir de quoi on parle. */
+const EX_MACRO = { 'Protéines': 'viande, œufs, yaourt, whey', 'Glucides': 'pain, riz, pâtes, fruits', 'Lipides': 'huile, beurre, fromage, noix' };
 function meterRow(label, val, cible, unit, color) {
   const pct = cible ? clamp(val / cible * 100, 0, 100) : 0;
-  return '<div class="mrow"><div class="mrow-h"><span><i class="sw" style="background:' + color + '"></i>' + label + '</span><span class="num"><b>' + nf(Math.round(val)) + '</b> sur ' + nf(cible) + ' ' + unit + '</span></div>'
+  return '<div class="mrow"><div class="mrow-h"><span><i class="sw" style="background:' + color + '"></i>' + label + (EX_MACRO[label] ? '<small class="ex">(' + EX_MACRO[label] + ')</small>' : '') + '</span><span class="num"><b>' + nf(Math.round(val)) + '</b> sur ' + nf(cible) + ' ' + unit + '</span></div>'
     + '<span class="meter" style="--c:' + color + ';--v:' + pct.toFixed(1) + '" role="img" aria-label="' + label + ' : ' + nf(Math.round(val)) + ' sur ' + nf(cible) + ' ' + unit + '"><i></i></span></div>';
 }
 function typeOf(d) { const dd = S.days[d]; return (dd && dd.type) || (S.profile.jours || {})[jourKey(d)] || 'repos'; }
@@ -2453,6 +2455,7 @@ SHEETS.cibles = () => {
   return { t: 'Le calcul de tes cibles', h: '<div class="rows">' + kv('Métabolisme de base, formule', nf(T.bmrM) + ' kcal') + (T.bmrT ? kv('Métabolisme de base, Tanita', nf(T.bmrT) + ' kcal') : '') + kv('Valeur retenue', nf(T.bmr) + ' kcal')
     + kv('Dépense quotidienne estimée', nf(T.tdee) + ' kcal') + (T.plan && !T.plan.passe ? kv('Plan', nf(T.plan.cible, 1) + ' kg le ' + fmtJ(T.plan.fin, { day: 'numeric', month: 'long', year: 'numeric' })) : '') + kv('Rythme choisi', RYTHMES[T.rythme][1] + (T.def > 0 ? ', −' + Math.round(T.def * 100) + ' %' : '')) + (T.adj ? kv('Ajustement du coach', sgn(T.adj) + ' kcal') : '') + kv('Cible moyenne', nf(T.moyenne) + ' kcal')
     + kv('Plancher', nf(T.plancher) + ' kcal') + kv('Protéines', T.prot + ' g') + kv('Lipides', T.lip + ' g') + kv('Glucides', T.glRepos + ' à ' + T.glSport + ' g') + '</div>'
+    + '<p class="hint" style="margin-top:12px;max-width:62ch">Protéines (' + EX_MACRO['Protéines'] + ') : elles entretiennent le muscle. Glucides (' + EX_MACRO['Glucides'] + ') : l’énergie de la journée et de la séance. Lipides (' + EX_MACRO['Lipides'] + ') : les graisses, utiles en petite quantité et très caloriques.</p>'
     + '<p class="hint" style="margin-top:12px;max-width:62ch">Métabolisme retenu : ' + esc(T.src) + '. La dépense quotidienne multiplie ce chiffre par ' + nf(T.fact, 2) + ' (activité de tous les jours et ' + T.seances + ' séance' + (T.seances > 1 ? 's' : '') + ' par semaine). Les jours de séance reçoivent 200 kcal de plus, surtout en glucides.</p>'
     + '<p class="hint" style="margin-top:8px;max-width:62ch">Protéines : ' + (T.lbm ? '2,3 g par kilo de masse maigre' : '1,8 g par kilo de poids') + ', pour protéger le muscle pendant la perte. Garde-fous : jamais sous le plancher (le plus haut entre ton métabolisme de base et 75 % de ta dépense), jamais plus de 1 % de ton poids perdu par semaine, et pas de baisse des calories à moins de 14 jours d’intervalle.</p>' };
 };
