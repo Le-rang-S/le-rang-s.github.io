@@ -34,7 +34,7 @@ function vJournal() {
   let h = '<div class="dnav"><button class="ibtn" data-a="jour" data-n="-1" aria-label="Jour précédent">' + ic('chevron-left') + '</button><button class="dnav-c" data-a="jour-auj" aria-label="Revenir à aujourd’hui"><b>' + titre + '</b><span class="sub">' + fmtJ(d, { day: 'numeric', month: 'long' }) + '</span></button><button class="ibtn" data-a="jour" data-n="1" aria-label="Jour suivant"' + (d >= addDays(TODAY, 7) ? ' disabled' : '') + '>' + ic('chevron-right') + '</button></div>';
   const rb = resteBloc(d);
   h += '<section class="sec" style="margin-top:8px"><div class="sec-h"><h2>Apports</h2>' + typeChip(d, type) + '</div>' + apports(tot, cj) + (rb ? '<div class="reste">' + rb + '</div>' : '') + '</section>';
-  h += '<section class="sec"><div class="sec-h"><h2>Repas</h2></div><div class="rows">';
+  h += '<section class="sec"><div class="sec-h"><h2>Repas</h2><button class="link" data-a="aliments">Mes aliments</button></div><div class="rows">';
   for (const s of SLOTS) h += slotBloc(d, s, meals[s] || [], pj.slots[s]);
   h += slotBloc(d, 'extra', meals.extra || [], null) + '</div></section>';
   h += '<section class="sec"><div class="sec-h"><h2>Eau et compléments</h2></div>' + eauBloc(d, day, cj) + suppBloc(d, day, tot) + '</section>';
@@ -112,8 +112,9 @@ function resultats(q) {
   const mots = motsCles(q), k = mots.length > 0, out = [];
   const tri = (liste, nom, max) => (k ? liste.map(x => [noteRecherche(mots, nom(x)), x]).filter(x => x[0] > 0).sort((a, b) => b[0] - a[0]).map(x => x[1]) : liste).slice(0, max);
   const mes = tri((S.foods && S.foods.list) || [], f => f.n, k ? 12 : 6);
-  if (mes.length) out.push(['Mes aliments', mes.map(f => ['c:' + f.id, f.n, kcalProt(f.k, f.p)])]);
+  if (mes.length) out.push(['Mes aliments', mes.map(f => ['c:' + f.id, f.n, (f.u ? f.u + ' : ' : '') + kcalProt(f.k, f.p)])]);
   let quotidien = false;
+  const creer = '<p style="margin-top:14px"><button class="link" data-a="aliment" data-nom="' + esc(q.trim().slice(0, 80)) + '">' + (k ? 'Créer « ' + esc(q.trim().slice(0, 40)) + ' » dans mes aliments' : 'Créer un aliment à moi') + '</button></p>';
   if (k) {
     const pl = tri(MEALS, m => m.n, 5), fo = chercherAliments(q, pl.length ? 14 : 30);
     if (fo.length) { out.push(['Aliments et plats', fo.map(ligneAliment)]); quotidien = fo.some(f => f.b); }
@@ -122,15 +123,15 @@ function resultats(q) {
     const idees = IDEES.map(n => Object.values(F).find(f => f.b && f.n === n)).filter(Boolean);
     if (idees.length) { out.push(['Quelques idées', idees.map(ligneAliment)]); quotidien = true; }
   }
-  if (!out.length) return '<p class="empty">Rien ne correspond. Essaie un mot plus simple, ou note les calories toi-même' + (aiOk() ? ', ou fais estimer ton repas' : '') + '.</p>';
+  if (!out.length) return '<p class="empty">Rien ne correspond. Essaie un mot plus simple, ou note les calories toi-même' + (aiOk() ? ', ou fais estimer ton repas' : '') + '.</p>' + creer;
   return out.map(g => '<h3 style="margin-top:14px">' + g[0] + '</h3>' + g[1].map(r => '<button class="opt" data-a="ajout-sel" data-k="' + esc(r[0]) + '"><span class="row-m"><span class="row-t">' + esc(r[1]) + '</span><span class="sub num">' + esc(r[2]) + '</span></span>' + ic('plus') + '</button>').join('')).join('')
-    + (quotidien ? '<p class="hint" style="margin-top:12px">' + (k ? '' : 'Tape quelques lettres : la liste compte ' + nf(Object.values(F).filter(f => !f.dbl).length) + ' aliments et plats. ') + 'Valeurs pour 100 g : table Ciqual 2025 de l’Anses. Les portions sont des repères : indique les grammes si tu connais le poids.</p>' : '');
+    + creer + (quotidien ? '<p class="hint" style="margin-top:12px">' + (k ? '' : 'Tape quelques lettres : la liste compte ' + nf(Object.values(F).filter(f => !f.dbl).length) + ' aliments et plats. ') + 'Valeurs pour 100 g : table Ciqual 2025 de l’Anses. Les portions sont des repères : indique les grammes si tu connais le poids.</p>' : '');
 }
 function selection(k) {
   const t = k.slice(0, 1), id = k.slice(2);
   if (t === 'f') { const f = F[id]; return { type: 'f', id, n: f.n, pas: f.m === 'f' ? 0.25 : f.half ? 0.5 : 1 }; }
   if (t === 'm') { const m = MEAL[id], x = macrosRepas(id); return { type: 'x', n: m.n, k: x.k, p: x.p, g: x.g, l: x.l, mid: id, w: m.ing.filter(i => i[0] === 'whey').reduce((a, i) => a + i[1] / 30, 0) }; }
-  const c = ((S.foods && S.foods.list) || []).find(f => f.id === id); return c ? { type: 'x', n: c.n, k: c.k, p: c.p, g: c.g, l: c.l, cid: c.id } : null;
+  const c = ((S.foods && S.foods.list) || []).find(f => f.id === id); return c ? { type: 'x', n: c.n, k: c.k, p: c.p, g: c.g, l: c.l, cid: c.id, u: c.u || '' } : null;
 }
 const totalEst = res => res.filter(x => x.on).reduce((a, x) => { a.k += x.k; a.p += x.p * x.f; return a; }, { k: 0, p: 0 });
 const totalEstTxt = res => { const t = totalEst(res); return nf(Math.round(t.k)) + ' kcal, ' + nf(Math.round(t.p)) + ' g de protéines'; };
@@ -143,7 +144,7 @@ SHEETS.ajout = s => {
         + fld('ajout-g', f.liq ? 'Ou une quantité précise (ml)' : 'Ou une quantité précise (g)', s.g != null ? fv(s.g) : '', { mode: 'decimal', i: 'ajout-g' });
     } else {
       const x = s.n; t = { k: c.k * x, p: c.p * x, g: c.g * x, l: c.l * x };
-      corps = '<div class="f"><span class="flabel">Portion</span><div class="chips">' + [0.5, 0.75, 1, 1.25, 1.5, 2].map(v => '<button class="chip" data-a="ajout-x" data-x="' + v + '" aria-pressed="' + (x === v) + '">' + fracText(v, 0.02).t + '</button>').join('') + '</div></div>';
+      corps = '<div class="f"><span class="flabel">Portion' + (c.u ? ' <small class="sub">1 = ' + esc(c.u) + '</small>' : '') + '</span><div class="chips">' + [0.5, 0.75, 1, 1.25, 1.5, 2].map(v => '<button class="chip" data-a="ajout-x" data-x="' + v + '" aria-pressed="' + (x === v) + '">' + fracText(v, 0.02).t + '</button>').join('') + '</div></div>';
     }
     return { t: c.n, back: 'ajout-retour', h: '<div id="ajout-facts">' + facts(t) + '</div>' + corps, f: '<button class="btn" data-a="ajout-ok">Ajouter au journal</button>' };
   }
@@ -208,9 +209,48 @@ FORMS['ajout-libre'] = f => {
   if (it.k == null || it.k <= 0 || it.k > 5000) return toast('Indique les calories, en kcal.');
   it.k = Math.round(it.k);
   if (f.garder.checked && !nom) return toast('Donne un nom à cet aliment pour le garder.');
-  if (f.garder.checked) mutate('foods', fo => { fo.list = (fo.list || []).filter(x => plat(x.n) !== plat(it.n)); fo.list.unshift(Object.assign({ id: newId() }, it)); fo.list = fo.list.slice(0, 80); }, { quiet: true });
+  if (f.garder.checked) mutate('foods', fo => { fo.list = (fo.list || []).filter(x => plat(x.n) !== plat(it.n)); fo.list.unshift(Object.assign({ id: newId() }, it)); fo.list = fo.list.slice(0, MAX_MES); }, { quiet: true });
   ajouterAuJournal(it);
 };
+
+/* ---------- Mes aliments : ceux qu'on crée soi-même, pour les retrouver dans la recherche. Les créer ne note rien au journal. ---------- */
+const MAX_MES = 200;
+const mesAliments = () => (S.foods && S.foods.list) || [];
+ACTIONS.aliments = () => openSheet('aliments', {});
+SHEETS.aliments = () => {
+  const l = mesAliments();
+  return { t: 'Mes aliments', h: '<p class="sub" style="padding:8px 0">Tes aliments à toi, avec leurs valeurs. Ils sortent en premier quand tu cherches. En ajouter un ici ne note rien au journal.</p>'
+    + (l.length ? '<div class="rows">' + l.map(f => '<button class="opt" data-a="aliment" data-id="' + esc(f.id) + '" aria-label="Modifier ' + esc(f.n) + '"><span class="row-m"><span class="row-t">' + esc(f.n) + '</span><span class="sub num">' + esc((f.u ? f.u + ' : ' : '') + kcalProt(f.k, f.p)) + '</span></span>' + ic('pencil') + '</button>').join('') + '</div>'
+      : '<p class="empty">Aucun pour l’instant. Ajoute par exemple ta barre, ton pain du boulanger ou un plat que tu fais souvent.</p>'),
+    f: '<button class="btn" data-a="aliment">Ajouter un aliment</button>' };
+};
+/* Fiche d'un aliment à soi : nouveau ou à modifier. Ouverte depuis la recherche, elle y ramène ensuite. */
+ACTIONS.aliment = el => openSheet('aliment', { id: el.dataset.id || null, nom: el.dataset.nom || '', vers: SHEET && SHEET.name === 'ajout' ? { d: SHEET.d, s: SHEET.s } : null });
+function apresAliment(s, nom) { if (s.vers) openSheet('ajout', { d: s.vers.d, s: s.vers.s, etape: 'liste', q: nom || '' }); else openSheet('aliments', {}); }
+SHEETS.aliment = s => {
+  const f = s.id ? mesAliments().find(x => x.id === s.id) : null, v = f || { n: s.nom || '' };
+  if (s.id && !f) return { t: 'Mes aliments', back: 'aliment-retour', h: '<p class="empty">Cet aliment n’est plus dans ta liste.</p>' };
+  return { t: f ? 'Modifier l’aliment' : 'Nouvel aliment', back: 'aliment-retour', h: '<form data-f="aliment" id="f-aliment">' + fld('n', 'Nom', v.n || '', { ph: 'Barre protéinée au chocolat' })
+    + fld('u', 'Pour quelle quantité (facultatif)', v.u || '', { ph: '1 barre, 1 pot, 100 g' }) + fld('k', 'Énergie (kcal)', fv(v.k), { mode: 'decimal', ph: '200' })
+    + '<div class="grid3">' + fld('p', 'Protéines (g)', fv(v.p), { mode: 'decimal' }) + fld('g', 'Glucides (g)', fv(v.g), { mode: 'decimal' }) + fld('l', 'Lipides (g)', fv(v.l), { mode: 'decimal' }) + '</div>'
+    + '<p class="hint">Recopie les valeurs de l’emballage, pour la quantité que tu manges d’habitude. Le nom et les calories suffisent.</p></form>',
+    f: (f ? '<button class="btn line" data-a="aliment-del">Supprimer</button>' : '') + '<button class="btn" form="f-aliment">Enregistrer</button>' };
+};
+ACTIONS['aliment-retour'] = () => apresAliment(SHEET, SHEET.nom);
+FORMS.aliment = f => {
+  const s = SHEET, n = f.n.value.trim().slice(0, 80), k = num(f.k.value), u = f.u.value.trim().slice(0, 30);
+  if (!n) return toast('Donne un nom à cet aliment.');
+  if (k == null || k < 0 || k > 5000) return toast('Indique les calories, en kcal.');
+  if (!s.id && mesAliments().length >= MAX_MES && !mesAliments().some(x => plat(x.n) === plat(n))) return toast('Ta liste est pleine (' + MAX_MES + ' aliments) : supprimes-en un d’abord.');
+  const it = { n, k: Math.round(k), p: clamp(num(f.p.value) || 0, 0, 500), g: clamp(num(f.g.value) || 0, 0, 1000), l: clamp(num(f.l.value) || 0, 0, 500) }; if (u) it.u = u;
+  if (!mutate('foods', fo => {
+    const l = fo.list || [], i = s.id ? l.findIndex(x => x.id === s.id) : -1;
+    if (i >= 0) { l[i] = Object.assign({ id: s.id }, it); fo.list = l; }
+    else fo.list = [Object.assign({ id: newId() }, it)].concat(l.filter(x => plat(x.n) !== plat(n)));            // même nom : la nouvelle fiche remplace l'ancienne
+  })) return;
+  toast(s.id ? 'Aliment modifié' : 'Ajouté à tes aliments'); apresAliment(s, n);
+};
+ACTIONS['aliment-del'] = () => { const s = SHEET; if (!s.id || !mutate('foods', fo => { fo.list = (fo.list || []).filter(x => x.id !== s.id); })) return; toast('Aliment supprimé'); apresAliment(s, ''); };
 
 /* Estimation par photo ou par description : Claude propose, la personne valide ligne par ligne. */
 CHANGES['ajout-photo'] = async el => {
