@@ -32,367 +32,367 @@ const ICONS = {
    Valeurs pour 100 g : Anses, table de composition nutritionnelle des aliments Ciqual 2025, https://ciqual.anses.fr/ ; les lignes qui se terminent
    par 1 sont des estimations, hors table. Portions : mesures ménagères courantes, estimées.
    Une ligne : identifiant, nom, kcal, protéines, glucides, lipides (pour 100 g), unité au singulier, au pluriel, grammes par unité,
-   options (n pièces, d demi-pièces, f fractions, c cuillères, l liquide, s poids affiché), mots pour la recherche. */
+   options (n pièces, d demi-pièces, f fractions, c cuillères, l liquide, s poids affiché), rayon du magasin, mots pour la recherche. */
 const BASE = [
- ["c22010","Œuf dur",134,13.5,0.5,8.6,"œuf","œufs",55,"n","cuit mollet"],
- ["c22014","Œuf à la coque",142,12.2,1.1,9.8,"œuf","œufs",55,"n"],
- ["c22505","Œuf au plat",157,14.6,1.4,10.4,"œuf","œufs",55,"n","sur le plat miroir cheval"],
- ["c22502","Œufs brouillés",167,11.9,0.4,13.0,"œuf","œufs",60,"n","brouille brouillade"],
- ["c22011","Œuf poché",139,12.5,0.9,9.5,"œuf","œufs",55,"n"],
- ["c22500","Omelette nature",196,13.8,0.9,15.3,"œuf","œufs",60,"n","omelette"],
- ["c22506","Omelette au fromage",255,17.7,2.6,19.3,"œuf","œufs",70,"n"],
- ["c22507","Omelette aux lardons",267,12.5,1.5,23.5,"œuf","œufs",75,"n","jambon"],
- ["c22008","Blanc d’œuf cuit",47.3,10.3,1.1,0.2,"blanc","blancs",33,"n"],
- ["c7001","Pain blanc",287,8.3,58.3,1.4,"tranche","tranches",30,"ns","pain de menage"],
- ["c7001_2","Baguette",287,8.3,58.3,1.4,"quart","quarts",60,"ns","pain francais ficelle"],
- ["c7001_3","Pistolet, petit pain blanc",287,8.3,58.3,1.4,"pièce","pièces",55,"ns","petit pain sandwich rond"],
- ["c7100","Pain de campagne",253,7.5,50.0,1.3,"tranche","tranches",40,"ns","gris"],
- ["c7255","Pain aux céréales",269,9.6,46.9,3.2,"tranche","tranches",35,"ns","graines multicereales"],
- ["c7125","Pain de seigle",260,8.3,51.5,1.0,"tranche","tranches",35,"ns"],
- ["c7200","Pain de mie blanc",279,7.1,50.4,4.4,"tranche","tranches",28,"ns","toast carre"],
- ["c7111","Pain de mie complet",257,7.3,41.8,4.1,"tranche","tranches",28,"ns","toast"],
- ["c7004","Pain grillé, toast",317,9.5,64.0,1.3,"tranche","tranches",25,"ns","grille-pain"],
- ["c7300","Biscotte",394,10.0,73.2,5.4,"biscotte","biscottes",8,"n"],
- ["c7407","Petit pain grillé suédois",411,8.7,71.6,8.4,"pièce","pièces",12,"n","krisprolls"],
- ["c7410","Tartine craquante",385,9.0,75.8,3.6,"tartine","tartines",6,"n","cracotte"],
- ["c7352","Galette de riz soufflé",381,8.4,77.9,3.0,"galette","galettes",9,"n"],
- ["c7180","Pain pita",249,7.5,48.8,1.5,"pain","pains",60,"ns","kebab"],
- ["c7258","Bagel",301,9.8,53.0,4.6,"bagel","bagels",85,"ns"],
- ["c7257","Muffin anglais",228,9.1,42.5,1.1,"muffin","muffins",60,"ns"],
- ["c7815","Tortilla de blé, wrap",320,8.0,53.0,7.5,"tortilla","tortillas",60,"ns","galette"],
- ["c7710","Pain au lait, sandwich mou",376,8.6,49.0,15.4,"pièce","pièces",35,"ns","piccolo"],
- ["c7225","Pain brioché, cramique",338,8.9,48.6,11.2,"tranche","tranches",40,"ns","craquelin viennois"],
- ["c7259","Pain à hamburger",283,8.2,47.2,4.9,"pain","pains",55,"ns","bun burger"],
- ["c7620","Croissant",420,6.6,45.7,22.6,"croissant","croissants",60,"ns"],
- ["c7650","Croissant aux amandes",449,7.6,36.5,29.1,"croissant","croissants",110,"ns"],
- ["c7730","Pain au chocolat",423,7.5,45.4,22.5,"pièce","pièces",70,"ns","chocolatine couque"],
- ["c7720","Pain aux raisins",345,5.8,53.4,11.5,"pièce","pièces",110,"ns","couque suisse escargot"],
- ["c7740","Brioche",356,8.0,52.7,12.1,"tranche","tranches",40,"ns"],
- ["c23480","Chausson aux pommes",360,4.2,42.2,18.7,"chausson","chaussons",110,"ns","gosette"],
- ["c23850","Gaufre",301,8.0,36.1,13.4,"gaufre","gaufres",90,"ns","bruxelles liege sucre"],
- ["c23849","Gaufre fine fourrée",455,4.6,67.0,18.3,"gaufre","gaufres",30,"ns","galette stroopwafel miel"],
- ["c23880","Beignet, donut",404,7.2,39.4,23.7,"beignet","beignets",60,"ns","boule de berlin"],
- ["c23952","Muffin au chocolat",444,5.6,52.5,23.0,"muffin","muffins",80,"ns"],
- ["c23799","Crêpe nature",257,6.3,41.6,6.8,"crêpe","crêpes",50,"ns"],
- ["c23821","Crêpe au chocolat",388,7.8,54.3,15.1,"crêpe","crêpes",70,"ns","nutella"],
- ["c23827","Pancake",358,5.5,45.3,16.6,"pancake","pancakes",40,"ns"],
- ["c23477","Éclair",264,5.8,31.6,11.8,"éclair","éclairs",100,"ns","chocolat cafe patisserie"],
- ["c23490","Tarte aux pommes",227,2.5,32.7,8.8,"part","parts",120,"ns"],
- ["c23495","Tarte aux fruits",231,3.5,36.5,6.9,"part","parts",120,"ns","fraises"],
- ["c23525","Flan pâtissier",211,4.0,33.2,6.8,"part","parts",130,"ns"],
- ["c24666","Mille-feuille",292,3.9,43.7,11.3,"pièce","pièces",120,"ns","millefeuille"],
- ["c23032","Brownie",458,5.9,50.6,25.4,"part","parts",60,"ns"],
- ["c23080","Quatre-quarts, cake",440,5.9,46.0,25.6,"tranche","tranches",40,"ns","gateau"],
- ["c23585","Gâteau au chocolat",445,5.9,51.0,24.0,"part","parts",80,"ns","moelleux fondant"],
- ["c23588","Gâteau au yaourt",409,5.9,52.0,19.1,"part","parts",70,"ns"],
- ["c24632","Madeleine",441,5.5,55.3,21.6,"madeleine","madeleines",25,"n"],
- ["c24684","Cookie",493,6.4,61.0,23.8,"cookie","cookies",20,"n","biscuit pepites"],
- ["c24009","Spéculoos",476,5.6,71.2,18.1,"biscuit","biscuits",8,"n","speculaas"],
- ["c24015","Petit-beurre",450,7.8,73.4,13.3,"biscuit","biscuits",8,"n","biscuit sec"],
- ["c24016","Biscuit au chocolat",485,5.6,68.8,20.0,"biscuit","biscuits",12,"n","petit ecolier"],
- ["c24311","Gaufrette au chocolat",534,6.6,56.6,30.5,"gaufrette","gaufrettes",10,"n"],
- ["c23024","Macaron",448,11.0,56.5,19.0,"macaron","macarons",15,"n"],
- ["c19698","Tiramisu",242,4.2,30.2,9.8,"portion","portions",100,"ns"],
- ["c39210","Mousse au chocolat",319,7.4,23.8,21.1,"pot","pots",90,"ns"],
- ["c39200","Crème dessert au chocolat",121,3.5,17.9,3.5,"pot","pots",125,"ns","danette"],
- ["c39212","Riz au lait",121,3.0,18.9,3.4,"pot","pots",115,"ns"],
- ["c19674","Flan aux œufs",113,4.2,17.7,2.7,"pot","pots",100,"ns","caramel"],
- ["c39213","Crème brûlée",269,4.4,17.5,20.1,"pot","pots",100,"ns"],
- ["c13038","Compote de pommes",107,0.2,25.8,0.2,"pot","pots",100,"ns","gourde"],
- ["c13187","Compote sans sucre ajouté",56.4,1.1,11.6,0.3,"pot","pots",100,"ns","pomme gourde"],
- ["c39515","Glace, crème glacée",191,2.5,26.1,8.4,"boule","boules",50,"ns","vanille chocolat creme glacee"],
- ["c39524","Sorbet",122,0.4,28.7,0.6,"boule","boules",50,"ns"],
- ["c39509","Cornet de glace",290,3.5,36.8,13.5,"cornet","cornets",75,"ns","cone"],
- ["c39503","Glace en bâtonnet",329,3.3,33.3,20.0,"bâtonnet","bâtonnets",70,"ns","magnum esquimau"],
- ["c32004","Muesli",433,8.9,63.4,14.3,"bol","bols",45,"fs","cereales"],
- ["c32109","Muesli croustillant, granola",446,9.2,64.7,15.1,"bol","bols",45,"fs","cruesli"],
- ["c32014","Corn flakes",372,6.9,82.4,0.7,"bol","bols",30,"fs","petales de mais cereales"],
- ["c32001","Céréales chocolatées",393,8.2,74.7,5.1,"bol","bols",35,"fs","chocapic"],
- ["c32140","Flocons d’avoine",369,10.6,57.7,7.8,"c. à soupe","c. à soupe",10,"cs","porridge gruau"],
- ["c16400","Beurre",753,0.6,0.7,83.0,"noisette","noisettes",10,"ns","beurre doux tartine"],
- ["c16402","Beurre demi-sel",725,0.8,0.5,80.0,"noisette","noisettes",10,"ns","sale"],
- ["c16590","Margarine",650,0.0,0.1,72.1,"noisette","noisettes",10,"ns"],
- ["c31024","Confiture",248,0.2,60.5,0.5,"c. à café","c. à café",10,"cs","gelee marmelade"],
- ["c31008","Miel",331,0.7,82.1,0.0,"c. à café","c. à café",7,"cs"],
- ["c31032","Pâte à tartiner chocolat noisette",549,5.0,57.9,32.4,"c. à soupe","c. à soupe",15,"cs","nutella choco"],
- ["e1","Pâte de spéculoos",585,3.0,57.0,38.0,"c. à soupe","c. à soupe",15,"cs","lotus",1],
- ["c15202","Beurre de cacahuète",643,22.2,17.3,51.4,"c. à soupe","c. à soupe",15,"cs","arachide"],
- ["c31034","Sirop d’érable",269,0.0,67.2,0.1,"c. à soupe","c. à soupe",15,"cs"],
- ["c31016","Sucre",399,0.0,99.7,0.0,"morceau","morceaux",5,"n","sucre en poudre"],
- ["c19041","Lait demi-écrémé",47.7,3.5,5.0,1.6,"verre","verres",200,"fl"],
- ["c19023","Lait entier",64.6,3.5,4.8,3.5,"verre","verres",200,"fl"],
- ["c19050","Lait écrémé",34.4,3.6,5.0,0.0,"verre","verres",200,"fl"],
- ["c18900","Boisson au soja",42.4,3.2,1.9,2.1,"verre","verres",200,"fl","lait de soja vegetal"],
- ["c18107","Boisson à l’amande",35.8,1.1,0.7,3.2,"verre","verres",200,"fl","lait d'amande vegetal"],
- ["c18899","Boisson à l’avoine",41.0,0.2,7.8,1.1,"verre","verres",200,"fl","lait d'avoine vegetal"],
- ["c19118","Lait chocolaté",72.8,3.5,11.0,1.6,"verre","verres",200,"fl","cacao cecemel chocolat froid"],
- ["c19593","Yaourt nature",50.1,3.8,4.3,1.7,"pot","pots",125,"fs","yogourt"],
- ["c19594","Yaourt nature 0 %",39.1,4.2,4.9,0.1,"pot","pots",125,"fs","yogourt maigre"],
- ["c19587","Yaourt aux fruits",88.9,3.2,12.6,2.4,"pot","pots",125,"fs","yogourt"],
- ["c19860","Yaourt à la grecque",103,3.0,3.7,8.2,"pot","pots",150,"fs","yogourt grec"],
- ["c19508","Yaourt à boire",65.9,3.2,10.7,0.9,"bouteille","bouteilles",100,"fl","actimel"],
- ["c19644","Fromage blanc 0 %",48.4,7.3,4.2,0.1,"pot","pots",100,"fs","maigre"],
- ["c19646","Fromage blanc",75.7,7.3,3.9,3.2,"pot","pots",100,"fs","demi-ecreme"],
- ["c19664","Petit-suisse",88.0,9.7,3.1,3.9,"pot","pots",60,"n"],
- ["c19410","Crème fraîche",285,2.3,1.4,29.9,"c. à soupe","c. à soupe",15,"cs","creme epaisse"],
- ["c19430","Crème légère",189,2.8,4.3,17.6,"c. à soupe","c. à soupe",15,"cs"],
- ["c19420","Crème chantilly",305,2.1,10.6,28.2,"c. à soupe","c. à soupe",10,"cs","fouettee"],
- ["c12115","Emmental",373,27.9,0.0,28.8,"tranche","tranches",25,"ns","gruyere"],
- ["c12736","Gouda",369,24.7,0.0,30.2,"tranche","tranches",25,"ns","fromage hollande jeune"],
- ["c12726","Cheddar",399,24.7,1.2,32.6,"tranche","tranches",20,"ns"],
- ["c12110","Comté",413,27.8,0.0,33.8,"portion","portions",30,"ns"],
- ["c12007","Camembert",275,19.2,1.3,21.5,"portion","portions",30,"ns"],
- ["c12021","Brie",276,21.4,1.2,20.7,"portion","portions",30,"ns"],
- ["c12812","Fromage de chèvre",285,18.8,0.0,23.3,"rondelle","rondelles",20,"ns","buche"],
- ["c12500","Roquefort, bleu",384,19.5,0.0,33.9,"portion","portions",30,"ns","fromage bleu"],
- ["c12749","Fromage à raclette",342,23.4,0.0,27.5,"tranche","tranches",30,"ns"],
- ["c12029","Maroilles, fromage à croûte lavée",338,22.3,0.0,27.8,"portion","portions",30,"ns","herve"],
- ["c12120","Parmesan",411,31.1,1.1,31.0,"c. à soupe","c. à soupe",7,"cs","grana rape"],
- ["c12300","Fromage fondu en tranchette",246,14.1,5.3,18.5,"tranchette","tranchettes",20,"n","toastinette burger"],
- ["c12303","Fromage fondu en portion",238,11.2,8.5,17.6,"portion","portions",17,"n","vache qui rit kiri"],
- ["c12070","Fromage frais à tartiner ail et fines herbes",320,8.0,2.7,30.8,"c. à soupe","c. à soupe",20,"cs","boursin tartare"],
- ["c12068","Fromage frais à tartiner",225,6.2,3.3,20.7,"c. à soupe","c. à soupe",20,"cs","philadelphia"],
- ["c19585","Ricotta",145,8.1,4.1,10.7,"c. à soupe","c. à soupe",30,"cs"],
- ["c19584","Mascarpone",369,6.0,3.1,37.0,"c. à soupe","c. à soupe",25,"cs"],
- ["c12118","Fromage râpé",368,27.6,0.6,28.2,"poignée","poignées",20,"fs","gruyere rape"],
- ["c6251","Steak haché 5 % cuit",155,25.5,0.0,5.8,"steak","steaks",100,"ds","boeuf hache maigre"],
- ["c6255","Steak haché 15 % cuit",239,23.6,0.0,16.1,"steak","steaks",100,"ds","boeuf hache burger"],
- ["c6200","Steak de bœuf grillé",128,27.6,0.0,1.9,"steak","steaks",130,"ds","bifteck"],
- ["c6100","Entrecôte",198,25.5,0.0,10.7,"pièce","pièces",180,"ds","boeuf"],
- ["c6210","Rosbif",126,24.1,0.3,3.2,"tranche","tranches",40,"ns","roti de boeuf"],
- ["c6230","Bœuf mijoté",172,34.0,0.0,4.0,"portion","portions",130,"fs","bourguignon carbonnade pot-au-feu"],
- ["c36018","Blanc de poulet cuit",141,30.1,0.0,2.0,"blanc","blancs",120,"ds","filet escalope"],
- ["c36006","Cuisse de poulet rôtie",171,24.8,0.0,8.0,"cuisse","cuisses",150,"ds","pilon"],
- ["c36005","Poulet rôti",204,28.9,0.0,9.9,"portion","portions",130,"fs"],
- ["c36308","Escalope de dinde cuite",139,30.1,0.0,2.1,"escalope","escalopes",120,"ds","filet"],
- ["c28101","Côte de porc grillée",211,29.6,0.0,10.3,"côte","côtes",130,"ds","cotelette"],
- ["c28301","Rôti de porc",163,30.5,0.7,4.3,"tranche","tranches",50,"ns"],
- ["c28203","Filet mignon de porc cuit",168,26.1,0.0,7.1,"portion","portions",130,"fs"],
- ["c6520","Escalope de veau",147,31.0,0.0,2.5,"escalope","escalopes",120,"ds"],
- ["c21501","Côtelette d’agneau",240,25.7,0.0,15.2,"côtelette","côtelettes",60,"ns"],
- ["c21503","Gigot d’agneau",169,26.8,0.0,6.8,"tranche","tranches",60,"ns"],
- ["c34002","Lapin",167,20.5,0.5,9.2,"portion","portions",150,"fs"],
- ["c36205","Magret de canard",188,26.7,0.0,9.1,"portion","portions",130,"fs"],
- ["c25163","Boulettes de viande",217,18.5,5.7,13.3,"boulette","boulettes",30,"n","boulet"],
- ["c30011","Saucisse de porc",279,18.8,1.3,22.1,"saucisse","saucisses",100,"ds","campagne chipolata barbecue"],
- ["c30005","Chipolata",283,18.8,0.8,22.4,"saucisse","saucisses",50,"n"],
- ["c30155","Merguez",283,19.8,1.8,21.8,"merguez","merguez",50,"n"],
- ["c30134","Saucisse de Francfort",279,13.7,3.4,23.4,"saucisse","saucisses",45,"n","knack strasbourg hot dog"],
- ["c30730","Cervelas",278,11.9,1.6,24.8,"pièce","pièces",100,"ds"],
- ["c8801","Boudin blanc",244,10.0,3.6,21.0,"boudin","boudins",100,"ds"],
- ["c8703","Boudin noir",297,12.2,0.3,27.1,"boudin","boudins",100,"ds"],
- ["c25089","Cordon bleu",226,14.0,14.6,12.2,"pièce","pièces",100,"ns"],
- ["c36027","Nuggets de poulet",250,15.6,19.4,11.6,"nugget","nuggets",18,"n","croquette poulet"],
- ["c40107","Foie",140,19.0,9.2,3.0,"portion","portions",120,"fs","abats"],
- ["c28900","Jambon blanc",113,21.0,0.8,2.8,"tranche","tranches",40,"n","jambon cuit"],
- ["c28800","Jambon cru",239,25.9,4.3,13.2,"tranche","tranches",20,"n","parme serrano ardenne"],
- ["c28963","Blanc de poulet ou de dinde en tranches",105,20.7,1.4,1.8,"tranche","tranches",30,"n","blanc de poulet"],
- ["c28727","Filet de bacon",118,23.1,0.7,2.6,"tranche","tranches",15,"n","lard"],
- ["c28725","Lardons",277,14.7,4.8,22.1,"poignée","poignées",50,"fs","lard"],
- ["c30300","Saucisson sec",418,24.2,5.5,33.1,"rondelle","rondelles",5,"n","salami"],
- ["c30350","Salami",457,17.7,2.6,41.8,"tranche","tranches",10,"n"],
- ["c30315","Chorizo",425,23.5,1.2,36.1,"rondelle","rondelles",5,"n"],
- ["c30789","Mortadelle",310,15.2,0.7,27.4,"tranche","tranches",15,"n","saucisson de jambon"],
- ["c8211","Pâté",323,15.5,1.5,28.2,"tranche","tranches",40,"ns","terrine pate de foie"],
- ["c8001","Rillettes",413,16.7,0.1,38.3,"c. à soupe","c. à soupe",20,"cs"],
- ["e2","Américain préparé",250,16.0,2.0,20.0,"c. à soupe","c. à soupe",30,"cs","filet americain tartare prepare",1],
- ["c6250","Filet américain nature",130,21.9,0.3,4.6,"portion","portions",120,"fs","steak tartare boeuf hache cru"],
- ["c26038","Saumon cuit",199,23.0,0.9,11.5,"pavé","pavés",120,"ds","pave"],
- ["c26037","Saumon fumé",184,22.2,0.1,10.5,"tranche","tranches",30,"n"],
- ["c26025","Cabillaud cuit",106,24.5,0.0,0.9,"filet","filets",130,"ds","poisson blanc morue"],
- ["c26039","Thon au naturel",143,26.8,0.0,3.9,"petite boîte","petites boîtes",100,"fs","boite"],
- ["c26180","Thon à l’huile",206,23.3,0.8,12.2,"petite boîte","petites boîtes",100,"fs","boite"],
- ["c26034","Sardines à l’huile",217,23.3,0.3,13.7,"sardine","sardines",20,"n","boite"],
- ["c26097","Maquereau en conserve",202,17.8,1.0,14.1,"filet","filets",80,"ns"],
- ["c26030","Poisson pané",194,11.9,13.5,10.0,"bâtonnet","bâtonnets",30,"n","fish stick batonnet"],
- ["c10007","Crevettes cuites",91.3,20.5,0.2,0.8,"poignée","poignées",60,"fs","scampi gambas"],
- ["c10013","Moules",108,17.2,5.1,2.1,"portion","portions",150,"fs","moules-frites"],
- ["c26046","Surimi",117,7.5,11.8,4.3,"bâtonnet","bâtonnets",17,"n"],
- ["c25456","Sushi, maki",171,6.7,26.9,3.7,"pièce","pièces",28,"n","nigiri california"],
- ["c9811","Pâtes cuites",167,6.1,31.4,1.1,"assiette","assiettes",200,"fs","spaghetti penne macaroni nouilles"],
- ["c9871","Pâtes complètes cuites",179,7.3,31.3,1.4,"assiette","assiettes",200,"fs","spaghetti"],
- ["c9104","Riz blanc cuit",155,3.1,33.2,0.7,"bol","bols",150,"fs","basmati thai"],
- ["c9103","Riz complet cuit",187,3.9,37.6,1.8,"bol","bols",150,"fs"],
- ["c9683","Semoule cuite",164,5.8,31.0,0.9,"bol","bols",150,"fs","couscous"],
- ["c9341","Quinoa cuit",149,4.7,27.9,1.1,"bol","bols",150,"fs"],
- ["c9691","Boulgour cuit",131,4.3,24.1,1.0,"bol","bols",150,"fs"],
- ["c4014","Pommes de terre vapeur",76.0,1.8,15.8,0.2,"pomme de terre","pommes de terre",100,"ds","nature bouillie patate"],
- ["c4026","Pomme de terre au four",91.4,2.5,19.0,0.1,"pomme de terre","pommes de terre",180,"ds","robe des champs"],
- ["c4040","Purée de pommes de terre",117,2.0,11.3,6.7,"assiette","assiettes",200,"fs","stoemp"],
- ["c4032","Frites",258,3.3,32.7,11.9,"portion","portions",150,"fs","friterie cornet"],
- ["c4032_2","Cornet de frites de friterie",258,3.3,32.7,11.9,"petit cornet","petits cornets",250,"fs","fritkot baraque"],
- ["c4027","Pommes de terre sautées",156,2.8,23.0,4.8,"portion","portions",150,"fs","rissolees"],
- ["c4049","Croquettes de pommes de terre",164,2.5,22.4,6.6,"croquette","croquettes",25,"n","pommes duchesse noisette"],
- ["c25056","Gratin dauphinois",113,3.4,14.5,4.2,"portion","portions",200,"fs"],
- ["c4102","Patate douce cuite",79.1,1.7,16.3,0.1,"portion","portions",150,"fs"],
- ["c25510","Gnocchis",178,5.0,34.1,2.0,"assiette","assiettes",200,"fs"],
- ["c9615","Polenta",76.1,1.4,16.9,0.1,"portion","portions",150,"fs"],
- ["c9081","Blé cuit (type Ebly)",153,5.4,28.2,1.1,"bol","bols",150,"fs"],
- ["c25243","Nouilles asiatiques cuites",164,3.8,21.1,6.9,"bol","bols",200,"fs","ramen chinoises riz"],
- ["c20587","Lentilles cuites",125,10.1,16.2,0.6,"bol","bols",150,"fs"],
- ["c20507","Pois chiches cuits",148,8.3,17.7,3.0,"bol","bols",150,"fs"],
- ["c20503","Haricots rouges cuits",116,9.6,12.3,0.6,"bol","bols",150,"fs"],
- ["c20502","Haricots blancs cuits",112,6.8,12.0,1.1,"bol","bols",150,"fs","cassoulet"],
- ["c20904","Tofu",147,13.4,2.9,8.5,"portion","portions",100,"fs","soja"],
- ["c25621","Houmous",258,8.1,9.0,19.9,"c. à soupe","c. à soupe",25,"cs","hummus"],
- ["c25590","Falafels",211,7.4,17.7,10.8,"falafel","falafels",25,"n"],
- ["c20276","Tomate",17.5,0.5,3.4,0.2,"tomate","tomates",120,"d"],
- ["c20172","Tomates cerises",31.8,1.3,5.6,0.2,"tomate","tomates",12,"n"],
- ["c20019","Concombre",16.8,0.7,2.9,0.1,"quart","quarts",75,"n"],
- ["c20009","Carotte crue",30.2,0.8,5.2,0.2,"carotte","carottes",80,"d","rapee"],
- ["c20307","Carottes cuites",40.3,0.6,7.3,0.3,"portion","portions",150,"fs"],
- ["c20031","Salade verte",14.7,1.4,1.2,0.2,"bol","bols",50,"fs","laitue mache roquette"],
- ["c20030","Haricots verts",29.4,2.0,3.0,0.2,"portion","portions",150,"fs","princesses"],
- ["c20037","Petits pois",61.4,5.8,4.7,0.9,"portion","portions",150,"fs"],
- ["c20304","Brocoli",38.0,4.1,2.5,0.7,"portion","portions",150,"fs"],
- ["c20312","Chou-fleur",30.5,2.6,3.4,0.3,"portion","portions",150,"fs"],
- ["c20021","Courgettes cuites",15.5,0.9,1.4,0.4,"portion","portions",150,"fs"],
- ["c20027","Épinards",19.6,3.2,0.2,0.1,"portion","portions",150,"fs"],
- ["c20327","Poireaux",24.7,2.6,2.2,0.1,"portion","portions",150,"fs"],
- ["c20056","Champignons",21.0,2.1,1.8,0.4,"portion","portions",100,"fs"],
- ["c20085","Poivron",22.5,0.8,3.4,0.2,"demi","demis",75,"n"],
- ["c20002","Aubergine cuite",27.1,0.8,4.2,0.2,"portion","portions",150,"fs"],
- ["c20116","Chou",35.2,1.4,4.6,0.6,"portion","portions",150,"fs","chou rouge"],
- ["c20058","Choux de Bruxelles",43.9,3.4,4.6,0.3,"portion","portions",150,"fs"],
- ["c20026","Chicon, endive",16.6,1.2,2.8,0.2,"chicon","chicons",120,"d","witloof"],
- ["c25073","Chicons au gratin",109,7.4,4.7,6.3,"portion","portions",250,"fs","endive au jambon"],
- ["c20003","Betterave rouge",41.5,1.4,7.1,0.4,"portion","portions",100,"fs"],
- ["c20066","Maïs doux",105,2.7,18.3,1.7,"c. à soupe","c. à soupe",25,"cs"],
- ["c13004","Avocat",203,1.6,0.0,20.6,"demi","demis",80,"n","guacamole"],
- ["c20034","Oignon",39.0,1.1,6.2,0.6,"oignon","oignons",100,"d"],
- ["c25018","Ratatouille",57.1,1.2,5.0,3.1,"portion","portions",200,"fs"],
- ["c20051","Macédoine de légumes",40.4,2.3,5.6,0.3,"portion","portions",150,"fs","jardiniere"],
- ["c13184","Olives",165,1.3,0.7,16.6,"poignée","poignées",30,"fs","vertes noires"],
- ["c11097","Cornichons",36.0,1.2,5.0,0.3,"cornichon","cornichons",8,"n"],
- ["c13039","Pomme",54.0,0.2,11.6,0.2,"pomme","pommes",150,"d"],
- ["c13005","Banane",87.6,1.1,19.7,0.2,"banane","bananes",120,"d"],
- ["c13034","Orange",42.0,0.8,8.0,0.2,"orange","oranges",150,"d"],
- ["c13024","Clémentine, mandarine",45.5,0.8,9.2,0.2,"clémentine","clémentines",70,"n"],
- ["c13037","Poire",56.6,0.4,12.3,0.3,"poire","poires",150,"d"],
- ["c13044","Raisin",71.6,0.8,16.6,0.2,"grappe","grappes",100,"fs"],
- ["c13014","Fraises",35.1,0.6,6.0,0.2,"bol","bols",150,"fs"],
- ["c13015","Framboises",47.9,1.2,5.8,0.8,"poignée","poignées",60,"fs"],
- ["c13028","Myrtilles",57.7,0.9,10.6,0.3,"poignée","poignées",60,"fs"],
- ["c13008","Cerises",53.7,0.8,13.0,0.1,"poignée","poignées",80,"fs"],
- ["c13021","Kiwi",60.9,0.9,11.0,0.6,"kiwi","kiwis",75,"n"],
- ["c13043","Pêche, nectarine",37.9,0.9,7.5,0.2,"pêche","pêches",130,"n"],
- ["c13000","Abricot",44.1,0.8,9.0,0.2,"abricot","abricots",45,"n"],
- ["c13100","Prune",51.6,0.7,9.9,0.3,"prune","prunes",40,"n"],
- ["c13026","Melon",59.8,1.1,14.8,0.2,"tranche","tranches",150,"ns"],
- ["c13036","Pastèque",35.4,0.7,8.3,0.2,"tranche","tranches",200,"ns"],
- ["c13002","Ananas",51.6,0.2,11.7,0.2,"tranche","tranches",80,"ns"],
- ["c13025","Mangue",71.1,0.6,14.3,0.2,"demi","demis",150,"ns"],
- ["c13040","Pamplemousse",33.5,0.8,5.9,0.2,"demi","demis",150,"n"],
- ["c13009","Citron",24.3,0.2,1.6,0.2,"citron","citrons",60,"d","jus"],
- ["c13134","Salade de fruits",79.3,0.6,18.0,0.2,"bol","bols",150,"fs"],
- ["c13011","Dattes",287,1.8,64.7,0.2,"datte","dattes",8,"n"],
- ["c13046","Raisins secs",322,3.0,73.2,0.9,"c. à soupe","c. à soupe",15,"cs"],
- ["c13001","Abricots secs",239,2.9,59.1,0.5,"abricot","abricots",8,"n"],
- ["c13042","Pruneaux",229,1.6,55.4,0.4,"pruneau","pruneaux",8,"n"],
- ["c13013","Figues sèches",261,2.9,55.0,1.2,"figue","figues",20,"n"],
- ["c15000","Amandes",615,18.8,9.5,51.3,"poignée","poignées",25,"fs"],
- ["c15005","Noix",709,13.3,6.9,67.3,"poignée","poignées",25,"fs","cerneaux"],
- ["c15004","Noisettes",632,14.4,7.2,56.9,"poignée","poignées",25,"fs"],
- ["c15019","Noix de cajou",632,15.2,26.7,49.5,"poignée","poignées",25,"fs"],
- ["c15009","Pistaches",617,18.9,15.9,49.5,"poignée","poignées",25,"fs"],
- ["c15002","Cacahuètes salées",635,22.9,14.2,50.8,"poignée","poignées",30,"fs","arachides"],
- ["c15048","Mélange de noix et fruits secs",493,8.3,51.0,26.3,"poignée","poignées",30,"fs","etudiant"],
- ["c15047","Graines de chia",454,16.5,7.7,30.7,"c. à soupe","c. à soupe",10,"cs"],
- ["c15011","Graines de tournesol",653,21.3,10.1,55.5,"c. à soupe","c. à soupe",10,"cs","courge"],
- ["c17270","Huile d’olive",899,0.2,0.0,99.9,"c. à soupe","c. à soupe",10,"cs"],
- ["c17440","Huile de tournesol",900,0.2,0.0,100,"c. à soupe","c. à soupe",10,"cs","huile de cuisson friture"],
- ["c11054","Mayonnaise",692,1.3,3.4,74.5,"c. à soupe","c. à soupe",15,"cs","mayo"],
- ["c11008","Ketchup",108,1.2,23.7,0.2,"c. à soupe","c. à soupe",15,"cs"],
- ["c11013","Moutarde",151,6.9,4.3,11.2,"c. à café","c. à café",5,"cs"],
- ["c11100","Sauce barbecue",136,0.6,30.3,0.6,"c. à soupe","c. à soupe",15,"cs"],
- ["e3","Sauce andalouse",330,1.0,10.0,32.0,"c. à soupe","c. à soupe",15,"cs","friterie",1],
- ["e4","Sauce samouraï",360,1.0,8.0,36.0,"c. à soupe","c. à soupe",15,"cs","friterie piquante",1],
- ["c11051","Sauce tartare",500,0.9,5.1,52.7,"c. à soupe","c. à soupe",15,"cs","friterie"],
- ["c11244","Sauce cocktail",572,1.3,9.2,58.7,"c. à soupe","c. à soupe",15,"cs","friterie"],
- ["c11102","Sauce béarnaise",455,0.9,4.9,47.7,"c. à soupe","c. à soupe",15,"cs"],
- ["c11110","Vinaigrette",475,0.6,2.9,51.0,"c. à soupe","c. à soupe",10,"cs","sauce salade"],
- ["c11104","Sauce soja",39.9,7.2,1.7,0.2,"c. à soupe","c. à soupe",10,"cs"],
- ["c11107","Sauce tomate",78.8,1.5,7.7,4.2,"portion","portions",100,"fs","coulis napolitaine"],
- ["c11114","Sauce bolognaise",93.8,4.2,7.3,4.8,"portion","portions",125,"fs"],
- ["c11179","Pesto",370,3.9,6.6,35.4,"c. à soupe","c. à soupe",15,"cs"],
- ["c11101","Sauce béchamel",105,2.6,6.2,7.4,"portion","portions",60,"fs","sauce blanche"],
- ["c11115","Sauce au poivre",88.9,1.3,5.3,6.7,"portion","portions",50,"fs","creme champignons archiduc"],
- ["c11132","Sauce curry",77.4,1.0,10.6,3.2,"portion","portions",60,"fs"],
- ["c25081","Lasagnes à la bolognaise",134,6.3,13.5,5.7,"portion","portions",300,"fs","lasagne"],
- ["c25085","Spaghetti bolognaise",116,5.3,13.6,4.1,"assiette","assiettes",350,"fs","pates bolo"],
- ["c25135","Pâtes carbonara",161,5.9,14.2,8.7,"assiette","assiettes",300,"fs","spaghetti"],
- ["c25435","Pizza",228,10.7,26.2,8.5,"part","parts",100,"fs","quart de pizza"],
- ["c25405","Quiche lorraine",269,8.4,21.5,16.4,"part","parts",130,"fs","tarte salee"],
- ["c25009","Hachis parmentier",138,6.0,9.4,8.2,"portion","portions",300,"fs"],
- ["c25138","Couscous garni",130,7.5,15.6,3.9,"assiette","assiettes",350,"fs"],
- ["c25031","Paella",148,7.9,17.1,4.9,"assiette","assiettes",300,"fs"],
- ["c25111","Chili con carne",118,7.1,13.0,3.4,"assiette","assiettes",300,"fs"],
- ["c25088","Riz cantonais",164,5.5,23.6,4.9,"assiette","assiettes",250,"fs","nasi goreng"],
- ["c25174","Poulet au curry",125,10.6,4.1,6.9,"portion","portions",250,"fs"],
- ["c25001","Blanquette de veau",113,15.4,3.1,4.0,"portion","portions",250,"fs"],
- ["c25033","Bœuf bourguignon",84.3,10.3,4.2,2.6,"portion","portions",250,"fs","carbonnade"],
- ["c25580","Vol-au-vent",252,6.4,19.1,16.3,"portion","portions",200,"fs","bouchee a la reine"],
- ["c25003","Choucroute garnie",109,5.1,2.8,8.1,"assiette","assiettes",350,"fs"],
- ["c25019","Raviolis",95.3,4.2,12.5,2.8,"assiette","assiettes",250,"fs","ravioli tortellini"],
- ["c25122","Gratin de pâtes",179,7.1,16.4,9.2,"portion","portions",250,"fs","macaroni jambon fromage"],
- ["c25137","Tartiflette",161,6.0,13.5,8.9,"portion","portions",250,"fs"],
- ["c25123","Moussaka",147,5.8,5.2,10.8,"portion","portions",250,"fs"],
- ["c25103","Tomates farcies",127,6.0,3.0,9.7,"tomate","tomates",150,"n"],
- ["c25583","Nem",237,6.9,22.6,12.7,"nem","nems",40,"n","loempia rouleau de printemps"],
- ["c25428","Kebab, dürüm",232,15.2,17.0,10.9,"pièce","pièces",300,"ds","durum pita grec"],
- ["c25413","Hamburger",251,13.3,29.5,8.4,"burger","burgers",110,"ns","fast-food mcdo"],
- ["c25644","Cheeseburger",265,13.6,22.7,13.0,"burger","burgers",120,"ns","fast-food"],
- ["c25521","Sandwich jambon fromage",298,13.4,30.2,13.2,"demi-baguette","demi-baguettes",200,"ds","club dagobert"],
- ["c25543","Sandwich garni",293,11.7,33.2,12.1,"demi-baguette","demi-baguettes",200,"ds","baguette"],
- ["c25547","Croque-monsieur",253,10.6,26.1,11.4,"croque","croques",120,"ns"],
- ["c25403","Hot-dog",278,10.9,26.3,13.8,"pièce","pièces",130,"ns"],
- ["c25647","Wrap au poulet",222,9.6,23.6,9.2,"wrap","wraps",200,"ds"],
- ["c26269","Taboulé",176,5.9,20.1,7.5,"portion","portions",150,"fs"],
- ["c25628","Salade César",151,8.1,4.9,10.0,"assiette","assiettes",250,"fs"],
- ["c26257","Carottes râpées assaisonnées",74.2,0.8,5.7,4.8,"portion","portions",100,"fs"],
- ["c25606","Salade de pommes de terre",127,2.7,9.9,8.2,"portion","portions",150,"fs"],
- ["c25903","Soupe de légumes",36.8,0.8,4.5,1.4,"bol","bols",250,"fl","potage"],
- ["c25914","Soupe à la tomate",36.2,0.8,5.9,0.9,"bol","bols",250,"fl","potage"],
- ["c25945","Velouté de potiron",36.2,0.7,4.5,1.5,"bol","bols",250,"fl","soupe"],
- ["e5","Croquettes au fromage",300,10.0,22.0,19.0,"croquette","croquettes",60,"n","fondu parmesan",1],
- ["c25578","Friand, pâté croûte",311,8.4,27.5,18.2,"pièce","pièces",120,"ns","pain-saucisse feuillete saucisse"],
- ["e6","Fricadelle",250,13.0,1.0,21.0,"pièce","pièces",100,"n","fricandelle friterie",1],
- ["e7","Boulets sauce lapin",215,12.0,8.0,15.0,"boulet","boulets",130,"n","liegeois boulette",1],
- ["e8","Mitraillette",255,9.0,27.0,12.0,"demi-baguette","demi-baguettes",450,"d","friterie",1],
- ["c31074","Chocolat noir",591,10.4,26.9,46.3,"carré","carrés",10,"n"],
- ["c31004","Chocolat au lait",550,7.5,58.9,30.8,"carré","carrés",10,"n"],
- ["c31010","Chocolat blanc",563,6.2,57.1,34.2,"carré","carrés",10,"n"],
- ["c31001","Barre chocolatée",496,3.7,66.4,24.1,"barre","barres",45,"n","mars snickers twix"],
- ["c31063","Praline",558,9.1,51.5,34.7,"praline","pralines",12,"n","chocolat belge bonbon"],
- ["c31060","Bonbons",339,4.9,76.9,0.5,"poignée","poignées",25,"fs","haribo"],
- ["c31106","Barre de céréales",451,6.5,73.0,14.9,"barre","barres",25,"n"],
- ["e9","Barre protéinée",365,36.0,33.0,11.0,"barre","barres",55,"n","proteine",1],
- ["c4004","Chips",532,6.0,51.0,32.7,"poignée","poignées",30,"fs"],
- ["c38399","Biscuits apéritifs",480,10.2,61.2,20.9,"poignée","poignées",30,"fs","tuc crackers"],
- ["c9230","Pop-corn",477,8.3,50.2,24.6,"bol","bols",30,"fs"],
- ["c18018","Cola",40.1,0.0,10.0,0.0,"canette","canettes",330,"fl","coca soda"],
- ["c18060","Cola sans sucre",1.0,0.0,0.2,0.0,"canette","canettes",330,"fl","coca zero light"],
- ["c18010","Limonade",33.0,0.0,8.2,0.0,"canette","canettes",330,"fl","sprite soda"],
- ["c18049","Soda à l’orange",33.6,0.0,8.4,0.0,"canette","canettes",330,"fl","fanta"],
- ["c18075","Thé glacé",23.2,0.0,5.8,0.0,"canette","canettes",330,"fl","ice tea"],
- ["c18352","Boisson énergisante",40.9,0.1,10.2,0.0,"canette","canettes",250,"fl","red bull"],
- ["c2013","Jus d’orange",44.8,0.7,9.2,0.2,"verre","verres",200,"fl"],
- ["c2074","Jus de pomme",48.9,0.2,11.4,0.1,"verre","verres",200,"fl"],
- ["c2035","Jus multifruits",46.5,0.2,11.2,0.1,"verre","verres",200,"fl"],
- ["c2500","Smoothie",60.2,0.6,12.9,0.3,"verre","verres",250,"fl"],
- ["c5001","Bière blonde, pils",39.0,0.4,3.1,0.0,"verre","verres",250,"fl","pils jupiler"],
- ["c5002","Bière spéciale",62.5,0.5,4.6,0.0,"bouteille","bouteilles",330,"fl","trappiste triple abbaye"],
- ["c5030","Bière sans alcool",29.4,0.2,6.1,0.1,"bouteille","bouteilles",250,"fl"],
- ["c5214","Vin rouge",75.7,0.2,0.0,0.2,"verre","verres",125,"fl"],
- ["c5215","Vin blanc",55.3,0.2,0.2,0.0,"verre","verres",125,"fl"],
- ["c5216","Vin rosé",69.2,0.1,1.4,0.0,"verre","verres",125,"fl"],
- ["c5207","Champagne, vin mousseux",76.1,0.3,1.4,0.0,"coupe","coupes",100,"fl","cava prosecco"],
- ["c1005","Whisky, alcool fort",252,0.0,0.1,0.0,"dose","doses",40,"fl","rhum vodka gin"],
- ["c1000","Pastis",274,0.0,2.9,0.0,"dose","doses",20,"fl","apero"],
- ["c5006","Cidre",35.9,0.0,2.6,0.0,"verre","verres",200,"fl"],
- ["c18104","Chocolat chaud",65.9,3.8,9.5,1.4,"tasse","tasses",200,"fl","cacao"],
- ["c18071","Café noir",6.5,0.2,1.2,0.2,"tasse","tasses",100,"fl","expresso"],
- ["c18151","Cappuccino",21.5,1.4,2.3,0.8,"tasse","tasses",200,"fl","cafe au lait latte"],
+ ["c22010","Œuf dur",134,13.5,0.5,8.6,"œuf","œufs",55,"n","fr","cuit mollet"],
+ ["c22014","Œuf à la coque",142,12.2,1.1,9.8,"œuf","œufs",55,"n","fr"],
+ ["c22505","Œuf au plat",157,14.6,1.4,10.4,"œuf","œufs",55,"n","fr","sur le plat miroir cheval"],
+ ["c22502","Œufs brouillés",167,11.9,0.4,13.0,"œuf","œufs",60,"n","fr","brouille brouillade"],
+ ["c22011","Œuf poché",139,12.5,0.9,9.5,"œuf","œufs",55,"n","fr"],
+ ["c22500","Omelette nature",196,13.8,0.9,15.3,"œuf","œufs",60,"n","fr","omelette"],
+ ["c22506","Omelette au fromage",255,17.7,2.6,19.3,"œuf","œufs",70,"n","fr"],
+ ["c22507","Omelette aux lardons",267,12.5,1.5,23.5,"œuf","œufs",75,"n","fr","jambon"],
+ ["c22008","Blanc d’œuf cuit",47.3,10.3,1.1,0.2,"blanc","blancs",33,"n","fr"],
+ ["c7001","Pain blanc",287,8.3,58.3,1.4,"tranche","tranches",30,"ns","fe","pain de menage"],
+ ["c7001_2","Baguette",287,8.3,58.3,1.4,"quart","quarts",60,"ns","fe","pain francais ficelle"],
+ ["c7001_3","Pistolet, petit pain blanc",287,8.3,58.3,1.4,"pièce","pièces",55,"ns","fe","petit pain sandwich rond"],
+ ["c7100","Pain de campagne",253,7.5,50.0,1.3,"tranche","tranches",40,"ns","fe","gris"],
+ ["c7255","Pain aux céréales",269,9.6,46.9,3.2,"tranche","tranches",35,"ns","fe","graines multicereales"],
+ ["c7125","Pain de seigle",260,8.3,51.5,1.0,"tranche","tranches",35,"ns","fe"],
+ ["c7200","Pain de mie blanc",279,7.1,50.4,4.4,"tranche","tranches",28,"ns","fe","toast carre"],
+ ["c7111","Pain de mie complet",257,7.3,41.8,4.1,"tranche","tranches",28,"ns","fe","toast"],
+ ["c7004","Pain grillé, toast",317,9.5,64.0,1.3,"tranche","tranches",25,"ns","fe","grille-pain"],
+ ["c7300","Biscotte",394,10.0,73.2,5.4,"biscotte","biscottes",8,"n","fe"],
+ ["c7407","Petit pain grillé suédois",411,8.7,71.6,8.4,"pièce","pièces",12,"n","fe","krisprolls"],
+ ["c7410","Tartine craquante",385,9.0,75.8,3.6,"tartine","tartines",6,"n","fe","cracotte"],
+ ["c7352","Galette de riz soufflé",381,8.4,77.9,3.0,"galette","galettes",9,"n","fe"],
+ ["c7180","Pain pita",249,7.5,48.8,1.5,"pain","pains",60,"ns","fe","kebab"],
+ ["c7258","Bagel",301,9.8,53.0,4.6,"bagel","bagels",85,"ns","fe"],
+ ["c7257","Muffin anglais",228,9.1,42.5,1.1,"muffin","muffins",60,"ns","fe"],
+ ["c7815","Tortilla de blé, wrap",320,8.0,53.0,7.5,"tortilla","tortillas",60,"ns","fe","galette"],
+ ["c7710","Pain au lait, sandwich mou",376,8.6,49.0,15.4,"pièce","pièces",35,"ns","fe","piccolo"],
+ ["c7225","Pain brioché, cramique",338,8.9,48.6,11.2,"tranche","tranches",40,"ns","fe","craquelin viennois"],
+ ["c7259","Pain à hamburger",283,8.2,47.2,4.9,"pain","pains",55,"ns","fe","bun burger"],
+ ["c7620","Croissant",420,6.6,45.7,22.6,"croissant","croissants",60,"ns","ep"],
+ ["c7650","Croissant aux amandes",449,7.6,36.5,29.1,"croissant","croissants",110,"ns","ep"],
+ ["c7730","Pain au chocolat",423,7.5,45.4,22.5,"pièce","pièces",70,"ns","ep","chocolatine couque"],
+ ["c7720","Pain aux raisins",345,5.8,53.4,11.5,"pièce","pièces",110,"ns","ep","couque suisse escargot"],
+ ["c7740","Brioche",356,8.0,52.7,12.1,"tranche","tranches",40,"ns","ep"],
+ ["c23480","Chausson aux pommes",360,4.2,42.2,18.7,"chausson","chaussons",110,"ns","ep","gosette"],
+ ["c23850","Gaufre",301,8.0,36.1,13.4,"gaufre","gaufres",90,"ns","ep","bruxelles liege sucre"],
+ ["c23849","Gaufre fine fourrée",455,4.6,67.0,18.3,"gaufre","gaufres",30,"ns","ep","galette stroopwafel miel"],
+ ["c23880","Beignet, donut",404,7.2,39.4,23.7,"beignet","beignets",60,"ns","ep","boule de berlin"],
+ ["c23952","Muffin au chocolat",444,5.6,52.5,23.0,"muffin","muffins",80,"ns","ep"],
+ ["c23799","Crêpe nature",257,6.3,41.6,6.8,"crêpe","crêpes",50,"ns","ep"],
+ ["c23821","Crêpe au chocolat",388,7.8,54.3,15.1,"crêpe","crêpes",70,"ns","ep","nutella"],
+ ["c23827","Pancake",358,5.5,45.3,16.6,"pancake","pancakes",40,"ns","ep"],
+ ["c23477","Éclair",264,5.8,31.6,11.8,"éclair","éclairs",100,"ns","ep","chocolat cafe patisserie"],
+ ["c23490","Tarte aux pommes",227,2.5,32.7,8.8,"part","parts",120,"ns","ep"],
+ ["c23495","Tarte aux fruits",231,3.5,36.5,6.9,"part","parts",120,"ns","ep","fraises"],
+ ["c23525","Flan pâtissier",211,4.0,33.2,6.8,"part","parts",130,"ns","ep"],
+ ["c24666","Mille-feuille",292,3.9,43.7,11.3,"pièce","pièces",120,"ns","ep","millefeuille"],
+ ["c23032","Brownie",458,5.9,50.6,25.4,"part","parts",60,"ns","ep"],
+ ["c23080","Quatre-quarts, cake",440,5.9,46.0,25.6,"tranche","tranches",40,"ns","ep","gateau"],
+ ["c23585","Gâteau au chocolat",445,5.9,51.0,24.0,"part","parts",80,"ns","ep","moelleux fondant"],
+ ["c23588","Gâteau au yaourt",409,5.9,52.0,19.1,"part","parts",70,"ns","ep"],
+ ["c24632","Madeleine",441,5.5,55.3,21.6,"madeleine","madeleines",25,"n","ep"],
+ ["c24684","Cookie",493,6.4,61.0,23.8,"cookie","cookies",20,"n","ep","biscuit pepites"],
+ ["c24009","Spéculoos",476,5.6,71.2,18.1,"biscuit","biscuits",8,"n","ep","speculaas"],
+ ["c24015","Petit-beurre",450,7.8,73.4,13.3,"biscuit","biscuits",8,"n","ep","biscuit sec"],
+ ["c24016","Biscuit au chocolat",485,5.6,68.8,20.0,"biscuit","biscuits",12,"n","ep","petit ecolier"],
+ ["c24311","Gaufrette au chocolat",534,6.6,56.6,30.5,"gaufrette","gaufrettes",10,"n","ep"],
+ ["c23024","Macaron",448,11.0,56.5,19.0,"macaron","macarons",15,"n","ep"],
+ ["c19698","Tiramisu",242,4.2,30.2,9.8,"portion","portions",100,"ns","ep"],
+ ["c39210","Mousse au chocolat",319,7.4,23.8,21.1,"pot","pots",90,"ns","ep"],
+ ["c39200","Crème dessert au chocolat",121,3.5,17.9,3.5,"pot","pots",125,"ns","ep","danette"],
+ ["c39212","Riz au lait",121,3.0,18.9,3.4,"pot","pots",115,"ns","ep"],
+ ["c19674","Flan aux œufs",113,4.2,17.7,2.7,"pot","pots",100,"ns","ep","caramel"],
+ ["c39213","Crème brûlée",269,4.4,17.5,20.1,"pot","pots",100,"ns","ep"],
+ ["c13038","Compote de pommes",107,0.2,25.8,0.2,"pot","pots",100,"ns","ep","gourde"],
+ ["c13187","Compote sans sucre ajouté",56.4,1.1,11.6,0.3,"pot","pots",100,"ns","ep","pomme gourde"],
+ ["c39515","Glace, crème glacée",191,2.5,26.1,8.4,"boule","boules",50,"ns","ep","vanille chocolat creme glacee"],
+ ["c39524","Sorbet",122,0.4,28.7,0.6,"boule","boules",50,"ns","ep"],
+ ["c39509","Cornet de glace",290,3.5,36.8,13.5,"cornet","cornets",75,"ns","ep","cone"],
+ ["c39503","Glace en bâtonnet",329,3.3,33.3,20.0,"bâtonnet","bâtonnets",70,"ns","ep","magnum esquimau"],
+ ["c32004","Muesli",433,8.9,63.4,14.3,"bol","bols",45,"fs","ep","cereales"],
+ ["c32109","Muesli croustillant, granola",446,9.2,64.7,15.1,"bol","bols",45,"fs","ep","cruesli"],
+ ["c32014","Corn flakes",372,6.9,82.4,0.7,"bol","bols",30,"fs","ep","petales de mais cereales"],
+ ["c32001","Céréales chocolatées",393,8.2,74.7,5.1,"bol","bols",35,"fs","ep","chocapic"],
+ ["c32140","Flocons d’avoine",369,10.6,57.7,7.8,"c. à soupe","c. à soupe",10,"cs","ep","porridge gruau"],
+ ["c16400","Beurre",753,0.6,0.7,83.0,"noisette","noisettes",10,"ns","ep","beurre doux tartine"],
+ ["c16402","Beurre demi-sel",725,0.8,0.5,80.0,"noisette","noisettes",10,"ns","ep","sale"],
+ ["c16590","Margarine",650,0.0,0.1,72.1,"noisette","noisettes",10,"ns","ep"],
+ ["c31024","Confiture",248,0.2,60.5,0.5,"c. à café","c. à café",10,"cs","ep","gelee marmelade"],
+ ["c31008","Miel",331,0.7,82.1,0.0,"c. à café","c. à café",7,"cs","ep"],
+ ["c31032","Pâte à tartiner chocolat noisette",549,5.0,57.9,32.4,"c. à soupe","c. à soupe",15,"cs","ep","nutella choco"],
+ ["e1","Pâte de spéculoos",585,3.0,57.0,38.0,"c. à soupe","c. à soupe",15,"cs","ep","lotus",1],
+ ["c15202","Beurre de cacahuète",643,22.2,17.3,51.4,"c. à soupe","c. à soupe",15,"cs","ep","arachide"],
+ ["c31034","Sirop d’érable",269,0.0,67.2,0.1,"c. à soupe","c. à soupe",15,"cs","ep"],
+ ["c31016","Sucre",399,0.0,99.7,0.0,"morceau","morceaux",5,"n","ep","sucre en poudre"],
+ ["c19041","Lait demi-écrémé",47.7,3.5,5.0,1.6,"verre","verres",200,"fl","fr"],
+ ["c19023","Lait entier",64.6,3.5,4.8,3.5,"verre","verres",200,"fl","fr"],
+ ["c19050","Lait écrémé",34.4,3.6,5.0,0.0,"verre","verres",200,"fl","fr"],
+ ["c18900","Boisson au soja",42.4,3.2,1.9,2.1,"verre","verres",200,"fl","fr","lait de soja vegetal"],
+ ["c18107","Boisson à l’amande",35.8,1.1,0.7,3.2,"verre","verres",200,"fl","fr","lait d'amande vegetal"],
+ ["c18899","Boisson à l’avoine",41.0,0.2,7.8,1.1,"verre","verres",200,"fl","fr","lait d'avoine vegetal"],
+ ["c19118","Lait chocolaté",72.8,3.5,11.0,1.6,"verre","verres",200,"fl","fr","cacao cecemel chocolat froid"],
+ ["c19593","Yaourt nature",50.1,3.8,4.3,1.7,"pot","pots",125,"fs","fr","yogourt"],
+ ["c19594","Yaourt nature 0 %",39.1,4.2,4.9,0.1,"pot","pots",125,"fs","fr","yogourt maigre"],
+ ["c19587","Yaourt aux fruits",88.9,3.2,12.6,2.4,"pot","pots",125,"fs","fr","yogourt"],
+ ["c19860","Yaourt à la grecque",103,3.0,3.7,8.2,"pot","pots",150,"fs","fr","yogourt grec"],
+ ["c19508","Yaourt à boire",65.9,3.2,10.7,0.9,"bouteille","bouteilles",100,"fl","fr","actimel"],
+ ["c19644","Fromage blanc 0 %",48.4,7.3,4.2,0.1,"pot","pots",100,"fs","fr","maigre"],
+ ["c19646","Fromage blanc",75.7,7.3,3.9,3.2,"pot","pots",100,"fs","fr","demi-ecreme"],
+ ["c19664","Petit-suisse",88.0,9.7,3.1,3.9,"pot","pots",60,"n","fr"],
+ ["c19410","Crème fraîche",285,2.3,1.4,29.9,"c. à soupe","c. à soupe",15,"cs","fr","creme epaisse"],
+ ["c19430","Crème légère",189,2.8,4.3,17.6,"c. à soupe","c. à soupe",15,"cs","fr"],
+ ["c19420","Crème chantilly",305,2.1,10.6,28.2,"c. à soupe","c. à soupe",10,"cs","fr","fouettee"],
+ ["c12115","Emmental",373,27.9,0.0,28.8,"tranche","tranches",25,"ns","fr","gruyere"],
+ ["c12736","Gouda",369,24.7,0.0,30.2,"tranche","tranches",25,"ns","fr","fromage hollande jeune"],
+ ["c12726","Cheddar",399,24.7,1.2,32.6,"tranche","tranches",20,"ns","fr"],
+ ["c12110","Comté",413,27.8,0.0,33.8,"portion","portions",30,"ns","fr"],
+ ["c12007","Camembert",275,19.2,1.3,21.5,"portion","portions",30,"ns","fr"],
+ ["c12021","Brie",276,21.4,1.2,20.7,"portion","portions",30,"ns","fr"],
+ ["c12812","Fromage de chèvre",285,18.8,0.0,23.3,"rondelle","rondelles",20,"ns","fr","buche"],
+ ["c12500","Roquefort, bleu",384,19.5,0.0,33.9,"portion","portions",30,"ns","fr","fromage bleu"],
+ ["c12749","Fromage à raclette",342,23.4,0.0,27.5,"tranche","tranches",30,"ns","fr"],
+ ["c12029","Maroilles, fromage à croûte lavée",338,22.3,0.0,27.8,"portion","portions",30,"ns","fr","herve"],
+ ["c12120","Parmesan",411,31.1,1.1,31.0,"c. à soupe","c. à soupe",7,"cs","fr","grana rape"],
+ ["c12300","Fromage fondu en tranchette",246,14.1,5.3,18.5,"tranchette","tranchettes",20,"n","fr","toastinette burger"],
+ ["c12303","Fromage fondu en portion",238,11.2,8.5,17.6,"portion","portions",17,"n","fr","vache qui rit kiri"],
+ ["c12070","Fromage frais à tartiner ail et fines herbes",320,8.0,2.7,30.8,"c. à soupe","c. à soupe",20,"cs","fr","boursin tartare"],
+ ["c12068","Fromage frais à tartiner",225,6.2,3.3,20.7,"c. à soupe","c. à soupe",20,"cs","fr","philadelphia"],
+ ["c19585","Ricotta",145,8.1,4.1,10.7,"c. à soupe","c. à soupe",30,"cs","fr"],
+ ["c19584","Mascarpone",369,6.0,3.1,37.0,"c. à soupe","c. à soupe",25,"cs","fr"],
+ ["c12118","Fromage râpé",368,27.6,0.6,28.2,"poignée","poignées",20,"fs","fr","gruyere rape"],
+ ["c6251","Steak haché 5 % cuit",155,25.5,0.0,5.8,"steak","steaks",100,"ds","vi","boeuf hache maigre"],
+ ["c6255","Steak haché 15 % cuit",239,23.6,0.0,16.1,"steak","steaks",100,"ds","vi","boeuf hache burger"],
+ ["c6200","Steak de bœuf grillé",128,27.6,0.0,1.9,"steak","steaks",130,"ds","vi","bifteck"],
+ ["c6100","Entrecôte",198,25.5,0.0,10.7,"pièce","pièces",180,"ds","vi","boeuf"],
+ ["c6210","Rosbif",126,24.1,0.3,3.2,"tranche","tranches",40,"ns","vi","roti de boeuf"],
+ ["c6230","Bœuf mijoté",172,34.0,0.0,4.0,"portion","portions",130,"fs","vi","bourguignon carbonnade pot-au-feu"],
+ ["c36018","Blanc de poulet cuit",141,30.1,0.0,2.0,"blanc","blancs",120,"ds","vi","filet escalope"],
+ ["c36006","Cuisse de poulet rôtie",171,24.8,0.0,8.0,"cuisse","cuisses",150,"ds","vi","pilon"],
+ ["c36005","Poulet rôti",204,28.9,0.0,9.9,"portion","portions",130,"fs","vi"],
+ ["c36308","Escalope de dinde cuite",139,30.1,0.0,2.1,"escalope","escalopes",120,"ds","vi","filet"],
+ ["c28101","Côte de porc grillée",211,29.6,0.0,10.3,"côte","côtes",130,"ds","vi","cotelette"],
+ ["c28301","Rôti de porc",163,30.5,0.7,4.3,"tranche","tranches",50,"ns","vi"],
+ ["c28203","Filet mignon de porc cuit",168,26.1,0.0,7.1,"portion","portions",130,"fs","vi"],
+ ["c6520","Escalope de veau",147,31.0,0.0,2.5,"escalope","escalopes",120,"ds","vi"],
+ ["c21501","Côtelette d’agneau",240,25.7,0.0,15.2,"côtelette","côtelettes",60,"ns","vi"],
+ ["c21503","Gigot d’agneau",169,26.8,0.0,6.8,"tranche","tranches",60,"ns","vi"],
+ ["c34002","Lapin",167,20.5,0.5,9.2,"portion","portions",150,"fs","vi"],
+ ["c36205","Magret de canard",188,26.7,0.0,9.1,"portion","portions",130,"fs","vi"],
+ ["c25163","Boulettes de viande",217,18.5,5.7,13.3,"boulette","boulettes",30,"n","vi","boulet"],
+ ["c30011","Saucisse de porc",279,18.8,1.3,22.1,"saucisse","saucisses",100,"ds","vi","campagne chipolata barbecue"],
+ ["c30005","Chipolata",283,18.8,0.8,22.4,"saucisse","saucisses",50,"n","vi"],
+ ["c30155","Merguez",283,19.8,1.8,21.8,"merguez","merguez",50,"n","vi"],
+ ["c30134","Saucisse de Francfort",279,13.7,3.4,23.4,"saucisse","saucisses",45,"n","vi","knack strasbourg hot dog"],
+ ["c30730","Cervelas",278,11.9,1.6,24.8,"pièce","pièces",100,"ds","vi"],
+ ["c8801","Boudin blanc",244,10.0,3.6,21.0,"boudin","boudins",100,"ds","vi"],
+ ["c8703","Boudin noir",297,12.2,0.3,27.1,"boudin","boudins",100,"ds","vi"],
+ ["c25089","Cordon bleu",226,14.0,14.6,12.2,"pièce","pièces",100,"ns","vi"],
+ ["c36027","Nuggets de poulet",250,15.6,19.4,11.6,"nugget","nuggets",18,"n","vi","croquette poulet"],
+ ["c40107","Foie",140,19.0,9.2,3.0,"portion","portions",120,"fs","vi","abats"],
+ ["c28900","Jambon blanc",113,21.0,0.8,2.8,"tranche","tranches",40,"n","vi","jambon cuit"],
+ ["c28800","Jambon cru",239,25.9,4.3,13.2,"tranche","tranches",20,"n","vi","parme serrano ardenne"],
+ ["c28963","Blanc de poulet ou de dinde en tranches",105,20.7,1.4,1.8,"tranche","tranches",30,"n","vi","blanc de poulet"],
+ ["c28727","Filet de bacon",118,23.1,0.7,2.6,"tranche","tranches",15,"n","vi","lard"],
+ ["c28725","Lardons",277,14.7,4.8,22.1,"poignée","poignées",50,"fs","vi","lard"],
+ ["c30300","Saucisson sec",418,24.2,5.5,33.1,"rondelle","rondelles",5,"n","vi","salami"],
+ ["c30350","Salami",457,17.7,2.6,41.8,"tranche","tranches",10,"n","vi"],
+ ["c30315","Chorizo",425,23.5,1.2,36.1,"rondelle","rondelles",5,"n","vi"],
+ ["c30789","Mortadelle",310,15.2,0.7,27.4,"tranche","tranches",15,"n","vi","saucisson de jambon"],
+ ["c8211","Pâté",323,15.5,1.5,28.2,"tranche","tranches",40,"ns","vi","terrine pate de foie"],
+ ["c8001","Rillettes",413,16.7,0.1,38.3,"c. à soupe","c. à soupe",20,"cs","vi"],
+ ["e2","Américain préparé",250,16.0,2.0,20.0,"c. à soupe","c. à soupe",30,"cs","vi","filet americain tartare prepare",1],
+ ["c6250","Filet américain nature",130,21.9,0.3,4.6,"portion","portions",120,"fs","vi","steak tartare boeuf hache cru"],
+ ["c26038","Saumon cuit",199,23.0,0.9,11.5,"pavé","pavés",120,"ds","fr","pave"],
+ ["c26037","Saumon fumé",184,22.2,0.1,10.5,"tranche","tranches",30,"n","fr"],
+ ["c26025","Cabillaud cuit",106,24.5,0.0,0.9,"filet","filets",130,"ds","fr","poisson blanc morue"],
+ ["c26039","Thon au naturel",143,26.8,0.0,3.9,"petite boîte","petites boîtes",100,"fs","fr","boite"],
+ ["c26180","Thon à l’huile",206,23.3,0.8,12.2,"petite boîte","petites boîtes",100,"fs","fr","boite"],
+ ["c26034","Sardines à l’huile",217,23.3,0.3,13.7,"sardine","sardines",20,"n","fr","boite"],
+ ["c26097","Maquereau en conserve",202,17.8,1.0,14.1,"filet","filets",80,"ns","fr"],
+ ["c26030","Poisson pané",194,11.9,13.5,10.0,"bâtonnet","bâtonnets",30,"n","fr","fish stick batonnet"],
+ ["c10007","Crevettes cuites",91.3,20.5,0.2,0.8,"poignée","poignées",60,"fs","fr","scampi gambas"],
+ ["c10013","Moules",108,17.2,5.1,2.1,"portion","portions",150,"fs","fr","moules-frites"],
+ ["c26046","Surimi",117,7.5,11.8,4.3,"bâtonnet","bâtonnets",17,"n","fr"],
+ ["c25456","Sushi, maki",171,6.7,26.9,3.7,"pièce","pièces",28,"n","fr","nigiri california"],
+ ["c9811","Pâtes cuites",167,6.1,31.4,1.1,"assiette","assiettes",200,"fs","fe","spaghetti penne macaroni nouilles"],
+ ["c9871","Pâtes complètes cuites",179,7.3,31.3,1.4,"assiette","assiettes",200,"fs","fe","spaghetti"],
+ ["c9104","Riz blanc cuit",155,3.1,33.2,0.7,"bol","bols",150,"fs","fe","basmati thai"],
+ ["c9103","Riz complet cuit",187,3.9,37.6,1.8,"bol","bols",150,"fs","fe"],
+ ["c9683","Semoule cuite",164,5.8,31.0,0.9,"bol","bols",150,"fs","fe","couscous"],
+ ["c9341","Quinoa cuit",149,4.7,27.9,1.1,"bol","bols",150,"fs","fe"],
+ ["c9691","Boulgour cuit",131,4.3,24.1,1.0,"bol","bols",150,"fs","fe"],
+ ["c4014","Pommes de terre vapeur",76.0,1.8,15.8,0.2,"pomme de terre","pommes de terre",100,"ds","fe","nature bouillie patate"],
+ ["c4026","Pomme de terre au four",91.4,2.5,19.0,0.1,"pomme de terre","pommes de terre",180,"ds","fe","robe des champs"],
+ ["c4040","Purée de pommes de terre",117,2.0,11.3,6.7,"assiette","assiettes",200,"fs","fe","stoemp"],
+ ["c4032","Frites",258,3.3,32.7,11.9,"portion","portions",150,"fs","fe","friterie cornet"],
+ ["c4032_2","Cornet de frites de friterie",258,3.3,32.7,11.9,"petit cornet","petits cornets",250,"fs","fe","fritkot baraque"],
+ ["c4027","Pommes de terre sautées",156,2.8,23.0,4.8,"portion","portions",150,"fs","fe","rissolees"],
+ ["c4049","Croquettes de pommes de terre",164,2.5,22.4,6.6,"croquette","croquettes",25,"n","fe","pommes duchesse noisette"],
+ ["c25056","Gratin dauphinois",113,3.4,14.5,4.2,"portion","portions",200,"fs","fe"],
+ ["c4102","Patate douce cuite",79.1,1.7,16.3,0.1,"portion","portions",150,"fs","fe"],
+ ["c25510","Gnocchis",178,5.0,34.1,2.0,"assiette","assiettes",200,"fs","fe"],
+ ["c9615","Polenta",76.1,1.4,16.9,0.1,"portion","portions",150,"fs","fe"],
+ ["c9081","Blé cuit (type Ebly)",153,5.4,28.2,1.1,"bol","bols",150,"fs","fe"],
+ ["c25243","Nouilles asiatiques cuites",164,3.8,21.1,6.9,"bol","bols",200,"fs","fe","ramen chinoises riz"],
+ ["c20587","Lentilles cuites",125,10.1,16.2,0.6,"bol","bols",150,"fs","ep"],
+ ["c20507","Pois chiches cuits",148,8.3,17.7,3.0,"bol","bols",150,"fs","ep"],
+ ["c20503","Haricots rouges cuits",116,9.6,12.3,0.6,"bol","bols",150,"fs","ep"],
+ ["c20502","Haricots blancs cuits",112,6.8,12.0,1.1,"bol","bols",150,"fs","ep","cassoulet"],
+ ["c20904","Tofu",147,13.4,2.9,8.5,"portion","portions",100,"fs","ep","soja"],
+ ["c25621","Houmous",258,8.1,9.0,19.9,"c. à soupe","c. à soupe",25,"cs","ep","hummus"],
+ ["c25590","Falafels",211,7.4,17.7,10.8,"falafel","falafels",25,"n","ep"],
+ ["c20276","Tomate",17.5,0.5,3.4,0.2,"tomate","tomates",120,"d","fl"],
+ ["c20172","Tomates cerises",31.8,1.3,5.6,0.2,"tomate","tomates",12,"n","fl"],
+ ["c20019","Concombre",16.8,0.7,2.9,0.1,"quart","quarts",75,"n","fl"],
+ ["c20009","Carotte crue",30.2,0.8,5.2,0.2,"carotte","carottes",80,"d","fl","rapee"],
+ ["c20307","Carottes cuites",40.3,0.6,7.3,0.3,"portion","portions",150,"fs","fl"],
+ ["c20031","Salade verte",14.7,1.4,1.2,0.2,"bol","bols",50,"fs","fl","laitue mache roquette"],
+ ["c20030","Haricots verts",29.4,2.0,3.0,0.2,"portion","portions",150,"fs","fl","princesses"],
+ ["c20037","Petits pois",61.4,5.8,4.7,0.9,"portion","portions",150,"fs","fl"],
+ ["c20304","Brocoli",38.0,4.1,2.5,0.7,"portion","portions",150,"fs","fl"],
+ ["c20312","Chou-fleur",30.5,2.6,3.4,0.3,"portion","portions",150,"fs","fl"],
+ ["c20021","Courgettes cuites",15.5,0.9,1.4,0.4,"portion","portions",150,"fs","fl"],
+ ["c20027","Épinards",19.6,3.2,0.2,0.1,"portion","portions",150,"fs","fl"],
+ ["c20327","Poireaux",24.7,2.6,2.2,0.1,"portion","portions",150,"fs","fl"],
+ ["c20056","Champignons",21.0,2.1,1.8,0.4,"portion","portions",100,"fs","fl"],
+ ["c20085","Poivron",22.5,0.8,3.4,0.2,"demi","demis",75,"n","fl"],
+ ["c20002","Aubergine cuite",27.1,0.8,4.2,0.2,"portion","portions",150,"fs","fl"],
+ ["c20116","Chou",35.2,1.4,4.6,0.6,"portion","portions",150,"fs","fl","chou rouge"],
+ ["c20058","Choux de Bruxelles",43.9,3.4,4.6,0.3,"portion","portions",150,"fs","fl"],
+ ["c20026","Chicon, endive",16.6,1.2,2.8,0.2,"chicon","chicons",120,"d","fl","witloof"],
+ ["c25073","Chicons au gratin",109,7.4,4.7,6.3,"portion","portions",250,"fs","fl","endive au jambon"],
+ ["c20003","Betterave rouge",41.5,1.4,7.1,0.4,"portion","portions",100,"fs","fl"],
+ ["c20066","Maïs doux",105,2.7,18.3,1.7,"c. à soupe","c. à soupe",25,"cs","fl"],
+ ["c13004","Avocat",203,1.6,0.0,20.6,"demi","demis",80,"n","fl","guacamole"],
+ ["c20034","Oignon",39.0,1.1,6.2,0.6,"oignon","oignons",100,"d","fl"],
+ ["c25018","Ratatouille",57.1,1.2,5.0,3.1,"portion","portions",200,"fs","fl"],
+ ["c20051","Macédoine de légumes",40.4,2.3,5.6,0.3,"portion","portions",150,"fs","fl","jardiniere"],
+ ["c13184","Olives",165,1.3,0.7,16.6,"poignée","poignées",30,"fs","fl","vertes noires"],
+ ["c11097","Cornichons",36.0,1.2,5.0,0.3,"cornichon","cornichons",8,"n","fl"],
+ ["c13039","Pomme",54.0,0.2,11.6,0.2,"pomme","pommes",150,"d","fl"],
+ ["c13005","Banane",87.6,1.1,19.7,0.2,"banane","bananes",120,"d","fl"],
+ ["c13034","Orange",42.0,0.8,8.0,0.2,"orange","oranges",150,"d","fl"],
+ ["c13024","Clémentine, mandarine",45.5,0.8,9.2,0.2,"clémentine","clémentines",70,"n","fl"],
+ ["c13037","Poire",56.6,0.4,12.3,0.3,"poire","poires",150,"d","fl"],
+ ["c13044","Raisin",71.6,0.8,16.6,0.2,"grappe","grappes",100,"fs","fl"],
+ ["c13014","Fraises",35.1,0.6,6.0,0.2,"bol","bols",150,"fs","fl"],
+ ["c13015","Framboises",47.9,1.2,5.8,0.8,"poignée","poignées",60,"fs","fl"],
+ ["c13028","Myrtilles",57.7,0.9,10.6,0.3,"poignée","poignées",60,"fs","fl"],
+ ["c13008","Cerises",53.7,0.8,13.0,0.1,"poignée","poignées",80,"fs","fl"],
+ ["c13021","Kiwi",60.9,0.9,11.0,0.6,"kiwi","kiwis",75,"n","fl"],
+ ["c13043","Pêche, nectarine",37.9,0.9,7.5,0.2,"pêche","pêches",130,"n","fl"],
+ ["c13000","Abricot",44.1,0.8,9.0,0.2,"abricot","abricots",45,"n","fl"],
+ ["c13100","Prune",51.6,0.7,9.9,0.3,"prune","prunes",40,"n","fl"],
+ ["c13026","Melon",59.8,1.1,14.8,0.2,"tranche","tranches",150,"ns","fl"],
+ ["c13036","Pastèque",35.4,0.7,8.3,0.2,"tranche","tranches",200,"ns","fl"],
+ ["c13002","Ananas",51.6,0.2,11.7,0.2,"tranche","tranches",80,"ns","fl"],
+ ["c13025","Mangue",71.1,0.6,14.3,0.2,"demi","demis",150,"ns","fl"],
+ ["c13040","Pamplemousse",33.5,0.8,5.9,0.2,"demi","demis",150,"n","fl"],
+ ["c13009","Citron",24.3,0.2,1.6,0.2,"citron","citrons",60,"d","fl","jus"],
+ ["c13134","Salade de fruits",79.3,0.6,18.0,0.2,"bol","bols",150,"fs","fl"],
+ ["c13011","Dattes",287,1.8,64.7,0.2,"datte","dattes",8,"n","fl"],
+ ["c13046","Raisins secs",322,3.0,73.2,0.9,"c. à soupe","c. à soupe",15,"cs","fl"],
+ ["c13001","Abricots secs",239,2.9,59.1,0.5,"abricot","abricots",8,"n","fl"],
+ ["c13042","Pruneaux",229,1.6,55.4,0.4,"pruneau","pruneaux",8,"n","fl"],
+ ["c13013","Figues sèches",261,2.9,55.0,1.2,"figue","figues",20,"n","fl"],
+ ["c15000","Amandes",615,18.8,9.5,51.3,"poignée","poignées",25,"fs","ep"],
+ ["c15005","Noix",709,13.3,6.9,67.3,"poignée","poignées",25,"fs","ep","cerneaux"],
+ ["c15004","Noisettes",632,14.4,7.2,56.9,"poignée","poignées",25,"fs","ep"],
+ ["c15019","Noix de cajou",632,15.2,26.7,49.5,"poignée","poignées",25,"fs","ep"],
+ ["c15009","Pistaches",617,18.9,15.9,49.5,"poignée","poignées",25,"fs","ep"],
+ ["c15002","Cacahuètes salées",635,22.9,14.2,50.8,"poignée","poignées",30,"fs","ep","arachides"],
+ ["c15048","Mélange de noix et fruits secs",493,8.3,51.0,26.3,"poignée","poignées",30,"fs","ep","etudiant"],
+ ["c15047","Graines de chia",454,16.5,7.7,30.7,"c. à soupe","c. à soupe",10,"cs","ep"],
+ ["c15011","Graines de tournesol",653,21.3,10.1,55.5,"c. à soupe","c. à soupe",10,"cs","ep","courge"],
+ ["c17270","Huile d’olive",899,0.2,0.0,99.9,"c. à soupe","c. à soupe",10,"cs","ep"],
+ ["c17440","Huile de tournesol",900,0.2,0.0,100,"c. à soupe","c. à soupe",10,"cs","ep","huile de cuisson friture"],
+ ["c11054","Mayonnaise",692,1.3,3.4,74.5,"c. à soupe","c. à soupe",15,"cs","ep","mayo"],
+ ["c11008","Ketchup",108,1.2,23.7,0.2,"c. à soupe","c. à soupe",15,"cs","ep"],
+ ["c11013","Moutarde",151,6.9,4.3,11.2,"c. à café","c. à café",5,"cs","ep"],
+ ["c11100","Sauce barbecue",136,0.6,30.3,0.6,"c. à soupe","c. à soupe",15,"cs","ep"],
+ ["e3","Sauce andalouse",330,1.0,10.0,32.0,"c. à soupe","c. à soupe",15,"cs","ep","friterie",1],
+ ["e4","Sauce samouraï",360,1.0,8.0,36.0,"c. à soupe","c. à soupe",15,"cs","ep","friterie piquante",1],
+ ["c11051","Sauce tartare",500,0.9,5.1,52.7,"c. à soupe","c. à soupe",15,"cs","ep","friterie"],
+ ["c11244","Sauce cocktail",572,1.3,9.2,58.7,"c. à soupe","c. à soupe",15,"cs","ep","friterie"],
+ ["c11102","Sauce béarnaise",455,0.9,4.9,47.7,"c. à soupe","c. à soupe",15,"cs","ep"],
+ ["c11110","Vinaigrette",475,0.6,2.9,51.0,"c. à soupe","c. à soupe",10,"cs","ep","sauce salade"],
+ ["c11104","Sauce soja",39.9,7.2,1.7,0.2,"c. à soupe","c. à soupe",10,"cs","ep"],
+ ["c11107","Sauce tomate",78.8,1.5,7.7,4.2,"portion","portions",100,"fs","ep","coulis napolitaine"],
+ ["c11114","Sauce bolognaise",93.8,4.2,7.3,4.8,"portion","portions",125,"fs","ep"],
+ ["c11179","Pesto",370,3.9,6.6,35.4,"c. à soupe","c. à soupe",15,"cs","ep"],
+ ["c11101","Sauce béchamel",105,2.6,6.2,7.4,"portion","portions",60,"fs","ep","sauce blanche"],
+ ["c11115","Sauce au poivre",88.9,1.3,5.3,6.7,"portion","portions",50,"fs","ep","creme champignons archiduc"],
+ ["c11132","Sauce curry",77.4,1.0,10.6,3.2,"portion","portions",60,"fs","ep"],
+ ["c25081","Lasagnes à la bolognaise",134,6.3,13.5,5.7,"portion","portions",300,"fs","ep","lasagne"],
+ ["c25085","Spaghetti bolognaise",116,5.3,13.6,4.1,"assiette","assiettes",350,"fs","ep","pates bolo"],
+ ["c25135","Pâtes carbonara",161,5.9,14.2,8.7,"assiette","assiettes",300,"fs","ep","spaghetti"],
+ ["c25435","Pizza",228,10.7,26.2,8.5,"part","parts",100,"fs","ep","quart de pizza"],
+ ["c25405","Quiche lorraine",269,8.4,21.5,16.4,"part","parts",130,"fs","ep","tarte salee"],
+ ["c25009","Hachis parmentier",138,6.0,9.4,8.2,"portion","portions",300,"fs","ep"],
+ ["c25138","Couscous garni",130,7.5,15.6,3.9,"assiette","assiettes",350,"fs","ep"],
+ ["c25031","Paella",148,7.9,17.1,4.9,"assiette","assiettes",300,"fs","ep"],
+ ["c25111","Chili con carne",118,7.1,13.0,3.4,"assiette","assiettes",300,"fs","ep"],
+ ["c25088","Riz cantonais",164,5.5,23.6,4.9,"assiette","assiettes",250,"fs","ep","nasi goreng"],
+ ["c25174","Poulet au curry",125,10.6,4.1,6.9,"portion","portions",250,"fs","ep"],
+ ["c25001","Blanquette de veau",113,15.4,3.1,4.0,"portion","portions",250,"fs","ep"],
+ ["c25033","Bœuf bourguignon",84.3,10.3,4.2,2.6,"portion","portions",250,"fs","ep","carbonnade"],
+ ["c25580","Vol-au-vent",252,6.4,19.1,16.3,"portion","portions",200,"fs","ep","bouchee a la reine"],
+ ["c25003","Choucroute garnie",109,5.1,2.8,8.1,"assiette","assiettes",350,"fs","ep"],
+ ["c25019","Raviolis",95.3,4.2,12.5,2.8,"assiette","assiettes",250,"fs","ep","ravioli tortellini"],
+ ["c25122","Gratin de pâtes",179,7.1,16.4,9.2,"portion","portions",250,"fs","ep","macaroni jambon fromage"],
+ ["c25137","Tartiflette",161,6.0,13.5,8.9,"portion","portions",250,"fs","ep"],
+ ["c25123","Moussaka",147,5.8,5.2,10.8,"portion","portions",250,"fs","ep"],
+ ["c25103","Tomates farcies",127,6.0,3.0,9.7,"tomate","tomates",150,"n","ep"],
+ ["c25583","Nem",237,6.9,22.6,12.7,"nem","nems",40,"n","ep","loempia rouleau de printemps"],
+ ["c25428","Kebab, dürüm",232,15.2,17.0,10.9,"pièce","pièces",300,"ds","ep","durum pita grec"],
+ ["c25413","Hamburger",251,13.3,29.5,8.4,"burger","burgers",110,"ns","ep","fast-food mcdo"],
+ ["c25644","Cheeseburger",265,13.6,22.7,13.0,"burger","burgers",120,"ns","ep","fast-food"],
+ ["c25521","Sandwich jambon fromage",298,13.4,30.2,13.2,"demi-baguette","demi-baguettes",200,"ds","ep","club dagobert"],
+ ["c25543","Sandwich garni",293,11.7,33.2,12.1,"demi-baguette","demi-baguettes",200,"ds","ep","baguette"],
+ ["c25547","Croque-monsieur",253,10.6,26.1,11.4,"croque","croques",120,"ns","ep"],
+ ["c25403","Hot-dog",278,10.9,26.3,13.8,"pièce","pièces",130,"ns","ep"],
+ ["c25647","Wrap au poulet",222,9.6,23.6,9.2,"wrap","wraps",200,"ds","ep"],
+ ["c26269","Taboulé",176,5.9,20.1,7.5,"portion","portions",150,"fs","ep"],
+ ["c25628","Salade César",151,8.1,4.9,10.0,"assiette","assiettes",250,"fs","ep"],
+ ["c26257","Carottes râpées assaisonnées",74.2,0.8,5.7,4.8,"portion","portions",100,"fs","ep"],
+ ["c25606","Salade de pommes de terre",127,2.7,9.9,8.2,"portion","portions",150,"fs","ep"],
+ ["c25903","Soupe de légumes",36.8,0.8,4.5,1.4,"bol","bols",250,"fl","ep","potage"],
+ ["c25914","Soupe à la tomate",36.2,0.8,5.9,0.9,"bol","bols",250,"fl","ep","potage"],
+ ["c25945","Velouté de potiron",36.2,0.7,4.5,1.5,"bol","bols",250,"fl","ep","soupe"],
+ ["e5","Croquettes au fromage",300,10.0,22.0,19.0,"croquette","croquettes",60,"n","ep","fondu parmesan",1],
+ ["c25578","Friand, pâté croûte",311,8.4,27.5,18.2,"pièce","pièces",120,"ns","ep","pain-saucisse feuillete saucisse"],
+ ["e6","Fricadelle",250,13.0,1.0,21.0,"pièce","pièces",100,"n","ep","fricandelle friterie",1],
+ ["e7","Boulets sauce lapin",215,12.0,8.0,15.0,"boulet","boulets",130,"n","ep","liegeois boulette",1],
+ ["e8","Mitraillette",255,9.0,27.0,12.0,"demi-baguette","demi-baguettes",450,"d","ep","friterie",1],
+ ["c31074","Chocolat noir",591,10.4,26.9,46.3,"carré","carrés",10,"n","ep"],
+ ["c31004","Chocolat au lait",550,7.5,58.9,30.8,"carré","carrés",10,"n","ep"],
+ ["c31010","Chocolat blanc",563,6.2,57.1,34.2,"carré","carrés",10,"n","ep"],
+ ["c31001","Barre chocolatée",496,3.7,66.4,24.1,"barre","barres",45,"n","ep","mars snickers twix"],
+ ["c31063","Praline",558,9.1,51.5,34.7,"praline","pralines",12,"n","ep","chocolat belge bonbon"],
+ ["c31060","Bonbons",339,4.9,76.9,0.5,"poignée","poignées",25,"fs","ep","haribo"],
+ ["c31106","Barre de céréales",451,6.5,73.0,14.9,"barre","barres",25,"n","ep"],
+ ["e9","Barre protéinée",365,36.0,33.0,11.0,"barre","barres",55,"n","ep","proteine",1],
+ ["c4004","Chips",532,6.0,51.0,32.7,"poignée","poignées",30,"fs","ep"],
+ ["c38399","Biscuits apéritifs",480,10.2,61.2,20.9,"poignée","poignées",30,"fs","ep","tuc crackers"],
+ ["c9230","Pop-corn",477,8.3,50.2,24.6,"bol","bols",30,"fs","ep"],
+ ["c18018","Cola",40.1,0.0,10.0,0.0,"canette","canettes",330,"fl","ep","coca soda"],
+ ["c18060","Cola sans sucre",1.0,0.0,0.2,0.0,"canette","canettes",330,"fl","ep","coca zero light"],
+ ["c18010","Limonade",33.0,0.0,8.2,0.0,"canette","canettes",330,"fl","ep","sprite soda"],
+ ["c18049","Soda à l’orange",33.6,0.0,8.4,0.0,"canette","canettes",330,"fl","ep","fanta"],
+ ["c18075","Thé glacé",23.2,0.0,5.8,0.0,"canette","canettes",330,"fl","ep","ice tea"],
+ ["c18352","Boisson énergisante",40.9,0.1,10.2,0.0,"canette","canettes",250,"fl","ep","red bull"],
+ ["c2013","Jus d’orange",44.8,0.7,9.2,0.2,"verre","verres",200,"fl","ep"],
+ ["c2074","Jus de pomme",48.9,0.2,11.4,0.1,"verre","verres",200,"fl","ep"],
+ ["c2035","Jus multifruits",46.5,0.2,11.2,0.1,"verre","verres",200,"fl","ep"],
+ ["c2500","Smoothie",60.2,0.6,12.9,0.3,"verre","verres",250,"fl","ep"],
+ ["c5001","Bière blonde, pils",39.0,0.4,3.1,0.0,"verre","verres",250,"fl","ep","pils jupiler"],
+ ["c5002","Bière spéciale",62.5,0.5,4.6,0.0,"bouteille","bouteilles",330,"fl","ep","trappiste triple abbaye"],
+ ["c5030","Bière sans alcool",29.4,0.2,6.1,0.1,"bouteille","bouteilles",250,"fl","ep"],
+ ["c5214","Vin rouge",75.7,0.2,0.0,0.2,"verre","verres",125,"fl","ep"],
+ ["c5215","Vin blanc",55.3,0.2,0.2,0.0,"verre","verres",125,"fl","ep"],
+ ["c5216","Vin rosé",69.2,0.1,1.4,0.0,"verre","verres",125,"fl","ep"],
+ ["c5207","Champagne, vin mousseux",76.1,0.3,1.4,0.0,"coupe","coupes",100,"fl","ep","cava prosecco"],
+ ["c1005","Whisky, alcool fort",252,0.0,0.1,0.0,"dose","doses",40,"fl","ep","rhum vodka gin"],
+ ["c1000","Pastis",274,0.0,2.9,0.0,"dose","doses",20,"fl","ep","apero"],
+ ["c5006","Cidre",35.9,0.0,2.6,0.0,"verre","verres",200,"fl","ep"],
+ ["c18104","Chocolat chaud",65.9,3.8,9.5,1.4,"tasse","tasses",200,"fl","ep","cacao"],
+ ["c18071","Café noir",6.5,0.2,1.2,0.2,"tasse","tasses",100,"fl","ep","expresso"],
+ ["c18151","Cappuccino",21.5,1.4,2.3,0.8,"tasse","tasses",200,"fl","ep","cafe au lait latte"],
 ];
 'use strict';
 /* =====================================================================
@@ -536,8 +536,8 @@ if (typeof BASE !== 'undefined') {
   const cle = n => motsCles(n, true).join(' '), quotidien = new Set(BASE.map(b => cle(b[1])));
   for (const id of Object.keys(F)) if (quotidien.has(cle(F[id].n))) F[id].dbl = 1;      // même aliment des deux côtés : le journal montre celui du quotidien
   for (const b of BASE) {
-    const o = b[9], f = { id: b[0], n: b[1], r: null, k: b[2], p: b[3], g: b[4], l: b[5], u1: b[6], uN: b[7], ug: b[8], m: o.includes('c') ? 'c' : o.includes('f') ? 'f' : 'n', b: 1, al: b[10] || '' };
-    if (o.includes('d')) f.half = 1; if (o.includes('s')) f.sg = 1; if (o.includes('l')) f.liq = 1; if (b[11]) f.est = 1;
+    const o = b[9], f = { id: b[0], n: b[1], r: b[10], k: b[2], p: b[3], g: b[4], l: b[5], u1: b[6], uN: b[7], ug: b[8], m: o.includes('c') ? 'c' : o.includes('f') ? 'f' : 'n', b: 1, al: b[11] || '' };
+    if (o.includes('d')) f.half = 1; if (o.includes('s')) f.sg = 1; if (o.includes('l')) f.liq = 1; if (b[12]) f.est = 1;
     F[f.id] = f;
   }
 }
@@ -771,7 +771,10 @@ function cranProche(id, q, lo, hi) {
 
 function macros(ings) {
   const t = { k: 0, p: 0, g: 0, l: 0 };
-  for (const i of ings) { const f = F[i.f || i[0]], q = (i.q != null ? i.q : i[1]) / 100; t.k += f.k * q; t.p += f.p * q; t.g += f.g * q; t.l += f.l * q; }
+  for (const i of ings) {
+    if (i.v) { const x = i.x || 1; t.k += i.v.k * x; t.p += i.v.p * x; t.g += i.v.g * x; t.l += i.v.l * x; continue; }      // aliment à soi : valeurs par portion, x portions
+    const f = F[i.f || i[0]], q = (i.q != null ? i.q : i[1]) / 100; t.k += f.k * q; t.p += f.p * q; t.g += f.g * q; t.l += f.l * q;
+  }
   return t;
 }
 function macrosRepas(id) { return macros(MEAL[id].ing); }
@@ -788,16 +791,50 @@ function idsDuJour(plan, jour, type) {
    plan.sans[repas] = [aliments] : ta version habituelle du plat, chaque fois qu'il revient.
    sansJour[créneau] = { id: repas, f: [aliments] } : pour un jour précis ; elle prime, même vide (« aujourd'hui, la recette complète »),
    tant que le repas prévu à ce créneau n'a pas changé. Un plat garde toujours au moins un ingrédient. */
+/* Ingrédients ajoutés à un repas, au plus huit. Un ajout : [aliment, grammes] pour un aliment de la table, ou, pour un aliment à soi,
+   une copie de sa fiche { n, k, p, g, l, u, x } (valeurs par portion, x portions) : elle ne dépend plus de « Mes aliments ».
+   plan.plus[repas] : ajouts habituels ; sansJour[créneau].plus : ceux d'un jour précis. */
+const MAX_PLUS = 8;
+function plusPropre(a) {
+  const out = [], nb = (v, lo, hi) => (typeof v === 'number' && isFinite(v) && v >= lo && v <= hi ? v : null);
+  for (const e of Array.isArray(a) ? a : []) {
+    if (out.length >= MAX_PLUS) break;
+    if (Array.isArray(e)) { if (typeof e[0] === 'string' && F[e[0]] && nb(e[1], 0.5, 3000) != null) out.push([e[0], e[1]]); }
+    else if (e && typeof e === 'object' && typeof e.n === 'string' && e.n.trim() && nb(e.k, 0, 5000) != null)
+      out.push({ n: e.n.trim().slice(0, 80), k: e.k, p: nb(e.p, 0, 500) || 0, g: nb(e.g, 0, 1000) || 0, l: nb(e.l, 0, 500) || 0, u: typeof e.u === 'string' ? e.u.slice(0, 30) : '', x: nb(e.x, 0.1, 10) || 1 });
+  }
+  return out;
+}
 function sansDe(plan, m, s, sansJour) {
   const j = sansJour && sansJour[s], tous = m.ing.map(x => x[0]);
   const propre = a => (Array.isArray(a) ? tous.filter(f => a.includes(f)) : []);
   const hab = propre(plan && plan.sans && plan.sans[m.id]), parJour = !!(j && j.id === m.id && Array.isArray(j.f));
   let f = parJour ? propre(j.f) : hab;
   if (f.length >= tous.length) f = [];
-  return { f, hab: hab.length >= tous.length ? [] : hab, jour: parJour };
+  const habPlus = plusPropre(plan && plan.plus && plan.plus[m.id]);
+  return { f, hab: hab.length >= tous.length ? [] : hab, jour: parJour, plus: parJour ? plusPropre(j.plus) : habPlus, habPlus };
 }
-/* Valeurs d'un repas noté au journal, d'après ses ingrédients [[aliment, grammes]] moins ceux qui ont été retirés. */
-function macrosItem(ing, sans) { const s = sans || []; return macros((ing || []).filter(i => F[i[0]] && !s.includes(i[0]))); }
+/* Valeurs d'un repas noté au journal, d'après ses ingrédients : [aliment, grammes] pour ceux de la recette (moins ceux qui ont été
+   retirés), [aliment, grammes, 1] pour un ajout, ou la fiche d'un aliment à soi. */
+function macrosItem(ing, sans) {
+  const s = sans || [];
+  return macros((ing || []).map(i => (Array.isArray(i) ? (F[i[0]] && (i[2] || !s.includes(i[0])) ? i : null) : i && typeof i === 'object' && typeof i.k === 'number' ? { v: i, x: i.x } : null)).filter(Boolean));
+}
+/* Nom et quantité d'un ingrédient, qu'il vienne de la table ou d'une fiche à soi. */
+function nomIng(i) { const v = i.v || (!Array.isArray(i) && !i.f ? i : null); return v ? v.n : F[i.f || i[0]].n; }
+function qteIng(i, mult) {
+  const v = i.v || (!Array.isArray(i) && !i.f ? i : null), m = mult || 1;
+  if (!v) return qtyText(i.f || i[0], (i.q != null ? i.q : i[1]) * m);
+  const x = (i.x || v.x || 1) * m, fr = fracText(x, 0.02), n = fr ? fr.t : nf(x, 1);
+  return v.u ? (x === 1 ? v.u : n + ' × ' + v.u) : n + (x >= 2 ? ' portions' : ' portion');
+}
+/* « gouda et mayonnaise » : pour dire ce qui a été ajouté. */
+function nomsPlus(liste) {
+  const a = (liste || []).filter(i => (Array.isArray(i) ? i[2] && F[i[0]] : i && (i.plus || (!i.f && i.n)))).map(i => { const n = nomIng(i); return i.v || (!Array.isArray(i) && !i.f) ? n : n.charAt(0).toLowerCase() + n.slice(1); });
+  return a.length > 1 ? a.slice(0, -1).join(', ') + ' et ' + a[a.length - 1] : a.join('');
+}
+/* « sans jambon et tomates, avec gouda » */
+function versionTexte(sans, plus) { const s = nomsSans(sans), p = nomsPlus(plus); return (s ? 'sans ' + s : '') + (s && p ? ', ' : '') + (p ? 'avec ' + p : ''); }
 /* « jambon blanc dégraissé et tomates » : pour dire ce qui a été retiré. */
 function nomsSans(sans) {
   const a = (sans || []).filter(f => F[f]).map(f => F[f].n.charAt(0).toLowerCase() + F[f].n.slice(1));
@@ -842,8 +879,9 @@ function buildDay(plan, jour, type, cible, sansJour) {
   for (const s of SLOTS) {
     const sl = slots[s]; if (!sl) continue;
     const r = sansDe(plan, sl.meal, s, sansJour);
-    sl.tous = sl.ing; for (const i of sl.tous) i.off = r.f.includes(i.f);                 // tous : la recette entière, dans l'ordre ; ing : ce qui se mange
-    sl.ing = sl.tous.filter(i => !i.off); sl.sans = r.f; sl.hab = r.hab; sl.sansJour = r.jour;
+    sl.tous = sl.ing; for (const i of sl.tous) i.off = r.f.includes(i.f);                 // tous : la recette entière, dans l'ordre, puis les ajouts ; ing : ce qui se mange
+    for (const e of r.plus) sl.tous.push(Array.isArray(e) ? { f: e[0], q: e[1], base: e[1], lv: false, plus: true } : { f: null, v: e, x: e.x, q: 0, base: 0, lv: false, plus: true });
+    sl.ing = sl.tous.filter(i => !i.off); sl.sans = r.f; sl.hab = r.hab; sl.plus = r.plus; sl.habPlus = r.habPlus; sl.sansJour = r.jour;
     const t = macros(sl.ing); sl.tot = t; for (const x in tot) tot[x] += t[x];
   }
   return { jour, type: type || 'repos', slots, tot, cible };
@@ -881,15 +919,15 @@ function nouvelleSemaine(rnd) {
    5. Liste de courses
    ===================================================================== */
 function achatText(id, q) {
-  const f = F[id];
+  const f = F[id], arr = v => (f.b && v < 100 ? Math.ceil(v / 5) * 5 : Math.ceil(v / 50) * 50);            // un ajout pèse souvent peu : arrondi à 5 g sous 100 g
   if (f.pl) { const n = Math.max(1, Math.ceil(q / f.ug)); return n + ' ' + (n >= 2 ? f.uN : f.u1); }
   if (f.pk) { const n = Math.max(1, Math.ceil(q / f.pk[0] - 0.05)); return n + ' ' + (n >= 2 ? f.pk[2] : f.pk[1]); }
-  if (f.liq) return clText(Math.ceil(q / 50) * 50);
+  if (f.liq) return clText(arr(q));
   if (f.m === 'n') {
     const n = Math.max(1, Math.ceil(q / f.ug - 0.05));
-    return n + (f.u1 ? ' ' + (n >= 2 ? f.uN : f.u1) : '') + (f.sg ? ' (environ ' + grText(Math.ceil(q / 50) * 50) + ')' : '');
+    return n + (f.u1 ? ' ' + (n >= 2 ? f.uN : f.u1) : '') + (f.sg ? ' (environ ' + grText(arr(q)) + ')' : '');
   }
-  return 'environ ' + grText(Math.ceil(q / 50) * 50);
+  return 'environ ' + grText(arr(q));
 }
 
 function courses(plan, profile, T) {
@@ -901,13 +939,13 @@ function courses(plan, profile, T) {
     for (const s of SLOTS) {
       const sl = jour.slots[s]; if (!sl) continue;
       const mult = s === 'din' ? fam : 1;
-      for (const i of sl.ing) sommes[i.f] = (sommes[i.f] || 0) + i.q * mult;
+      for (const i of sl.ing) if (i.f) sommes[i.f] = (sommes[i.f] || 0) + i.q * mult;          // un aliment à soi, ajouté à un plat, n'a ni poids ni rayon : il reste hors de la liste
       for (const x of sl.meal.st) placard.add(x);
     }
   }
   const rayons = RAYONS.map(r => ({ id: r[0], nom: r[1], items: [] }));
   const par = {}; rayons.forEach(r => { par[r.id] = r; });
-  for (const id of Object.keys(sommes)) { const f = F[id]; par[f.pl ? 'pl' : f.r].items.push({ id, n: f.n, q: achatText(id, sommes[id]), g: sommes[id] }); }
+  for (const id of Object.keys(sommes)) { const f = F[id]; (par[f.pl ? 'pl' : f.r] || par.ep).items.push({ id, n: f.n, q: achatText(id, sommes[id]), g: sommes[id] }); }
   for (const x of [...placard].sort()) par.pl.items.push({ id: 'st:' + x, n: x.charAt(0).toUpperCase() + x.slice(1), q: '' });
   rayons.forEach(r => r.items.sort((a, b) => a.n.localeCompare(b.n, 'fr')));
   return rayons.filter(r => r.items.length);
@@ -1382,7 +1420,7 @@ const fmtLong = iso => dateOf(iso).toLocaleDateString('fr-FR', { weekday: 'long'
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 const pl = (n, un, des) => n + ' ' + (n > 1 ? des : un);
 const VIEWS = {}, ACTIONS = {}, CHANGES = {}, INPUTS = {}, FORMS = {}, SHEETS = {};
-const VERSION = '29 décembre 2026 (09a68964)';
+const VERSION = '29 décembre 2026 (669ce20a)';
 
 /* ---------- État ---------- */
 const S = { profile: null, plan: null, program: null, body: null, foods: null, coach: null, rang: null, days: {}, workouts: {} };
@@ -2219,7 +2257,7 @@ VIEWS.accueil = () => {
   h += '<section class="sec"><div class="sec-h"><h2>À suivre</h2><button class="link" data-a="go" data-tab="repas" data-sub="journal">Ouvrir le journal</button></div><div class="rows">';
   if (prochain && pj.slots[prochain]) {
     const sl = pj.slots[prochain];
-    h += '<div class="plan"><button class="plan-n" data-a="recette" data-j="' + jourKey(d) + '" data-s="' + prochain + '" data-d="' + d + '"><span class="sub">' + SLOTS_L[prochain] + ' prévu' + (sl.aj ? ', portions adaptées' : '') + (sl.sans.length ? ', sans ' + esc(nomsSans(sl.sans)) : '') + '</span><span class="row-t">' + esc(sl.meal.n) + '</span><span class="sub num">' + nf(Math.round(sl.tot.k)) + ' kcal, ' + nf(Math.round(sl.tot.p)) + ' g de protéines</span></button><button class="btn sm" data-a="mange" data-d="' + d + '" data-s="' + prochain + '">Mangé</button></div>'
+    h += '<div class="plan"><button class="plan-n" data-a="recette" data-j="' + jourKey(d) + '" data-s="' + prochain + '" data-d="' + d + '"><span class="sub">' + SLOTS_L[prochain] + ' prévu' + (sl.aj ? ', portions adaptées' : '') + (versionTexte(sl.sans, sl.tous) ? ', ' + esc(versionTexte(sl.sans, sl.tous)) : '') + '</span><span class="row-t">' + esc(sl.meal.n) + '</span><span class="sub num">' + nf(Math.round(sl.tot.k)) + ' kcal, ' + nf(Math.round(sl.tot.p)) + ' g de protéines</span></button><button class="btn sm" data-a="mange" data-d="' + d + '" data-s="' + prochain + '">Mangé</button></div>'
       + '<div class="plan"><div class="row-m"><span class="sub">Tu as mangé autre chose ? Photo, étiquette ou calories.</span></div><button class="btn sm line" data-a="ajout" data-d="' + d + '" data-s="' + prochain + '">' + ic(aiImg() ? 'camera' : 'pencil', 's') + 'Noter un écart</button></div>';
   } else h += '<div class="row"><div class="row-m"><span class="row-t">Les quatre repas du jour sont notés</span><span class="sub">Ajoute un extra depuis le journal si besoin.</span></div></div>';
   const br = brouillon(), faite = Object.values(S.workouts).some(w => w.done && w.date === d);
@@ -2283,9 +2321,9 @@ function slotBloc(d, s, items, sl) {
   let h = '<article class="slot"><header><h3>' + SLOTS_L[s] + '</h3>' + (items.length ? '<span class="sub num">' + nf(Math.round(k)) + ' kcal</span>' : '') + '</header>';
   for (const it of items) {
     const x = it.x || 1, fr = fracText(x, 0.02);
-    h += '<button class="item" data-a="item" data-d="' + d + '" data-s="' + s + '" data-i="' + esc(it.id) + '">' + ic('check', 's') + '<span>' + esc(it.n) + (it.sans && it.sans.length ? ' <small class="sub">sans ' + esc(nomsSans(it.sans)) + '</small>' : '') + (x !== 1 ? ' <small class="sub">× ' + (fr ? fr.t : fv(x)) + '</small>' : '') + '</span><span class="num sub">' + nf(Math.round((it.p || 0) * x)) + ' g prot.</span><span class="num">' + nf(Math.round((it.k || 0) * x)) + ' kcal</span></button>';
+    h += '<button class="item" data-a="item" data-d="' + d + '" data-s="' + s + '" data-i="' + esc(it.id) + '">' + ic('check', 's') + '<span>' + esc(it.n) + (it.ing && versionTexte(it.sans, it.ing) ? ' <small class="sub">' + esc(versionTexte(it.sans, it.ing)) + '</small>' : '') + (x !== 1 ? ' <small class="sub">× ' + (fr ? fr.t : fv(x)) + '</small>' : '') + '</span><span class="num sub">' + nf(Math.round((it.p || 0) * x)) + ' g prot.</span><span class="num">' + nf(Math.round((it.k || 0) * x)) + ' kcal</span></button>';
   }
-  if (!items.length && sl) h += '<div class="plan"><button class="plan-n" data-a="recette" data-j="' + jourKey(d) + '" data-s="' + s + '" data-d="' + d + '"><span class="row-t">' + esc(sl.meal.n) + '</span><span class="sub num">' + (sl.aj ? 'Portions adaptées : ' : 'Prévu : ') + nf(Math.round(sl.tot.k)) + ' kcal, ' + nf(Math.round(sl.tot.p)) + ' g de protéines' + (sl.sans.length ? ', sans ' + esc(nomsSans(sl.sans)) : '') + '</span></button><button class="btn sm" data-a="mange" data-d="' + d + '" data-s="' + s + '">Mangé</button></div>';
+  if (!items.length && sl) h += '<div class="plan"><button class="plan-n" data-a="recette" data-j="' + jourKey(d) + '" data-s="' + s + '" data-d="' + d + '"><span class="row-t">' + esc(sl.meal.n) + '</span><span class="sub num">' + (sl.aj ? 'Portions adaptées : ' : 'Prévu : ') + nf(Math.round(sl.tot.k)) + ' kcal, ' + nf(Math.round(sl.tot.p)) + ' g de protéines' + (versionTexte(sl.sans, sl.tous) ? ', ' + esc(versionTexte(sl.sans, sl.tous)) : '') + '</span></button><button class="btn sm" data-a="mange" data-d="' + d + '" data-s="' + s + '">Mangé</button></div>';
   h += '<button class="link" data-a="ajout" data-d="' + d + '" data-s="' + s + '">' + (s === 'extra' ? 'Ajouter un extra' : items.length ? 'Ajouter autre chose' : 'J’ai mangé autre chose') + '</button></article>';
   return h;
 }
@@ -2322,8 +2360,8 @@ function itemDuCreneau(sl) {
   const w = sl.ing.filter(i => i.f === 'whey').reduce((a, i) => a + i.q / 30, 0);
   const it = { id: newId(), n: sl.meal.n, k: Math.round(sl.tot.k), p: +sl.tot.p.toFixed(2), g: +sl.tot.g.toFixed(2), l: +sl.tot.l.toFixed(2), x: 1, mid: sl.meal.id };     // deux décimales : le journal affiche les mêmes arrondis que la recette
   if (w) it.w = +w.toFixed(2);
-  it.ing = sl.tous.filter(i => i.q > 0).map(i => [i.f, +i.q.toFixed(1)]);          // la recette telle qu'elle était prévue ce jour-là
-  if (sl.sans.length) it.sans = sl.sans.filter(f => it.ing.some(v => v[0] === f));
+  it.ing = ingDuCreneau(sl);                                                         // la recette telle qu'elle était prévue ce jour-là, ajouts compris
+  if (sl.sans.length) it.sans = sl.sans.filter(f => it.ing.some(v => !estAjout(v) && v[0] === f));
   return it;
 }
 ACTIONS.mange = el => {
@@ -2336,35 +2374,58 @@ ACTIONS.mange = el => {
 ACTIONS.item = el => openSheet('item', { d: el.dataset.d, s: el.dataset.s, i: el.dataset.i });
 function itemCourant() { const day = SHEET && S.days[SHEET.d]; return day && day.meals && (day.meals[SHEET.s] || []).find(x => x.id === SHEET.i); }
 /* Ingrédients d'un plat du carnet noté au journal : ceux gardés à la saisie ; pour une saisie plus ancienne, ceux du plan du jour,
-   à condition que les valeurs notées soient bien celles de ce plan. */
+   à condition que les valeurs notées soient bien celles de ce plan.
+   Un ingrédient noté : [aliment, grammes] s'il vient de la recette, [aliment, grammes, 1] s'il a été ajouté, ou la fiche d'un aliment à soi. */
+const ingDuCreneau = sl => sl.tous.filter(i => i.v || i.q > 0).map(i => (i.v ? Object.assign({}, i.v, { x: i.x }) : i.plus ? [i.f, +i.q.toFixed(1), 1] : [i.f, +i.q.toFixed(1)]));
+const estAjout = i => !Array.isArray(i) || !!i[2];
 function ingDeItem(it, d, s) {
   if (Array.isArray(it.ing) && it.ing.length) return { ing: it.ing, sans: it.sans || [] };
   if (!it.mid) return null;
   const sl = planJour(d).slots[s]; if (!sl || sl.id !== it.mid) return null;
-  const ing = sl.tous.filter(i => i.q > 0).map(i => [i.f, +i.q.toFixed(1)]), sans = sl.sans.filter(f => ing.some(v => v[0] === f)), t = macrosItem(ing, sans);
+  const ing = ingDuCreneau(sl), sans = sl.sans.filter(f => ing.some(v => !estAjout(v) && v[0] === f)), t = macrosItem(ing, sans);
   return Math.abs(t.k - it.k) <= 1.5 && Math.abs(t.p - it.p) <= 0.3 ? { ing, sans } : null;
 }
-const ligneIng = (c, f, coche, qte, note) => '<label class="check ing"><input type="checkbox" id="ing-' + f + '" data-c="' + c + '" data-f="' + f + '"' + (coche ? ' checked' : '') + '><span>' + esc(F[f].n) + (note ? ' <small class="sub">' + note + '</small>' : '') + '</span><em class="num">' + (coche ? esc(qte) : 'retiré') + '</em></label>';
+/* Une ligne d'ingrédient à cocher. cle : l'aliment pour un ingrédient de la recette, « p » et son rang pour un ajout. */
+const ligneIng = (c, cle, nom, coche, qte, note) => '<label class="check ing"><input type="checkbox" id="ing-' + cle + '" data-c="' + c + '" data-f="' + cle + '"' + (coche ? ' checked' : '') + '><span>' + esc(nom) + (note ? ' <small class="sub">' + note + '</small>' : '') + '</span><em class="num">' + (coche ? esc(qte) : 'retiré') + '</em></label>';
+const boutonPlus = a => '<p style="margin-top:10px"><button class="link" data-a="' + a + '">Ajouter un ingrédient</button></p>';
 SHEETS.item = () => {
   const it = itemCourant(); if (!it) return { t: 'Journal', h: '<p class="empty">Cet élément n’est plus dans le journal.</p>' };
   const x = it.x || 1, src = ingDeItem(it, SHEET.d, SHEET.s);
   let h = facts({ k: it.k * x, p: it.p * x, g: it.g * x, l: it.l * x }) + '<div class="f"><span class="flabel">Portion mangée</span><div class="chips">'
     + [0.5, 0.75, 1, 1.25, 1.5, 2].map(v => '<button class="chip" data-a="item-x" data-x="' + v + '" aria-pressed="' + (x === v) + '">' + fracText(v, 0.02).t + '</button>').join('') + '</div></div>';
-  if (src) h += '<h3 style="margin-top:16px">Dans ton assiette</h3><div class="rows">' + src.ing.map(i => ligneIng('item-ing', i[0], !src.sans.includes(i[0]), qtyText(i[0], i[1] * x))).join('') + '</div><p class="hint" style="margin-top:8px">Décoche ce que tu n’as pas mangé : les calories et les protéines se recalculent.</p>';
+  if (src) {
+    let n = 0;
+    h += '<h3 style="margin-top:16px">Dans ton assiette</h3><div class="rows">' + src.ing.map(i => (estAjout(i) ? ligneIng('item-plus', 'p' + (n++), nomIng(i), true, qteIng(i, x), 'ajouté') : ligneIng('item-ing', i[0], F[i[0]].n, !src.sans.includes(i[0]), qtyText(i[0], i[1] * x)))).join('') + '</div>'
+      + boutonPlus('item-ajout') + '<p class="hint" style="margin-top:8px">Décoche ce que tu n’as pas mangé, ajoute ce que tu as mis en plus : les calories et les protéines se recalculent.</p>';
+  }
   return { t: it.n, h, f: '<button class="btn line" data-a="item-del">Retirer du journal</button><button class="btn" data-a="close">Terminé</button>' };
 };
-CHANGES['item-ing'] = el => {
-  const { d, s, i } = SHEET, it = itemCourant(), src = it && ingDeItem(it, d, s), f = el.dataset.f; if (!src) return;
-  const garde = src.sans.filter(v => v !== f).concat(el.checked ? [] : [f]), sans = src.ing.map(v => v[0]).filter(v => garde.includes(v));
-  if (sans.length >= src.ing.length) { el.checked = true; return toast('Garde au moins un ingrédient, ou retire le repas du journal.'); }
-  mutate('days/' + d, day => {
-    const q = (day.meals[s] || []).find(v => v.id === i); if (!q) return;
-    const t = macrosItem(src.ing, sans), w = src.ing.filter(v => v[0] === 'whey' && !sans.includes('whey')).reduce((a, v) => a + v[1] / 30, 0);
-    q.ing = src.ing.map(v => v.slice()); if (sans.length) q.sans = sans; else delete q.sans;
+/* Réécrit un repas noté d'après ses ingrédients. */
+function majItem(d, s, i, ing, sans) {
+  return mutate('days/' + d, day => {
+    const q = ((day.meals || {})[s] || []).find(v => v.id === i); if (!q) return;
+    const t = macrosItem(ing, sans), w = ing.filter(v => Array.isArray(v) && v[0] === 'whey' && (v[2] || !sans.includes('whey'))).reduce((a, v) => a + v[1] / 30, 0);
+    q.ing = JSON.parse(JSON.stringify(ing)); if (sans.length) q.sans = sans; else delete q.sans;
     q.k = Math.round(t.k); q.p = +t.p.toFixed(2); q.g = +t.g.toFixed(2); q.l = +t.l.toFixed(2);
     if (w) q.w = +w.toFixed(2); else delete q.w;
   });
-  renderSheet();
+}
+const VIDE = 'Garde au moins un ingrédient de la recette, ou retire le repas du journal.';
+CHANGES['item-ing'] = el => {
+  const { d, s, i } = SHEET, it = itemCourant(), src = it && ingDeItem(it, d, s), f = el.dataset.f; if (!src) return;
+  const recette = src.ing.filter(v => !estAjout(v)).map(v => v[0]), garde = src.sans.filter(v => v !== f).concat(el.checked ? [] : [f]), sans = recette.filter(v => garde.includes(v));
+  if (sans.length >= recette.length) { el.checked = true; return toast(VIDE); }
+  majItem(d, s, i, src.ing, sans); renderSheet();
+};
+CHANGES['item-plus'] = el => {                               // décocher un ajout le retire de l'assiette
+  const { d, s, i } = SHEET, it = itemCourant(), src = it && ingDeItem(it, d, s), n = +String(el.dataset.f).slice(1); if (!src) return;
+  let k = -1; const ing = src.ing.filter(v => !estAjout(v) || ++k !== n);
+  majItem(d, s, i, ing, src.sans); renderSheet();
+};
+ACTIONS['item-ajout'] = () => {
+  const { d, s, i } = SHEET, it = itemCourant(), src = it && ingDeItem(it, d, s); if (!src) return;
+  if (src.ing.filter(estAjout).length >= MAX_PLUS) return toast('Huit ajouts au plus par plat.');
+  openSheet('ajout', { d, s, etape: 'liste', q: '', dest: { vue: 'item', d, s, i } });
 };
 ACTIONS['item-x'] = el => { const { d, s, i } = SHEET, x = +el.dataset.x; mutate('days/' + d, day => { const it = (day.meals[s] || []).find(q => q.id === i); if (it) it.x = x; }); renderSheet(); };
 ACTIONS['item-del'] = () => { const { d, s, i } = SHEET; closeSheet(true); mutate('days/' + d, day => { day.meals[s] = (day.meals[s] || []).filter(q => q.id !== i); }); toast('Retiré du journal'); };
@@ -2373,27 +2434,29 @@ ACTIONS['item-del'] = () => { const { d, s, i } = SHEET; closeSheet(true); mutat
 const plat = platTexte;
 ACTIONS.ajout = el => openSheet('ajout', { d: el.dataset.d, s: el.dataset.s, etape: 'liste', q: '' });
 /* Sans rien taper : quelques aliments courants, pour montrer ce que la liste contient. */
+const IDEES_PLAT = ['Gouda', 'Emmental', 'Fromage râpé', 'Mayonnaise', 'Ketchup', 'Beurre', 'Avocat', 'Jambon blanc', 'Œuf au plat', 'Huile d’olive'];
 const IDEES = ['Œuf dur', 'Pain blanc', 'Banane', 'Yaourt nature', 'Pâtes cuites', 'Riz blanc cuit', 'Blanc de poulet cuit', 'Frites', 'Pizza', 'Sandwich garni', 'Hamburger', 'Cola'];
 const kcalProt = (k, p) => nf(Math.round(k)) + ' kcal, ' + nf(Math.round(p)) + ' g de protéines';
 const ligneAliment = f => ['f:' + f.id, f.n, (f.u1 ? qtyText(f.id, f.ug) : 'la pièce (' + grText(f.ug) + ')') + ' : ' + kcalProt(f.k * f.ug / 100, f.p * f.ug / 100) + (f.est ? ', estimation' : '')];
 function resultats(q) {
-  const mots = motsCles(q), k = mots.length > 0, out = [];
+  const mots = motsCles(q), k = mots.length > 0, out = [], plat1 = !!(SHEET && SHEET.dest);          // plat1 : on complète un plat, on ne note pas un repas
   const tri = (liste, nom, max) => (k ? liste.map(x => [noteRecherche(mots, nom(x)), x]).filter(x => x[0] > 0).sort((a, b) => b[0] - a[0]).map(x => x[1]) : liste).slice(0, max);
   const mes = tri((S.foods && S.foods.list) || [], f => f.n, k ? 12 : 6);
   if (mes.length) out.push(['Mes aliments', mes.map(f => ['c:' + f.id, f.n, (f.u ? f.u + ' : ' : '') + kcalProt(f.k, f.p)])]);
   let quotidien = false;
   const creer = '<p style="margin-top:14px"><button class="link" data-a="aliment" data-nom="' + esc(q.trim().slice(0, 80)) + '">' + (k ? 'Créer « ' + esc(q.trim().slice(0, 40)) + ' » dans mes aliments' : 'Créer un aliment à moi') + '</button></p>';
   if (k) {
-    const pl = tri(MEALS, m => m.n, 5), fo = chercherAliments(q, pl.length ? 14 : 30);
+    const pl = plat1 ? [] : tri(MEALS, m => m.n, 5), fo = chercherAliments(q, pl.length ? 14 : 30);
     if (fo.length) { out.push(['Aliments et plats', fo.map(ligneAliment)]); quotidien = fo.some(f => f.b); }
     if (pl.length) out.push(['Plats du carnet', pl.map(m => { const t = macrosRepas(m.id); return ['m:' + m.id, m.n, kcalProt(t.k, t.p)]; })]);
   } else {
-    const idees = IDEES.map(n => Object.values(F).find(f => f.b && f.n === n)).filter(Boolean);
+    const idees = (plat1 ? IDEES_PLAT : IDEES).map(n => Object.values(F).find(f => f.b && f.n === n)).filter(Boolean);
     if (idees.length) { out.push(['Quelques idées', idees.map(ligneAliment)]); quotidien = true; }
   }
+  if (plat1 && !out.length) return '<p class="empty">Rien ne correspond. Essaie un mot plus simple. Un aliment absent de la liste se crée dans « Mes aliments », depuis le journal.</p>';
   if (!out.length) return '<p class="empty">Rien ne correspond. Essaie un mot plus simple, ou note les calories toi-même' + (aiOk() ? ', ou fais estimer ton repas' : '') + '.</p>' + creer;
   return out.map(g => '<h3 style="margin-top:14px">' + g[0] + '</h3>' + g[1].map(r => '<button class="opt" data-a="ajout-sel" data-k="' + esc(r[0]) + '"><span class="row-m"><span class="row-t">' + esc(r[1]) + '</span><span class="sub num">' + esc(r[2]) + '</span></span>' + ic('plus') + '</button>').join('')).join('')
-    + creer + (quotidien ? '<p class="hint" style="margin-top:12px">' + (k ? '' : 'Tape quelques lettres : la liste compte ' + nf(Object.values(F).filter(f => !f.dbl).length) + ' aliments et plats. ') + 'Valeurs pour 100 g : table Ciqual 2025 de l’Anses. Les portions sont des repères : indique les grammes si tu connais le poids.</p>' : '');
+    + (plat1 ? '' : creer) + (quotidien ? '<p class="hint" style="margin-top:12px">' + (k ? '' : 'Tape quelques lettres : la liste compte ' + nf(Object.values(F).filter(f => !f.dbl).length) + ' aliments et plats. ') + 'Valeurs pour 100 g : table Ciqual 2025 de l’Anses. Les portions sont des repères : indique les grammes si tu connais le poids.</p>' : '');
 }
 function selection(k) {
   const t = k.slice(0, 1), id = k.slice(2);
@@ -2414,7 +2477,7 @@ SHEETS.ajout = s => {
       const x = s.n; t = { k: c.k * x, p: c.p * x, g: c.g * x, l: c.l * x };
       corps = '<div class="f"><span class="flabel">Portion' + (c.u ? ' <small class="sub">1 = ' + esc(c.u) + '</small>' : '') + '</span><div class="chips">' + [0.5, 0.75, 1, 1.25, 1.5, 2].map(v => '<button class="chip" data-a="ajout-x" data-x="' + v + '" aria-pressed="' + (x === v) + '">' + fracText(v, 0.02).t + '</button>').join('') + '</div></div>';
     }
-    return { t: c.n, back: 'ajout-retour', h: '<div id="ajout-facts">' + facts(t) + '</div>' + corps, f: '<button class="btn" data-a="ajout-ok">Ajouter au journal</button>' };
+    return { t: c.n, back: 'ajout-retour', h: '<div id="ajout-facts">' + facts(t) + '</div>' + corps, f: '<button class="btn" data-a="ajout-ok">' + (s.dest ? 'Ajouter à ce plat' : 'Ajouter au journal') + '</button>' };
   }
   if (s.etape === 'libre') {
     const v = s.val || {};
@@ -2438,6 +2501,7 @@ SHEETS.ajout = s => {
       + '<div class="kv" style="border-top:3px solid var(--line);margin-top:4px"><b>Total</b><b class="num" id="est-total">' + totalEstTxt(s.res) + '</b></div><p class="hint">Corrige les calories d’une ligne ou décoche ce que tu n’as pas mangé. Une estimation sur photo peut s’écarter d’un quart de la réalité.</p>',
       f: '<button class="btn" data-a="est-ok">Ajouter au journal</button>' };
   }
+  if (s.dest) return { t: 'Ajouter à ce plat', back: 'ajout-dest-retour', h: '<div class="f" style="margin-top:10px"><label for="ajout-q">Cherche l’aliment à ajouter</label><input class="in" id="ajout-q" data-i="ajout-q" value="' + esc(s.q) + '" placeholder="gouda, mayonnaise, avocat" autocomplete="off" autocapitalize="off" enterkeyhint="search"></div><div id="ajout-res">' + resultats(s.q) + '</div>' };
   const titre = { pdj: 'Ajouter au petit-déjeuner', dej: 'Ajouter au déjeuner', col: 'Ajouter à la collation', din: 'Ajouter au dîner', extra: 'Ajouter un extra' }[s.s];
   let rapide = '<div class="quick">';
   if (aiImg()) rapide += '<label class="btn filebtn">' + ic('camera') + 'Photo du repas<input type="file" accept="image/*" id="ajout-photo" data-c="ajout-photo"></label>';
@@ -2466,7 +2530,22 @@ function ajouterAuJournal(items, message) {
   const { d, s } = SHEET, a = Array.isArray(items) ? items : [items]; closeSheet(true);
   if (mutate('days/' + d, day => { day.meals = day.meals || {}; const l = (day.meals[s] = day.meals[s] || []); for (const it of a) l.push(Object.assign({ id: newId(), x: 1 }, it)); })) toast(message || 'Ajouté au journal');
 }
+/* Compléter un plat : l'aliment choisi rejoint la recette du jour, celle des menus ou le repas déjà noté, puis on y revient. */
+function retourAuPlat(dest) { if (dest.vue === 'item') openSheet('item', { d: dest.d, s: dest.s, i: dest.i }); else openSheet('recette', { j: dest.j, s: dest.s, d: dest.d || null }); }
+ACTIONS['ajout-dest-retour'] = () => retourAuPlat(SHEET.dest);
+function ajouterAuPlat() {
+  const sh = SHEET, c = sh.sel, dest = sh.dest; let e, fait;
+  if (c.type === 'f') { const f = F[c.id], q = sh.g != null ? sh.g : sh.n * f.ug; e = [c.id, +q.toFixed(1)]; }
+  else e = { n: c.n, k: Math.round(c.k), p: +c.p.toFixed(1), g: +c.g.toFixed(1), l: +c.l.toFixed(1), u: c.u || '', x: sh.n };
+  if (dest.vue === 'item') {
+    const day = S.days[dest.d], it = day && day.meals && (day.meals[dest.s] || []).find(v => v.id === dest.i), src = it && ingDeItem(it, dest.d, dest.s);
+    fait = src && majItem(dest.d, dest.s, dest.i, src.ing.concat([Array.isArray(e) ? [e[0], e[1], 1] : e]), src.sans);
+  } else { const s = { j: dest.j, s: dest.s, d: dest.d || null }, sl = creneauFeuille(s); fait = ecrireVersion(s, sl, sl.sans, sl.plus.concat([e])); }
+  if (fait) toast('Ajouté à ce plat');
+  retourAuPlat(dest);
+}
 ACTIONS['ajout-ok'] = () => {
+  if (SHEET.dest) return ajouterAuPlat();
   const c = SHEET.sel;
   if (c.type === 'f') { const f = F[c.id], q = SHEET.g != null ? SHEET.g : SHEET.n * f.ug; const it = { n: f.n + ', ' + (SHEET.g != null ? (f.liq ? clText(q) : grText(q)) : qtyText(c.id, q)), k: Math.round(f.k * q / 100), p: +(f.p * q / 100).toFixed(1), g: +(f.g * q / 100).toFixed(1), l: +(f.l * q / 100).toFixed(1) }; if (c.id === 'whey') it.w = +(q / 30).toFixed(2); return ajouterAuJournal(it); }
   const it = { n: c.n, k: Math.round(c.k), p: +c.p.toFixed(1), g: +c.g.toFixed(1), l: +c.l.toFixed(1), x: SHEET.n }; if (c.mid) it.mid = c.mid; if (c.w) it.w = +c.w.toFixed(2);
@@ -2567,7 +2646,7 @@ function vMenus() {
   h += '<p class="sub num">' + nf(Math.round(day.tot.k)) + ' kcal prévues pour une cible de ' + nf(day.cible) + '. Protéines ' + nf(Math.round(day.tot.p)) + ' g, glucides ' + nf(Math.round(day.tot.g)) + ' g, lipides ' + nf(Math.round(day.tot.l)) + ' g.</p><div class="rows" style="margin-top:6px">';
   for (const s of SLOTS) {
     const sl = day.slots[s];
-    h += '<div class="row"><button class="plan-n" data-a="recette" data-j="' + j + '" data-s="' + s + '"><span class="sub">' + SLOTS_L[s] + (s === 'dej' && sl.id === veille ? ', reste de la veille' : '') + '</span><span class="row-t">' + esc(sl.meal.n) + '</span><span class="sub num">' + nf(Math.round(sl.tot.k)) + ' kcal, ' + nf(Math.round(sl.tot.p)) + ' g de protéines, ' + sl.meal.t + ' min' + (sl.sans.length ? ', sans ' + esc(nomsSans(sl.sans)) : '') + '</span></button><button class="ibtn" data-a="swap" data-j="' + j + '" data-s="' + s + '" aria-label="Remplacer ce repas">' + ic('arrow-left-right') + '</button></div>';
+    h += '<div class="row"><button class="plan-n" data-a="recette" data-j="' + j + '" data-s="' + s + '"><span class="sub">' + SLOTS_L[s] + (s === 'dej' && sl.id === veille ? ', reste de la veille' : '') + '</span><span class="row-t">' + esc(sl.meal.n) + '</span><span class="sub num">' + nf(Math.round(sl.tot.k)) + ' kcal, ' + nf(Math.round(sl.tot.p)) + ' g de protéines, ' + sl.meal.t + ' min' + (versionTexte(sl.sans, sl.tous) ? ', ' + esc(versionTexte(sl.sans, sl.tous)) : '') + '</span></button><button class="ibtn" data-a="swap" data-j="' + j + '" data-s="' + s + '" aria-label="Remplacer ce repas">' + ic('arrow-left-right') + '</button></div>';
   }
   h += '</div></section><div class="acts"><button class="btn line" data-a="sem-nouvelle">Tirer une nouvelle semaine</button>' + (S.plan && S.plan.sem ? '<button class="btn quiet" data-a="sem-type">Revenir à la semaine type</button>' : '') + '</div>';
   return h + '<p class="hint" style="margin-top:14px;max-width:62ch">Les féculents s’ajustent tout seuls à ta cible du jour, par crans simples : un quart de verre, une tranche, une demi-pomme de terre. Un verre, c’est un verre de cuisine de 20 cl.</p>';
@@ -2588,34 +2667,49 @@ function typeFeuille(s) { return s.d ? typeOf(s.d) : typeSemaine(s.j); }
 function creneauFeuille(s) { const type = typeFeuille(s), day = s.d ? planJour(s.d) : buildDay(S.plan, s.j, type, type === 'repos' ? TG.repos : TG.sport); return day.slots[s.s]; }
 const memesAliments = (a, b) => a.length === b.length && a.every(f => b.includes(f));
 SHEETS.recette = s => {
-  const sl = creneauFeuille(s), m = sl.meal;
+  const sl = creneauFeuille(s), m = sl.meal, pareil = memesAliments(sl.sans, sl.hab) && JSON.stringify(sl.plus) === JSON.stringify(sl.habPlus); let np = 0;
   let h = '<p class="sub" style="padding-top:8px">' + SLOTS_L[s.s] + ' du ' + JOURS_L[s.j].toLowerCase() + ', ' + m.t + ' min</p><div class="tags">' + m.tags.map(t => '<span class="tag">' + esc(t) + '</span>').join('') + '</div>' + facts(sl.tot);
-  h += '<h3 style="margin-top:16px">Pour une personne</h3><div class="rows">' + sl.tous.map(i => ligneIng('ing', i.f, !i.off, i.q > 0 ? qtyText(i.f, i.q) : 'laissé de côté', i.lv && !i.off && Math.abs(i.q - i.base) > 1 ? (sl.aj ? 'adapté à ta journée' : 'ajusté à ta cible') : '')).join('') + '</div>';
-  h += '<p class="hint" style="margin-top:8px">Décoche ce que tu ne manges pas : les calories et les protéines se recalculent.</p>';
-  if (s.d && !memesAliments(sl.sans, sl.hab)) h += '<p class="hint">Vaut pour ce repas seulement. <button class="link" data-a="ing-tjs" style="padding:0">' + (sl.sans.length ? 'Toujours préparer ce plat comme ça' : 'Revenir pour de bon à la recette complète') + '</button></p>';
-  else if (sl.hab.length) h += '<p class="hint">C’est ta version de ce plat : elle vaut chaque fois qu’il revient dans tes menus, et la liste de courses suit.</p>';
+  h += '<h3 style="margin-top:16px">Pour une personne</h3><div class="rows">' + sl.tous.map(i => (i.plus ? ligneIng('ing-plus', 'p' + (np++), nomIng(i), true, qteIng(i), 'ajouté')
+    : ligneIng('ing', i.f, F[i.f].n, !i.off, i.q > 0 ? qtyText(i.f, i.q) : 'laissé de côté', i.lv && !i.off && Math.abs(i.q - i.base) > 1 ? (sl.aj ? 'adapté à ta journée' : 'ajusté à ta cible') : ''))).join('') + '</div>' + boutonPlus('ing-ajout');
+  h += '<p class="hint" style="margin-top:8px">Décoche ce que tu ne manges pas, ajoute ce que tu mets en plus : les calories et les protéines se recalculent.</p>';
+  if (s.d && !pareil) h += '<p class="hint">Vaut pour ce repas seulement. <button class="link" data-a="ing-tjs" style="padding:0">' + (sl.sans.length || sl.plus.length ? 'Toujours préparer ce plat comme ça' : 'Revenir pour de bon à la recette d’origine') + '</button></p>';
+  else if (sl.hab.length || sl.habPlus.length) h += '<p class="hint">C’est ta version de ce plat : elle vaut chaque fois qu’il revient dans tes menus, et la liste de courses suit.</p>';
   if (m.st.length) h += '<p class="hint" style="margin-top:8px">Du placard : ' + esc(m.st.join(', ')) + '.</p>';
   h += '<h3 style="margin-top:18px">Préparation</h3><ol class="steps">' + m.steps.map(x => '<li>' + esc(x) + '</li>').join('') + '</ol>';
   if (m.tip) h += '<p class="hint" style="margin-top:12px;max-width:62ch">' + esc(m.tip) + '</p>';
   return { t: m.n, h, f: '<button class="btn line" data-a="swap" data-j="' + s.j + '" data-s="' + s.s + '">Remplacer</button>' + (s.d ? '<button class="btn" data-a="mange" data-d="' + s.d + '" data-s="' + s.s + '">Mangé</button>' : '<button class="btn" data-a="close">Fermer</button>') };
 };
-/* Retirer ou remettre un ingrédient. Depuis le journal ou l'accueil : pour ce repas de ce jour. Depuis les menus : pour ce plat, chaque fois qu'il revient. */
+/* Retirer, remettre ou ajouter un ingrédient. Depuis le journal ou l'accueil : pour ce repas de ce jour. Depuis les menus : pour ce plat, chaque fois qu'il revient. */
 const sansPlan = (p, id, set) => { p.sans = Object.assign({}, p.sans); if (set.length) p.sans[id] = set; else delete p.sans[id]; if (!Object.keys(p.sans).length) delete p.sans; };
+const plusPlan = (p, id, plus) => { p.plus = Object.assign({}, p.plus); if (plus.length) p.plus[id] = plus; else delete p.plus[id]; if (!Object.keys(p.plus).length) delete p.plus; };
+function ecrireVersion(s, sl, sans, plus) {
+  const pareil = memesAliments(sans, sl.hab) && JSON.stringify(plus) === JSON.stringify(sl.habPlus);
+  if (s.d) return mutate('days/' + s.d, day => { if (pareil) sansJourOte(day, s.s); else { day.sans = Object.assign({}, day.sans); day.sans[s.s] = Object.assign({ id: sl.id, f: sans }, plus.length ? { plus } : {}); } });
+  return mutate('plan', p => { sansPlan(p, sl.id, sans); plusPlan(p, sl.id, plus); });
+}
 const sansJourOte = (day, s) => { if (!day.sans) return; day.sans = Object.assign({}, day.sans); delete day.sans[s]; if (!Object.keys(day.sans).length) delete day.sans; };
 CHANGES.ing = el => {
   const s = SHEET; if (!s || s.name !== 'recette') return;
-  const sl = creneauFeuille(s), f = el.dataset.f, garde = sl.sans.filter(v => v !== f).concat(el.checked ? [] : [f]), set = sl.tous.map(i => i.f).filter(v => garde.includes(v));
-  if (set.length >= sl.tous.length) { el.checked = true; return toast('Garde au moins un ingrédient. Pour un autre repas, touche « Remplacer ».'); }
-  if (s.d) mutate('days/' + s.d, day => { if (memesAliments(set, sl.hab)) sansJourOte(day, s.s); else { day.sans = Object.assign({}, day.sans); day.sans[s.s] = { id: sl.id, f: set }; } });
-  else mutate('plan', p => sansPlan(p, sl.id, set));
-  renderSheet();
+  const sl = creneauFeuille(s), f = el.dataset.f, garde = sl.sans.filter(v => v !== f).concat(el.checked ? [] : [f]), set = sl.tous.filter(i => !i.plus).map(i => i.f).filter(v => garde.includes(v));
+  if (set.length >= sl.tous.filter(i => !i.plus).length) { el.checked = true; return toast('Garde au moins un ingrédient de la recette. Pour un autre repas, touche « Remplacer ».'); }
+  ecrireVersion(s, sl, set, sl.plus); renderSheet();
+};
+CHANGES['ing-plus'] = el => {                                // décocher un ajout le retire du plat
+  const s = SHEET; if (!s || s.name !== 'recette') return;
+  const sl = creneauFeuille(s), n = +String(el.dataset.f).slice(1);
+  ecrireVersion(s, sl, sl.sans, sl.plus.filter((_, k) => k !== n)); renderSheet();
+};
+ACTIONS['ing-ajout'] = () => {
+  const s = SHEET, sl = creneauFeuille(s);
+  if (sl.plus.length >= MAX_PLUS) return toast('Huit ajouts au plus par plat.');
+  openSheet('ajout', { d: s.d, s: s.s, etape: 'liste', q: '', dest: { vue: 'recette', j: s.j, s: s.s, d: s.d || null } });
 };
 ACTIONS['ing-tjs'] = () => {
   const s = SHEET; if (!s || !s.d) return;
-  const sl = creneauFeuille(s), set = sl.sans.slice();
-  if (!mutate('plan', p => sansPlan(p, sl.id, set))) return;
+  const sl = creneauFeuille(s), set = sl.sans.slice(), plus = sl.plus.slice(), texte = versionTexte(set, sl.tous);
+  if (!mutate('plan', p => { sansPlan(p, sl.id, set); plusPlan(p, sl.id, plus); })) return;
   mutate('days/' + s.d, day => sansJourOte(day, s.s));
-  toast(set.length ? 'Ce plat sera toujours préparé sans ' + nomsSans(set) : 'Recette complète rétablie');
+  toast(texte ? 'Ce plat sera toujours préparé ' + texte : 'Recette d’origine rétablie');
   renderSheet();
 };
 ACTIONS.swap = el => openSheet('swap', { j: el.dataset.j, s: el.dataset.s, d: (SHEET && SHEET.d) || null });
@@ -3440,8 +3534,8 @@ function nettoyerImport(r) {
     if (!it || typeof it !== 'object') return null; const k = nb(it.k, 0, 5000); if (k == null) return null;
     const o = { id: idOk(it.id), n: tx(it.n, 120) || 'Aliment', k: Math.round(k), p: nb(it.p, 0, 500) || 0, g: nb(it.g, 0, 1000) || 0, l: nb(it.l, 0, 500) || 0, x: nb(it.x, 0.1, 10) || 1 };
     if (aDe(MEAL, it.mid)) o.mid = it.mid; const w = nb(it.w, 0, 10); if (w) o.w = w;
-    const ing = (Array.isArray(it.ing) ? it.ing : []).slice(0, 30).map(v => (Array.isArray(v) && aDe(F, v[0]) && nb(v[1], 0, 5000) ? [v[0], nb(v[1], 0, 5000)] : null)).filter(Boolean);
-    if (ing.length) { o.ing = ing; const sans = alims(it.sans).filter(f => ing.some(v => v[0] === f)); if (sans.length && sans.length < ing.length) o.sans = sans; }
+    const ing = (Array.isArray(it.ing) ? it.ing : []).slice(0, 40).map(v => (Array.isArray(v) ? (aDe(F, v[0]) && nb(v[1], 0, 5000) ? (v[2] ? [v[0], nb(v[1], 0, 5000), 1] : [v[0], nb(v[1], 0, 5000)]) : null) : plusPropre([v])[0] || null)).filter(Boolean);
+    if (ing.length) { o.ing = ing; const sans = alims(it.sans).filter(f => ing.some(v => Array.isArray(v) && !v[2] && v[0] === f)); if (sans.length && sans.length < ing.filter(v => Array.isArray(v) && !v[2]).length) o.sans = sans; }
     return o;
   };
   const days = {}, j0 = (r.journal && typeof r.journal === 'object' ? r.journal : {});
@@ -3451,13 +3545,14 @@ function nettoyerImport(r) {
     for (const s of SLOTS.concat(['extra'])) { const a = (Array.isArray(j.meals && j.meals[s]) ? j.meals[s] : []).slice(0, 40).map(item).filter(Boolean); if (a.length) day.meals[s] = a; }
     const eau = nb(j.eau, 0, 10000), ec = nb(j.ec, 1000, 8000); if (eau) day.eau = eau; if (eau && ec) day.ec = Math.round(ec); if (j.crea) day.crea = true; if (j.type === 'push' || j.type === 'pull' || j.type === 'repos') day.type = j.type;
     if (j.ci && typeof j.ci === 'object') { const ci = {}; for (const k of ['f', 'e', 'r']) { const v = nb(j.ci[k], 1, 5); if (v) ci[k] = Math.round(v); } if (Object.keys(ci).length) day.ci = ci; }
-    if (j.sans && typeof j.sans === 'object') { const sa = {}; for (const s of SLOTS) { const v = j.sans[s]; if (v && typeof v === 'object' && aDe(MEAL, v.id) && Array.isArray(v.f)) sa[s] = { id: v.id, f: alims(v.f) }; } if (Object.keys(sa).length) day.sans = sa; }     // ingrédients retirés ce jour-là
+    if (j.sans && typeof j.sans === 'object') { const sa = {}; for (const s of SLOTS) { const v = j.sans[s]; if (v && typeof v === 'object' && aDe(MEAL, v.id) && Array.isArray(v.f)) { sa[s] = { id: v.id, f: alims(v.f) }; const pl = plusPropre(v.plus); if (pl.length) sa[s].plus = pl; } } if (Object.keys(sa).length) day.sans = sa; }     // ingrédients retirés ce jour-là
     days[d] = day;
   }
 
   const plan = { v: 1 }, m0 = (r.menus && typeof r.menus === 'object' ? r.menus : {});
   if (m0.sem && typeof m0.sem === 'object') { const sem = {}; for (const j of JOURS) { const dj = m0.sem[j]; if (!dj || typeof dj !== 'object') continue; const o = {}; for (const c of ['pdj', 'dej', 'col', 'cols', 'din']) if (typeof dj[c] === 'string' && Object.prototype.hasOwnProperty.call(MEAL, dj[c])) o[c] = dj[c]; if (Object.keys(o).length) sem[j] = o; } if (Object.keys(sem).length) plan.sem = sem; }
   if (m0.sans && typeof m0.sans === 'object') { const sa = {}; for (const id of Object.keys(m0.sans).slice(0, 200)) if (aDe(MEAL, id)) { const f = alims(m0.sans[id]); if (f.length) sa[id] = f; } if (Object.keys(sa).length) plan.sans = sa; }          // ta version des plats
+  if (m0.plus && typeof m0.plus === 'object') { const pp = {}; for (const id of Object.keys(m0.plus).slice(0, 200)) if (aDe(MEAL, id)) { const pl = plusPropre(m0.plus[id]); if (pl.length) pp[id] = pl; } if (Object.keys(pp).length) plan.plus = pp; }             // ce que tu ajoutes à tes plats
   if (m0.shop && typeof m0.shop === 'object') {
     plan.shop = { ck: {}, extra: [] };
     for (const k of Object.keys(m0.shop.ck || {}).slice(0, 400)) if (k.length <= 60 && !/^(__proto__|constructor|prototype)$/.test(k) && m0.shop.ck[k]) plan.shop.ck[k] = true;
