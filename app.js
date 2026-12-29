@@ -25,7 +25,8 @@ const ICONS = {
  "equal": "<line x1=\"5\" x2=\"19\" y1=\"9\" y2=\"9\" /><line x1=\"5\" x2=\"19\" y1=\"15\" y2=\"15\" />",
  "camera": "<path d=\"M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z\" /><circle cx=\"12\" cy=\"13\" r=\"3\" />",
  "droplet": "<path d=\"M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5S5 13 5 15a7 7 0 0 0 7 7\" />",
- "bell": "<path d=\"M10.268 21a2 2 0 0 0 3.464 0\" /><path d=\"M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326\" />"
+ "bell": "<path d=\"M10.268 21a2 2 0 0 0 3.464 0\" /><path d=\"M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326\" />",
+ "clock": "<circle cx=\"12\" cy=\"12\" r=\"10\" /><path d=\"M12 6v6l4 2\" />"
 };
 /* Aliments et plats du quotidien, pour le journal. Fichier produit par tools/aliments/generer.py à partir de tools/aliments/liste.txt :
    ne pas le modifier à la main.
@@ -1114,14 +1115,115 @@ function statsJournal(days, today, n) {
    Règles : on ne touche qu'aux féculents marqués (un féculent peut être laissé de côté pour un repas), jamais aux protéines
    ni aux légumes, aucun repas n'est supprimé, et l'allègement s'arrête dès que la journée revient à la cible : il ne creuse
    jamais le déficit. Si cela ne suffit pas, la journée finit au-dessus de la cible, sans rattrapage le lendemain. */
+/* ---------- Horaires des repas ----------
+   Des repères, jamais des interdits : chaque repas a son heure habituelle et une heure à ne pas dépasser, un délai sépare deux repas,
+   et le dîner se termine avant une heure conseillée, calculée d'après l'heure du coucher. Un repas en retard reste notable.
+   Les heures sont en minutes depuis minuit. profile.heures = { on, h: { pdj, dej, col, din }, fin: { pdj, dej, col }, coucher, ecart }. */
+const HEURES_DEF = { h: { pdj: 480, dej: 750, col: 990, din: 1170 }, marge: { pdj: 90, dej: 90, col: 60 }, coucher: 0, ecart: 180, avantCoucher: 150 };
+const ECARTS = [120, 150, 180, 210, 240];
+const minDe = t => { const m = /^(\d{1,2}):(\d{2})$/.exec(typeof t === 'string' ? t.trim() : ''); if (!m) return null; const v = +m[1] * 60 + +m[2]; return +m[1] < 24 && +m[2] < 60 ? v : null; };
+const hhmm = m => { m = ((Math.round(m) % 1440) + 1440) % 1440; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
+/* « 8 h », « 12 h 30 » ; « 45 min », « 2 h 40 ». Espaces insécables : une heure ne se coupe pas en fin de ligne. */
+const hTexte = m => { m = ((Math.round(m) % 1440) + 1440) % 1440; return Math.floor(m / 60) + '\u00a0h' + (m % 60 ? '\u00a0' + String(m % 60).padStart(2, '0') : ''); };
+const dureeTexte = m => { m = Math.max(1, Math.round(m)); const h = Math.floor(m / 60), r = m % 60; return h ? h + '\u00a0h' + (r ? '\u00a0' + String(r).padStart(2, '0') : '') : r + '\u00a0min'; };
+/* Les horaires en vigueur : ceux du profil, complétés et remis d'aplomb. */
+function heuresDe(profile) {
+  const x = profile && profile.heures && typeof profile.heures === 'object' ? profile.heures : {}, D = HEURES_DEF;
+  const min = v => (typeof v === 'number' && isFinite(v) && v >= 0 && v <= 1439 ? Math.round(v) : null);
+  let c = min(x.coucher); if (c == null) c = D.coucher;
+  const out = { on: x.on !== false, ecart: ECARTS.includes(x.ecart) ? x.ecart : D.ecart, coucher: c < 720 ? c + 1440 : c };          // un coucher après minuit termine la même soirée
+  let avant = -60;
+  SLOTS.forEach((s, i) => {
+    let h = min(x.h && x.h[s]); if (h == null) h = D.h[s];
+    if (h < avant + 30) h = Math.min(1380, avant + 60);                                      // les repas se suivent dans l'ordre de la journée
+    let fin;
+    if (i === SLOTS.length - 1) fin = Math.max(h + 30, Math.min(1410, out.coucher - D.avantCoucher));          // dîner : deux heures et demie avant le coucher
+    else { fin = min(x.fin && x.fin[s]); if (fin == null || fin <= h) fin = Math.min(1439, h + D.marge[s]); }
+    out[s] = { h, fin }; avant = h;
+  });
+  return out;
+}
+/* Ce qui s'enregistre dans le profil, d'après les horaires en vigueur. */
+function heuresBrutes(profile) {
+  const H = heuresDe(profile), o = { on: H.on, h: {}, fin: {}, coucher: H.coucher % 1440, ecart: H.ecart };
+  SLOTS.forEach((s, i) => { o.h[s] = H[s].h; if (i < SLOTS.length - 1) o.fin[s] = H[s].fin; });
+  return o;
+}
+/* Où en est chaque repas du jour, à l'heure qu'il est (minutes depuis minuit).
+   note : noté au journal ; saute : sauté ; passe : pas noté alors qu'un repas plus tardif l'est ; attente : le délai depuis le dernier repas court encore ;
+   ok : c'est le moment ; retard : l'heure limite est passée ; tard : son heure viendra ; trop : plus de place aujourd'hui (la collation, quand la journée est trop courte).
+   Après un repas pris tard, la suite se décale : chaque repas garde son délai après le précédent. Si le dîner devait alors dépasser l'heure conseillée,
+   les repas se rapprochent, jusqu'à deux heures d'écart ; si cela ne suffit pas, la collation cède sa place.
+   prochain : le repas à mettre en avant. dernier : heure du dernier repas noté. vers : heure prévue de chaque repas à venir. */
+const ECART_MIN = 120, COLLATION = 'col';
+function etatRepas(day, pj, H, now) {
+  if (!H || !H.on || !pj) return null;
+  const meals = (day && day.meals) || {}, saute = (day && day.saute) || {}, out = { slots: {}, prochain: null, dernier: null, decale: false, serre: false, hors: null, ecart: H.ecart, limite: H[SLOTS[SLOTS.length - 1]].fin };
+  let iNote = -1; SLOTS.forEach((s, i) => { if ((meals[s] || []).length) iNote = i; });
+  for (const s of SLOTS) for (const it of meals[s] || []) if (typeof it.h === 'number' && isFinite(it.h) && (out.dernier == null || it.h > out.dernier)) out.dernier = it.h;
+  const din = SLOTS[SLOTS.length - 1], Td = H[din].fin - 30;                                    // dîner commencé au plus tard une demi-heure avant l'heure conseillée
+  let liste = SLOTS.filter((s, i) => i > iNote && pj.slots[s] && !saute[s]), g = H.ecart;
+  const chaine = (l, x) => { let t = out.dernier; const c = {}; for (const s of l) { c[s] = t == null ? H[s].h : Math.max(H[s].h, t + x); t = c[s]; } return c; };
+  const tient = (l, c) => !l.includes(din) || c[din] <= Td;
+  let plan = chaine(liste, g);
+  if (out.dernier != null && !tient(liste, plan)) {
+    const essai = l => { for (let x = H.ecart; x >= ECART_MIN; x -= 5) { const c = chaine(l, x); if (tient(l, c)) return { g: x, c }; } return null; };
+    let r = essai(liste);
+    if (!r && liste.includes(COLLATION) && liste.length > 1) { out.hors = COLLATION; liste = liste.filter(s => s !== COLLATION); plan = chaine(liste, g); r = tient(liste, plan) ? { g, c: plan } : essai(liste); }
+    if (r) { g = r.g; plan = r.c; } else { g = Math.min(H.ecart, ECART_MIN); plan = chaine(liste, g); for (const s of liste) plan[s] = Math.max(out.dernier, Math.min(plan[s], Td)); }
+    out.serre = g < H.ecart; out.ecart = g;
+  }
+  let premier = true;
+  SLOTS.forEach((s, i) => {
+    const R = H[s], e = { s, h: R.h, vers: R.h, fin: R.fin, dispo: null, etat: null, din: s === din };
+    if ((meals[s] || []).length) e.etat = 'note';
+    else if (!pj.slots[s]) e.etat = null;
+    else if (saute[s]) e.etat = 'saute';
+    else if (i < iNote) e.etat = 'passe';
+    else if (s === out.hors) e.etat = 'trop';
+    else {
+      e.vers = plan[s]; e.decale = e.vers > R.h + 10;
+      if (premier && out.dernier != null) e.dispo = e.din ? Math.max(out.dernier, Math.min(out.dernier + g, Td)) : out.dernier + g;
+      if (!e.din && e.decale) e.fin = Math.max(R.fin, e.vers + 45);                              // un repas décalé garde trois quarts d'heure pour être à l'heure
+      e.etat = e.dispo != null && now < e.dispo ? 'attente' : now > e.fin ? 'retard' : premier || now >= e.vers - 30 ? 'ok' : 'tard';
+      if (e.etat === 'attente') e.reste = e.dispo - now;
+      if (e.decale) out.decale = true;
+      premier = false;
+    }
+    out.slots[s] = e;
+  });
+  const de = (...t) => SLOTS.filter(s => t.includes(out.slots[s].etat)), retard = de('retard');
+  out.prochain = de('attente', 'ok')[0] || retard[retard.length - 1] || de('tard')[0] || null;
+  return out;
+}
+/* La ligne d'horaire d'un repas prévu : { ton, t }. */
+function quandRepas(e, now) {
+  if (!e) return null;
+  if (e.etat === 'attente') return { ton: 'attente', t: 'Pas avant ' + hTexte(e.dispo) + ' : encore ' + dureeTexte(e.reste) };
+  if (e.etat === 'retard') return { ton: 'retard', t: e.din ? 'Heure conseillée dépassée : ' + hTexte(e.fin) : 'En retard depuis ' + hTexte(e.fin) };
+  if (e.etat === 'trop') return { ton: 'retard', t: 'Plus le temps avant le dîner : à sauter' };
+  if (e.etat === 'ok') return { ton: 'ok', t: (now > e.vers ? 'C’est l’heure' : 'Vers ' + hTexte(e.vers)) + (e.din ? ', à finir avant ' : ', au plus tard ') + hTexte(e.fin) };
+  if (e.etat === 'tard') return { ton: 'tard', t: 'Vers ' + hTexte(e.vers) };
+  return null;
+}
+/* Quand la journée est décalée : la suite, en une phrase. noms : { pdj: 'petit-déjeuner', … } */
+function planTexte(er, noms) {
+  if (!er || (!er.decale && !er.hors)) return '';
+  const a = SLOTS.filter(s => ['attente', 'ok', 'tard'].includes((er.slots[s] || {}).etat)).map(s => noms[s] + ' vers ' + hTexte(er.slots[s].vers));
+  return (a.length ? 'Journée décalée : ' + (a.length > 1 ? a.slice(0, -1).join(', ') + ' et ' + a[a.length - 1] : a[0]) + '.' : 'Journée décalée.')
+    + (er.serre ? ' Repas rapprochés, ' + dureeTexte(er.ecart) + ' d’écart, pour dîner avant ' + hTexte(er.limite) + '.' : '')
+    + (er.hors ? ' Plus le temps pour la collation : saute-la, ou prends-la avec un repas.' : '');
+}
+
 function resteDuJour(day, pj, cj) {
-  const tot = totalJour(day), meals = (day && day.meals) || {};
+  const tot = totalJour(day), meals = (day && day.meals) || {}, saute = (day && day.saute) || {};
   let dernier = -1; SLOTS.forEach((s, i) => { if ((meals[s] || []).length) dernier = i; });
-  const aVenir = SLOTS.filter((s, i) => i > dernier && pj.slots[s]);
-  const reste = cj.k - tot.k, prevu = aVenir.reduce((a, s) => a + pj.slots[s].tot.k, 0);
-  const out = { tot, reste, protReste: Math.max(0, cj.p - tot.p), aVenir, prevu, fin: tot.k + prevu, cas: 'fini', aj: null, gain: 0, depasse: 0, lignes: [] };
+  const aVenir = SLOTS.filter((s, i) => i > dernier && pj.slots[s] && !saute[s]);
+  const sautes = SLOTS.filter(s => saute[s] && pj.slots[s] && !(meals[s] || []).length);          // sautés : ils ne sont plus à venir, et leurs protéines manquent
+  const reste = cj.k - tot.k, prevu = aVenir.reduce((a, s) => a + pj.slots[s].tot.k, 0), protPrevu = aVenir.reduce((a, s) => a + pj.slots[s].tot.p, 0);
+  const out = { tot, reste, protReste: Math.max(0, cj.p - tot.p), protManque: sautes.length ? Math.max(0, cj.p - tot.p - protPrevu) : 0, sautes, aVenir, prevu, fin: tot.k + prevu, cas: 'fini', aj: null, gain: 0, depasse: 0, lignes: [] };
   if (!aVenir.length) { out.depasse = Math.max(0, Math.round(-reste)); return out; }
-  if (tot.n === 0) { out.cas = 'debut'; return out; }
+  if (tot.n === 0 && !sautes.length) { out.cas = 'debut'; return out; }
   const ecart = prevu - reste;                                      // positif : les repas prévus dépassent ce qu'il reste
   if (ecart <= 100) { out.cas = ecart < -150 ? 'marge' : 'ok'; return out; }          // à 100 kcal près, la journée est dans la cible
   const lev = [];
@@ -1420,7 +1522,7 @@ const fmtLong = iso => dateOf(iso).toLocaleDateString('fr-FR', { weekday: 'long'
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 const pl = (n, un, des) => n + ' ' + (n > 1 ? des : un);
 const VIEWS = {}, ACTIONS = {}, CHANGES = {}, INPUTS = {}, FORMS = {}, SHEETS = {};
-const VERSION = '29 décembre 2026 (669ce20a)';
+const VERSION = '29 décembre 2026 (f856e23d)';
 
 /* ---------- État ---------- */
 const S = { profile: null, plan: null, program: null, body: null, foods: null, coach: null, rang: null, days: {}, workouts: {} };
@@ -1802,6 +1904,7 @@ function render() {
   const y = sc.scrollTop;
   v.innerHTML = TG ? VIEWS[UI.tab]() : '<p class="empty">Il manque une pesée pour calculer tes cibles.</p><button class="btn" data-a="mesure">Noter une pesée</button>';
   mount(v);
+  heureVu = heureSigne();
   sc.scrollTop = UI.top ? 0 : y; UI.top = false;
   renderRest();
   feterRang();
@@ -1856,7 +1959,27 @@ function renderSheet() {
 }
 ACTIONS.close = () => closeSheet();
 let toastT = 0;
-function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 2600); }
+function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), clamp(1200 + String(t).length * 50, 2600, 6000)); }      // un message plus long reste plus longtemps
+/* Horaires des repas : l'heure qu'il est, où en sont les repas d'aujourd'hui, et la ligne à afficher sous un repas prévu. */
+const nowMin = () => { const n = new Date(); return n.getHours() * 60 + n.getMinutes(); };
+const etatDuJour = d => (d === TODAY && S.profile ? etatRepas(S.days[d], planJour(d), heuresDe(S.profile), nowMin()) : null);
+const quandLigne = e => { const q = e ? quandRepas(e, nowMin()) : null; return q ? '<span class="quand q-' + q.ton + '" data-s="' + e.s + '">' + ic('clock', 's') + '<span>' + esc(q.t) + '</span></span>' : ''; };
+/* Journée décalée par un repas tardif : la suite prévue, en une note. */
+const NOMS_REPAS = { pdj: 'petit-déjeuner', dej: 'déjeuner', col: 'collation', din: 'dîner' };
+const decaleNote = er => { const t = planTexte(er, NOMS_REPAS); return t ? '<p class="decale">' + ic('clock', 's') + '<span>' + esc(t) + '</span></p>' : ''; };
+/* L'heure avance : chaque minute, les lignes d'horaire se mettent à jour sur place. L'écran n'est redessiné que si un repas change d'état
+   (le délai est écoulé, l'heure limite est passée), et jamais pendant un geste : rien ne bouge sous le doigt. */
+const heureSigne = () => { const er = etatDuJour(TODAY); return er ? SLOTS.map(s => (er.slots[s] || {}).etat).join() + '>' + er.prochain + '>' + planTexte(er, NOMS_REPAS) : ''; };
+const heureVue = () => !SHEET && !!S.profile && !!TG && (UI.tab === 'accueil' || (UI.tab === 'repas' && UI.repas === 'journal' && !UI.jour));
+let heureVu = '', doigt = false, defile = 0, heureT = 0;
+function heureTic() {
+  clearTimeout(heureT);
+  if (document.hidden || !heureVue()) return;
+  const er = etatDuJour(TODAY); if (!er) return;
+  if (heureSigne() !== heureVu) { if (doigt || typing() || Date.now() - defile < 600) heureT = setTimeout(heureTic, 1500); else scheduleRender(); return; }
+  const now = nowMin();
+  for (const el of document.querySelectorAll('#view .quand[data-s]')) { const q = quandRepas(er.slots[el.dataset.s], now); if (q && el.lastChild) el.lastChild.textContent = q.t; }
+}
 /* Demande de confirmation, dans la page. */
 function confirmer(t, texte, oui, cb) { openSheet('confirm', { t, texte, oui, cb }); }
 SHEETS.confirm = s => ({ t: s.t, h: '<p style="padding:10px 0">' + esc(s.texte) + '</p>', f: '<button class="btn line" data-a="close">Annuler</button><button class="btn" data-a="confirm-oui">' + esc(s.oui) + '</button>' });
@@ -2055,6 +2178,9 @@ function viewBienvenue() {
     + '<form data-f="bienvenue">' + fld('prenom', 'Prénom (facultatif)', '') + '<div class="grid2">' + sel('sexe', 'Sexe', 'h', [['h', 'Homme'], ['f', 'Femme']]) + fld('naissance', 'Année de naissance', '', { mode: 'numeric', ph: String(an - 30) }) + '</div>'
     + '<div class="grid2">' + fld('taille', 'Taille (cm)', '', { mode: 'numeric', ph: '170' }) + fld('poids', 'Poids actuel (kg)', '', { mode: 'decimal', ph: '80,0' }) + '</div>'
     + fld('obj', 'Poids visé (kg, facultatif)', '', { mode: 'decimal' })
+    + '<h3 style="margin-top:20px">À quelles heures manges-tu d’habitude ?</h3><div class="grid2">' + SLOTS.map(s => fld('h-' + s, SLOTS_L[s], hhmm(HEURES_DEF.h[s]), { type: 'time' })).join('') + '</div>'
+    + fld('coucher', 'Vers quelle heure te couches-tu en général ?', hhmm(HEURES_DEF.coucher), { type: 'time' })
+    + '<p class="hint" style="max-width:60ch">Ces repères servent à espacer tes repas et à te conseiller une heure pour le dîner. Rien n’est bloqué : un repas en retard se note quand même.</p>'
     + '<button class="btn wide" style="margin-top:10px">Créer mon carnet</button></form>'
     + (Sync.mode === 'local' ? '<p class="hint" style="margin-top:22px">Tu as déjà un carnet ailleurs ?</p><div class="acts" style="margin-top:8px"><button class="btn line" data-a="importer">Importer une sauvegarde</button></div>' : '') + '</section>';
 }
@@ -2064,9 +2190,13 @@ FORMS.bienvenue = f => {
   if (!v.naissance || v.naissance < an - 100 || v.naissance > an - 14) return toast('Indique une année de naissance valide.');
   if (!v.taille || v.taille < 120 || v.taille > 230) return toast('Indique ta taille en centimètres.');
   if (!v.poids || v.poids < 35 || v.poids > 300) return toast('Indique ton poids en kilos.');
+  const heures = { on: true, h: {}, coucher: minDe(f.coucher.value), ecart: HEURES_DEF.ecart };
+  for (const s of SLOTS) { const m = minDe(f['h-' + s].value); heures.h[s] = m == null ? HEURES_DEF.h[s] : m; }
+  if (heures.coucher == null) heures.coucher = HEURES_DEF.coucher;
+  if (SLOTS.some((s, i) => i && heures.h[s] <= heures.h[SLOTS[i - 1]])) return toast('Indique tes heures de repas dans l’ordre de la journée.');
   if (!canWrite()) return toast('Tes données se chargent. Réessaie dans un instant.');
   mutate('body', b => { b.m = b.m || {}; b.m[TODAY] = { p: v.poids }; }, { quiet: true });
-  mutate('profile', p => Object.assign(p, { v: 1, prenom: v.prenom, sexe: v.sexe, naissance: v.naissance, taille: v.taille, activite: 'assis', jours: {}, rythme: 'progressif', adj: 0, adjLog: [], obj: { poids: v.obj || null }, prefs: '', eau: 2500, suivi: { whey: true, crea: true }, famille: 1, marges: {}, repos: 90, depart: TODAY }));
+  mutate('profile', p => Object.assign(p, { v: 1, prenom: v.prenom, sexe: v.sexe, naissance: v.naissance, taille: v.taille, activite: 'assis', jours: {}, rythme: 'progressif', adj: 0, adjLog: [], obj: { poids: v.obj || null }, prefs: '', eau: 2500, suivi: { whey: true, crea: true }, famille: 1, marges: {}, repos: 90, depart: TODAY, heures }));
 };
 
 /* =====================================================================
@@ -2096,13 +2226,15 @@ function resteBloc(d) {
   if (r.cas === 'debut') return '';
   const noms = liste(r.aVenir.map(s => SLOTS_L[s].toLowerCase())), plusieurs = r.aVenir.length > 1, adapte = !!(day && day.aj && pj.aj);
   let t, p, corps = '';
+  const nomSaute = r.sautes.length > 1 ? 'les repas sautés' : r.sautes.length ? 'le ' + SLOTS_L[r.sautes[0]].toLowerCase() + ' sauté' : '', marge = r.cas === 'marge' && r.sautes.length > 0, sauteP = r.sautes.length > 0 && r.protManque > 15;
   if (r.cas === 'fini') {
     if (r.reste >= -60) { t = 'Journée bouclée'; p = r.reste > 150 ? 'Il te reste ' + nf(Math.round(r.reste)) + ' kcal. Si tu as encore faim, un fruit ou un skyr passent sans problème.' : 'Tu termines dans ta cible.'; }
     else { t = 'Journée au-dessus de la cible'; p = 'Tu dépasses de ' + nf(r.depasse) + ' kcal. Rien à rattraper : un jour au-dessus ne change pas la tendance. Reprends simplement ton plan demain.'; }
   } else if (r.cas === 'ok' || r.cas === 'marge') {
     t = 'Pour finir la journée';
     p = 'Il te reste ' + nf(Math.round(r.reste)) + ' kcal et ' + (plusieurs ? 'tes repas à venir (' + noms + ') en comptent ' : 'ton ' + noms + ' en compte ') + nf(Math.round(r.prevu)) + '. '
-      + (r.cas === 'marge' ? 'Tu gardes environ ' + nf(Math.round(r.reste - r.prevu)) + ' kcal de marge : un fruit ou un skyr en plus si tu as faim.' : r.prevu - r.reste > 20 ? 'Tu termines dans ta cible, à ' + nf(Math.round(r.prevu - r.reste)) + ' kcal près.' : 'Tu termines dans ta cible.');
+      + (r.cas === 'marge' && r.sautes.length ? 'Avec ' + nomSaute + ', il te manquera environ ' + nf(Math.round(r.reste - r.prevu)) + ' kcal' + (r.protManque > 15 ? ' et ' + nf(Math.round(r.protManque)) + ' g de protéines' : '') + ' ce soir : ajoute des œufs, un skyr ou du blanc de poulet à un repas.'
+        : r.cas === 'marge' ? 'Tu gardes environ ' + nf(Math.round(r.reste - r.prevu)) + ' kcal de marge : un fruit ou un skyr en plus si tu as faim.' : r.prevu - r.reste > 20 ? 'Tu termines dans ta cible, à ' + nf(Math.round(r.prevu - r.reste)) + ' kcal près.' : 'Tu termines dans ta cible.');
   } else {
     t = r.cas === 'ajuste' ? 'Ce que tu peux encore manger' : 'Journée un peu au-dessus';
     p = (r.reste > 0 ? 'Il te reste ' + nf(Math.round(r.reste)) + ' kcal pour ' + (plusieurs ? 'tes repas à venir (' + noms + '), qui en comptent ' : 'ton ' + noms + ', qui en compte ') + nf(Math.round(r.prevu)) + '. ' : 'Ta cible du jour est atteinte, et il reste ' + (plusieurs ? 'des repas prévus (' + noms + '). ' : 'ton ' + noms + '. '))
@@ -2110,7 +2242,8 @@ function resteBloc(d) {
     if (r.lignes.length) corps += '<ul>' + r.lignes.map(l => '<li>' + SLOTS_L[l.s] + ' : ' + (l.apres > 0 ? esc(F[l.f].n.toLowerCase()) + ', ' + esc(qtyText(l.f, l.apres)) + ' au lieu de ' + esc(qtyText(l.f, l.avant)) : 'sans ' + esc(F[l.f].n.toLowerCase()) + ' cette fois (' + esc(qtyText(l.f, l.avant)) + ' prévu)') + '</li>').join('') + '</ul>';
     if (r.aj) corps += '<div class="acts"><button class="btn sm" data-a="aj-ok">Adapter mes repas</button></div>';
   }
-  if (r.aVenir.length && r.protReste > 25) p += ' Il te manque encore ' + nf(Math.round(r.protReste)) + ' g de protéines : garde la viande, les œufs ou le skyr de tes repas.';
+  if (r.aVenir.length && r.protReste > 25 && !marge && !sauteP) p += ' Il te manque encore ' + nf(Math.round(r.protReste)) + ' g de protéines : garde la viande, les œufs ou le skyr de tes repas.';
+  if (sauteP && !marge && r.cas !== 'fini') p += ' Avec ' + nomSaute + ', il te manquera environ ' + nf(Math.round(r.protManque)) + ' g de protéines ce soir : ajoute des œufs, un skyr ou du blanc de poulet à un repas.';
   if (adapte) corps += '<p>' + pill('ok', 'Portions adaptées à ce que tu as noté') + ' <button class="link" data-a="aj-raz">Revenir aux portions prévues</button></p>';
   return '<div class="today-c"><h3>' + t + '</h3><p>' + p + '</p>' + corps + '</div>';
 }
@@ -2252,14 +2385,16 @@ VIEWS.accueil = () => {
 
   /* À suivre : prochain repas prévu et séance du jour */
   const pj = planJour(d), meals = (day && day.meals) || {};
-  const hh = new Date().getHours() + new Date().getMinutes() / 60, rang = hh < 10.5 ? 0 : hh < 15 ? 1 : hh < 18.5 ? 2 : 3;
-  const prochain = SLOTS.slice(rang).concat(SLOTS.slice(0, rang)).find(s => !(meals[s] && meals[s].length));
-  h += '<section class="sec"><div class="sec-h"><h2>À suivre</h2><button class="link" data-a="go" data-tab="repas" data-sub="journal">Ouvrir le journal</button></div><div class="rows">';
+  const hh = new Date().getHours() + new Date().getMinutes() / 60, rang = hh < 10.5 ? 0 : hh < 15 ? 1 : hh < 18.5 ? 2 : 3, er = etatDuJour(d);
+  const prochain = er ? er.prochain : SLOTS.slice(rang).concat(SLOTS.slice(0, rang)).find(s => !(meals[s] && meals[s].length));          // avec des horaires : le repas du moment ; sans : celui de la tranche de la journée
+  const eq = er && prochain ? er.slots[prochain] : null, toutNote = SLOTS.every(s => (meals[s] && meals[s].length) || !pj.slots[s]);
+  h += '<section class="sec"><div class="sec-h"><h2>À suivre</h2><button class="link" data-a="go" data-tab="repas" data-sub="journal">Ouvrir le journal</button></div>' + decaleNote(er) + '<div class="rows">';
   if (prochain && pj.slots[prochain]) {
     const sl = pj.slots[prochain];
-    h += '<div class="plan"><button class="plan-n" data-a="recette" data-j="' + jourKey(d) + '" data-s="' + prochain + '" data-d="' + d + '"><span class="sub">' + SLOTS_L[prochain] + ' prévu' + (sl.aj ? ', portions adaptées' : '') + (versionTexte(sl.sans, sl.tous) ? ', ' + esc(versionTexte(sl.sans, sl.tous)) : '') + '</span><span class="row-t">' + esc(sl.meal.n) + '</span><span class="sub num">' + nf(Math.round(sl.tot.k)) + ' kcal, ' + nf(Math.round(sl.tot.p)) + ' g de protéines</span></button><button class="btn sm" data-a="mange" data-d="' + d + '" data-s="' + prochain + '">Mangé</button></div>'
-      + '<div class="plan"><div class="row-m"><span class="sub">Tu as mangé autre chose ? Photo, étiquette ou calories.</span></div><button class="btn sm line" data-a="ajout" data-d="' + d + '" data-s="' + prochain + '">' + ic(aiImg() ? 'camera' : 'pencil', 's') + 'Noter un écart</button></div>';
-  } else h += '<div class="row"><div class="row-m"><span class="row-t">Les quatre repas du jour sont notés</span><span class="sub">Ajoute un extra depuis le journal si besoin.</span></div></div>';
+    h += '<div class="plan"><button class="plan-n" data-a="recette" data-j="' + jourKey(d) + '" data-s="' + prochain + '" data-d="' + d + '"><span class="sub">' + SLOTS_L[prochain] + ' prévu' + (sl.aj ? ', portions adaptées' : '') + (versionTexte(sl.sans, sl.tous) ? ', ' + esc(versionTexte(sl.sans, sl.tous)) : '') + '</span><span class="row-t">' + esc(sl.meal.n) + '</span><span class="sub num">' + nf(Math.round(sl.tot.k)) + ' kcal, ' + nf(Math.round(sl.tot.p)) + ' g de protéines</span>' + quandLigne(eq) + '</button><button class="btn sm" data-a="mange" data-d="' + d + '" data-s="' + prochain + '">Mangé</button></div>'
+      + '<div class="plan"><div class="row-m"><span class="sub">Tu as mangé autre chose ? Photo, étiquette ou calories.</span></div><button class="btn sm line" data-a="ajout" data-d="' + d + '" data-s="' + prochain + '">' + ic(aiImg() ? 'camera' : 'pencil', 's') + 'Noter un écart</button></div>'
+      + (eq && eq.etat === 'retard' && !eq.din ? '<div class="plan"><div class="row-m"><span class="sub">Tu ne le prendras pas ? Les repas suivants gardent leurs horaires.</span></div><button class="btn sm line" data-a="sauter" data-d="' + d + '" data-s="' + prochain + '">Sauter</button></div>' : '');
+  } else h += '<div class="row"><div class="row-m"><span class="row-t">' + (toutNote ? 'Les quatre repas du jour sont notés' : 'Plus de repas à venir aujourd’hui') + '</span><span class="sub">Ajoute un extra depuis le journal si besoin.</span></div></div>';
   const br = brouillon(), faite = Object.values(S.workouts).some(w => w.done && w.date === d);
   if (br) h += '<div class="plan"><div class="row-m"><span class="sub">Séance en cours</span><span class="row-t">' + TYPES_L[br.type] + '</span></div><button class="btn sm" data-a="go" data-tab="sport" data-sub="seance">Reprendre</button></div>';
   else if (type !== 'repos' && !faite) h += '<div class="plan"><div class="row-m"><span class="sub">Séance du jour</span><span class="row-t">' + TYPES_L[type] + '</span><span class="sub">' + pl(((S.program && S.program[type]) || []).length, 'exercice', 'exercices') + ' au programme</span></div><button class="btn sm" data-a="seance-go" data-t="' + type + '">Démarrer</button></div>';
@@ -2316,15 +2451,17 @@ function facts(t) {
 const typeChip = (d, type) => '<button class="chip" data-a="type" data-d="' + d + '">' + (type === 'repos' ? 'Jour de repos' : 'Jour ' + TYPES_L[type]) + ic('chevron-down', 's') + '</button>';
 
 /* ---------- Journal ---------- */
-function slotBloc(d, s, items, sl) {
-  const k = items.reduce((a, it) => a + (it.k || 0) * (it.x || 1), 0);
-  let h = '<article class="slot"><header><h3>' + SLOTS_L[s] + '</h3>' + (items.length ? '<span class="sub num">' + nf(Math.round(k)) + ' kcal</span>' : '') + '</header>';
+function slotBloc(d, s, items, sl, e) {
+  const k = items.reduce((a, it) => a + (it.k || 0) * (it.x || 1), 0), hs = items.map(it => it.h).filter(v => typeof v === 'number'), saute = !!(e && e.etat === 'saute');
+  let h = '<article class="slot"><header><h3>' + SLOTS_L[s] + '</h3>' + (items.length ? '<span class="sub num">' + (hs.length ? 'à ' + esc(hTexte(Math.min(...hs))) + (items[0].tard ? ' (en retard)' : '') + ', ' : '') + nf(Math.round(k)) + ' kcal</span>' : '') + '</header>';
   for (const it of items) {
     const x = it.x || 1, fr = fracText(x, 0.02);
     h += '<button class="item" data-a="item" data-d="' + d + '" data-s="' + s + '" data-i="' + esc(it.id) + '">' + ic('check', 's') + '<span>' + esc(it.n) + (it.ing && versionTexte(it.sans, it.ing) ? ' <small class="sub">' + esc(versionTexte(it.sans, it.ing)) + '</small>' : '') + (x !== 1 ? ' <small class="sub">× ' + (fr ? fr.t : fv(x)) + '</small>' : '') + '</span><span class="num sub">' + nf(Math.round((it.p || 0) * x)) + ' g prot.</span><span class="num">' + nf(Math.round((it.k || 0) * x)) + ' kcal</span></button>';
   }
-  if (!items.length && sl) h += '<div class="plan"><button class="plan-n" data-a="recette" data-j="' + jourKey(d) + '" data-s="' + s + '" data-d="' + d + '"><span class="row-t">' + esc(sl.meal.n) + '</span><span class="sub num">' + (sl.aj ? 'Portions adaptées : ' : 'Prévu : ') + nf(Math.round(sl.tot.k)) + ' kcal, ' + nf(Math.round(sl.tot.p)) + ' g de protéines' + (versionTexte(sl.sans, sl.tous) ? ', ' + esc(versionTexte(sl.sans, sl.tous)) : '') + '</span></button><button class="btn sm" data-a="mange" data-d="' + d + '" data-s="' + s + '">Mangé</button></div>';
-  h += '<button class="link" data-a="ajout" data-d="' + d + '" data-s="' + s + '">' + (s === 'extra' ? 'Ajouter un extra' : items.length ? 'Ajouter autre chose' : 'J’ai mangé autre chose') + '</button></article>';
+  if (!items.length && sl && saute) h += '<div class="plan"><div class="row-m"><span class="row-t barre">' + esc(sl.meal.n) + '</span><span class="sub">Repas sauté</span></div><button class="btn sm line" data-a="sauter-non" data-d="' + d + '" data-s="' + s + '">Annuler</button></div>';
+  else if (!items.length && sl) h += '<div class="plan"><button class="plan-n" data-a="recette" data-j="' + jourKey(d) + '" data-s="' + s + '" data-d="' + d + '"><span class="row-t">' + esc(sl.meal.n) + '</span><span class="sub num">' + (sl.aj ? 'Portions adaptées : ' : 'Prévu : ') + nf(Math.round(sl.tot.k)) + ' kcal, ' + nf(Math.round(sl.tot.p)) + ' g de protéines' + (versionTexte(sl.sans, sl.tous) ? ', ' + esc(versionTexte(sl.sans, sl.tous)) : '') + '</span>' + quandLigne(e) + '</button><button class="btn sm" data-a="mange" data-d="' + d + '" data-s="' + s + '">Mangé</button></div>';
+  h += '<div class="liens"><button class="link" data-a="ajout" data-d="' + d + '" data-s="' + s + '">' + (s === 'extra' ? 'Ajouter un extra' : items.length ? 'Ajouter autre chose' : 'J’ai mangé autre chose') + '</button>'
+    + (!items.length && sl && e && ((e.etat === 'retard' && !e.din) || e.etat === 'trop') ? '<button class="link" data-a="sauter" data-d="' + d + '" data-s="' + s + '">Sauter ce repas</button>' : '') + '</div></article>';
   return h;
 }
 function ressenti(d, day) {
@@ -2340,8 +2477,9 @@ function vJournal() {
   let h = '<div class="dnav"><button class="ibtn" data-a="jour" data-n="-1" aria-label="Jour précédent">' + ic('chevron-left') + '</button><button class="dnav-c" data-a="jour-auj" aria-label="Revenir à aujourd’hui"><b>' + titre + '</b><span class="sub">' + fmtJ(d, { day: 'numeric', month: 'long' }) + '</span></button><button class="ibtn" data-a="jour" data-n="1" aria-label="Jour suivant"' + (d >= addDays(TODAY, 7) ? ' disabled' : '') + '>' + ic('chevron-right') + '</button></div>';
   const rb = resteBloc(d);
   h += '<section class="sec" style="margin-top:8px"><div class="sec-h"><h2>Apports</h2>' + typeChip(d, type) + '</div>' + apports(tot, cj) + (rb ? '<div class="reste">' + rb + '</div>' : '') + '</section>';
-  h += '<section class="sec"><div class="sec-h"><h2>Repas</h2><button class="link" data-a="aliments">Mes aliments</button></div><div class="rows">';
-  for (const s of SLOTS) h += slotBloc(d, s, meals[s] || [], pj.slots[s]);
+  const er = etatDuJour(d);
+  h += '<section class="sec"><div class="sec-h"><h2>Repas</h2><button class="link" data-a="aliments">Mes aliments</button></div>' + decaleNote(er) + '<div class="rows">';
+  for (const s of SLOTS) h += slotBloc(d, s, meals[s] || [], pj.slots[s], er ? er.slots[s] : null);
   h += slotBloc(d, 'extra', meals.extra || [], null) + '</div></section>';
   h += '<section class="sec"><div class="sec-h"><h2>Eau et compléments</h2></div>' + eauBloc(d, day, cj) + suppBloc(d, day, tot) + '</section>';
   return h + ressenti(d, day);
@@ -2367,8 +2505,29 @@ function itemDuCreneau(sl) {
 ACTIONS.mange = el => {
   const d = el.dataset.d, s = el.dataset.s, sl = planJour(d).slots[s]; if (!sl) return;
   if (SHEET) closeSheet(true);
-  if (mutate('days/' + d, day => { day.meals = day.meals || {}; (day.meals[s] = day.meals[s] || []).push(itemDuCreneau(sl)); })) toast(SLOTS_L[s] + ' noté');
+  if (mutate('days/' + d, day => { day.meals = day.meals || {}; (day.meals[s] = day.meals[s] || []).push(Object.assign(itemDuCreneau(sl), heureDeSaisie(d, s))); plusSaute(day, s); })) toast(SLOTS_L[s] + ' noté' + suiteRepas(d));
 };
+/* Un repas noté aujourd'hui garde son heure : le délai avant le suivant part de là. S'il est pris après son heure limite, il est marqué « en retard ». */
+const enRetardA = (d, s, h) => {                                         // d'après les repas d'avant seulement : le repas se juge sur sa propre heure limite
+  const day = S.days[d] || {}, m = {}; SLOTS.slice(0, SLOTS.indexOf(s)).forEach(x => { if (day.meals && day.meals[x]) m[x] = day.meals[x]; });
+  const er = etatRepas({ meals: m }, planJour(d), heuresDe(S.profile), h);
+  return !!(er && er.slots[s] && er.slots[s].etat === 'retard');
+};
+const heureDeSaisie = (d, s) => {
+  if (d !== TODAY || s === 'extra') return {};
+  const meals = (S.days[d] || {}).meals || {}, h = nowMin();
+  if (SLOTS.slice(SLOTS.indexOf(s) + 1).some(x => (meals[x] || []).length)) return {};          // noté après un repas plus tardif : son heure n'est pas connue, elle se complète à la main
+  return !(meals[s] || []).length && enRetardA(d, s, h) ? { h, tard: true } : { h };
+};
+const plusSaute = (day, s) => { if (!day.saute || !day.saute[s]) return; day.saute = Object.assign({}, day.saute); delete day.saute[s]; if (!Object.keys(day.saute).length) delete day.saute; };
+function suiteRepas(d) {
+  const er = etatDuJour(d), e = er && er.prochain ? er.slots[er.prochain] : null; if (!e) return '';
+  const quand = e.etat === 'attente' ? ' pas avant ' + hTexte(e.dispo) : ' vers ' + hTexte(e.vers);
+  if (er.decale || er.hors) return '. Journée décalée : ' + NOMS_REPAS[e.s] + quand + '.';          // la suite complète reste affichée dans la page
+  return e.etat === 'attente' ? '. ' + SLOTS_L[e.s] + ' :' + quand + '.' : '';
+}
+ACTIONS.sauter = el => { const d = el.dataset.d, s = el.dataset.s; if (mutate('days/' + d, day => { day.saute = Object.assign({}, day.saute); day.saute[s] = true; })) toast(SLOTS_L[s] + ' sauté'); };
+ACTIONS['sauter-non'] = el => { const d = el.dataset.d, s = el.dataset.s; mutate('days/' + d, day => plusSaute(day, s)); };
 
 /* Élément du journal : portion, retrait */
 ACTIONS.item = el => openSheet('item', { d: el.dataset.d, s: el.dataset.s, i: el.dataset.i });
@@ -2398,7 +2557,13 @@ SHEETS.item = () => {
     h += '<h3 style="margin-top:16px">Dans ton assiette</h3><div class="rows">' + src.ing.map(i => (estAjout(i) ? ligneIng('item-plus', 'p' + (n++), nomIng(i), true, qteIng(i, x), 'ajouté') : ligneIng('item-ing', i[0], F[i[0]].n, !src.sans.includes(i[0]), qtyText(i[0], i[1] * x)))).join('') + '</div>'
       + boutonPlus('item-ajout') + '<p class="hint" style="margin-top:8px">Décoche ce que tu n’as pas mangé, ajoute ce que tu as mis en plus : les calories et les protéines se recalculent.</p>';
   }
+  if (SHEET.s !== 'extra' && (typeof it.h === 'number' || SHEET.d === TODAY)) h += fld('item-h', 'Heure du repas', typeof it.h === 'number' ? hhmm(it.h) : '', { type: 'time', c: 'item-h' })
+    + '<p class="hint">Le délai avant le repas suivant part de cette heure. Corrige-la si tu notes ton repas après coup.</p>';
   return { t: it.n, h, f: '<button class="btn line" data-a="item-del">Retirer du journal</button><button class="btn" data-a="close">Terminé</button>' };
+};
+CHANGES['item-h'] = el => {
+  const { d, s, i } = SHEET, m = minDe(el.value), tard = m != null && d === TODAY && enRetardA(d, s, m);
+  mutate('days/' + d, day => { const l = (day.meals || {})[s] || [], q = l.find(v => v.id === i); if (!q) return; if (m == null) delete q.h; else q.h = m; if (l[0] === q) { if (tard) q.tard = true; else delete q.tard; } });
 };
 /* Réécrit un repas noté d'après ses ingrédients. */
 function majItem(d, s, i, ing, sans) {
@@ -2528,7 +2693,7 @@ INPUTS['ajout-g'] = el => {
 };
 function ajouterAuJournal(items, message) {
   const { d, s } = SHEET, a = Array.isArray(items) ? items : [items]; closeSheet(true);
-  if (mutate('days/' + d, day => { day.meals = day.meals || {}; const l = (day.meals[s] = day.meals[s] || []); for (const it of a) l.push(Object.assign({ id: newId(), x: 1 }, it)); })) toast(message || 'Ajouté au journal');
+  if (mutate('days/' + d, day => { day.meals = day.meals || {}; const l = (day.meals[s] = day.meals[s] || []); for (const it of a) l.push(Object.assign({ id: newId(), x: 1 }, heureDeSaisie(d, s), it)); plusSaute(day, s); })) toast((message || 'Ajouté au journal') + suiteRepas(d));
 }
 /* Compléter un plat : l'aliment choisi rejoint la recette du jour, celle des menus ou le repas déjà noté, puis on y revient. */
 function retourAuPlat(dest) { if (dest.vue === 'item') openSheet('item', { d: dest.d, s: dest.s, i: dest.i }); else openSheet('recette', { j: dest.j, s: dest.s, d: dest.d || null }); }
@@ -3405,6 +3570,7 @@ SHEETS.reglages = sh => {
   h += '<h3 style="margin-top:18px">Alimentation</h3><div class="f"><label for="r-prefs">Préférences et aliments à éviter</label><textarea class="in" id="r-prefs" data-c="reg">' + esc(p.prefs || '') + '</textarea><span class="hint">Le coach les respecte dans ses réponses.</span></div>'
     + '<div class="grid2">' + fld('r-eau', 'Eau par jour (L)', fv((p.eau || 2500) / 1000), { mode: 'decimal', c: 'reg' }) + fld('r-repos', 'Repos entre séries (s)', p.repos == null ? 90 : p.repos, { mode: 'numeric', c: 'reg' }) + '</div>'
     + '<label class="check"><input type="checkbox" id="r-crea" data-c="reg"' + (sv.crea ? ' checked' : '') + '><span>Suivre la créatine</span></label><label class="check"><input type="checkbox" id="r-whey" data-c="reg"' + (sv.whey ? ' checked' : '') + '><span>Suivre la whey</span></label>';
+  h += reglagesHeures(p);
   h += '<h3 style="margin-top:18px">Marges d’erreur des bilans</h3><div class="grid2">' + fld('r-m-mg', 'Masse grasse (± kg)', fv(M.mg), { mode: 'decimal', c: 'reg' }) + fld('r-m-mm', 'Masse musculaire (± kg)', fv(M.mm), { mode: 'decimal', c: 'reg' }) + '</div>';
   if (AUTONOME) h += reglagesAssistant() + reglagesRappels(sh);
   const exp = LS.get('fj1:export');
@@ -3414,6 +3580,17 @@ SHEETS.reglages = sh => {
   h += '<p class="hint" style="margin-top:22px">Rang S, version du ' + VERSION + '.</p>';
   return { t: 'Réglages', h };
 };
+
+/* Horaires des repas : heure habituelle et heure à ne pas dépasser, coucher, délai entre deux repas. */
+const limiteTxt = H => 'Dîner conseillé avant ' + hTexte(H.din.fin) + ', soit deux heures et demie avant ton coucher. Après un repas pris tard, les suivants se décalent sans dépasser cette heure. Un repas en retard se note quand même : ces horaires sont des repères.';
+function reglagesHeures(p) {
+  const H = heuresDe(p), t = (id, label, v) => fld(id, label, hhmm(v), { type: 'time', c: 'reg' });
+  let h = '<h3 style="margin-top:18px">Horaires des repas</h3><label class="check"><input type="checkbox" id="r-hon" data-c="reg"' + (H.on ? ' checked' : '') + '><span>Suivre des horaires de repas</span></label>';
+  for (const s of SLOTS.slice(0, -1)) h += '<div class="grid2">' + t('r-h-' + s, SLOTS_L[s], H[s].h) + t('r-f-' + s, 'Au plus tard', H[s].fin) + '</div>';
+  h += '<div class="grid2">' + t('r-h-din', SLOTS_L.din, H.din.h) + t('r-coucher', 'Coucher', H.coucher) + '</div>'
+    + sel('r-ecart', 'Délai entre deux repas', H.ecart, ECARTS.map(m => [m, dureeTexte(m).replace(/\u00a0/g, ' ')]), 'reg') + '<p class="hint" id="r-limite">' + esc(limiteTxt(H)) + '</p>';
+  return h;
+}
 
 /* Assistant sur le téléphone : la clé API personnelle */
 const nomModele = n => { const m = (LS.get('fj1:modeles') || {})[n]; return m && m.nom ? m.nom : API.secours[n][1]; };
@@ -3450,7 +3627,7 @@ let INSTALL = null;
 const estInstallee = () => !!(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
 ACTIONS.installer = async () => { if (!INSTALL) return; const e = INSTALL; INSTALL = null; try { await e.prompt(); } catch (err) { /* refusé */ } if (SHEET && SHEET.name === 'reglages') renderSheet(); };
 CHANGES.reg = el => {
-  const id = el.id, v = el.value; let relire = false;
+  const id = el.id, v = el.value; let relire = false, heures = false;
   const ok = mutate('profile', p => {
     if (id === 'r-prenom') p.prenom = v.trim().slice(0, 30);
     else if (id === 'r-sexe') { p.sexe = v; relire = true; }
@@ -3464,7 +3641,20 @@ CHANGES.reg = el => {
     else if (id === 'r-repos') { const n = num(v); if (n != null && n >= 0 && n <= 600) p.repos = Math.round(n); }
     else if (id === 'r-crea' || id === 'r-whey') { p.suivi = Object.assign({}, p.suivi); p.suivi[id.slice(2)] = el.checked; }
     else if (id === 'r-m-mg' || id === 'r-m-mm') { const n = num(v); if (n != null && n >= 0.1 && n <= 5) { p.marges = Object.assign({}, p.marges); p.marges[id.slice(4)] = n; } }
+    else if (id === 'r-hon' || id === 'r-ecart' || id === 'r-coucher' || id.startsWith('r-h-') || id.startsWith('r-f-')) {
+      const b = heuresBrutes(p), m = minDe(v), s = id.slice(4); heures = true;
+      if (id === 'r-hon') b.on = el.checked;
+      else if (id === 'r-ecart') b.ecart = +v;
+      else if (m != null) { if (id === 'r-coucher') b.coucher = m; else if (id.startsWith('r-h-')) b.h[s] = m; else b.fin[s] = m; }
+      p.heures = b; p.heures = heuresBrutes(p);                                           // remis d'aplomb : un « au plus tard » reste après l'heure habituelle
+    }
   }, { quiet: true });
+  if (ok && heures) {                                                                     // les champs reprennent les valeurs retenues, sans redessiner toute la feuille
+    const H = heuresDe(S.profile), poser = (i, m) => { const c = $('#' + i); if (c) c.value = hhmm(m); };
+    for (const s of SLOTS) { poser('r-h-' + s, H[s].h); if (s !== 'din') poser('r-f-' + s, H[s].fin); }
+    if (minDe(v) == null && el.type === 'time') el.value = hhmm(id === 'r-coucher' ? H.coucher : id.startsWith('r-h-') ? H[id.slice(4)].h : H[id.slice(4)].fin);
+    const l = $('#r-limite'); if (l) l.textContent = limiteTxt(H); scheduleRender();
+  }
   if (ok && relire) { TG = computeTargets(S.profile, S.body, TODAY); const c = $('#r-cibles'); if (c) c.textContent = ciblesTxt(TG); }
 };
 ACTIONS.export = async () => {
@@ -3506,6 +3696,7 @@ function nettoyerImport(r) {
     repos: nb(p0.repos, 0, 600) == null ? 90 : Math.round(nb(p0.repos, 0, 600)), depart: ISO.test(p0.depart || '') ? p0.depart : TODAY,
   };
   if (p0.marges && typeof p0.marges === 'object') for (const k of ['mg', 'mm']) { const v = nb(p0.marges[k], 0.1, 5); if (v != null) profile.marges[k] = v; }
+  if (p0.heures && typeof p0.heures === 'object') profile.heures = heuresBrutes({ heures: p0.heures });          // horaires des repas, remis d'aplomb
   if (ISO.test(p0.pause || '')) profile.pause = p0.pause;
   if (Array.isArray(p0.pauses)) profile.pauses = p0.pauses.filter(d => ISO.test(d || '')).slice(-10);
 
@@ -3534,6 +3725,7 @@ function nettoyerImport(r) {
     if (!it || typeof it !== 'object') return null; const k = nb(it.k, 0, 5000); if (k == null) return null;
     const o = { id: idOk(it.id), n: tx(it.n, 120) || 'Aliment', k: Math.round(k), p: nb(it.p, 0, 500) || 0, g: nb(it.g, 0, 1000) || 0, l: nb(it.l, 0, 500) || 0, x: nb(it.x, 0.1, 10) || 1 };
     if (aDe(MEAL, it.mid)) o.mid = it.mid; const w = nb(it.w, 0, 10); if (w) o.w = w;
+    const hr = typeof it.h === 'number' ? nb(it.h, 0, 1439) : null; if (hr != null) { o.h = Math.round(hr); if (it.tard === true) o.tard = true; }          // heure du repas, en minutes depuis minuit ; pris après son heure limite
     const ing = (Array.isArray(it.ing) ? it.ing : []).slice(0, 40).map(v => (Array.isArray(v) ? (aDe(F, v[0]) && nb(v[1], 0, 5000) ? (v[2] ? [v[0], nb(v[1], 0, 5000), 1] : [v[0], nb(v[1], 0, 5000)]) : null) : plusPropre([v])[0] || null)).filter(Boolean);
     if (ing.length) { o.ing = ing; const sans = alims(it.sans).filter(f => ing.some(v => Array.isArray(v) && !v[2] && v[0] === f)); if (sans.length && sans.length < ing.filter(v => Array.isArray(v) && !v[2]).length) o.sans = sans; }
     return o;
@@ -3544,6 +3736,7 @@ function nettoyerImport(r) {
     const day = { date: d, meals: {} };
     for (const s of SLOTS.concat(['extra'])) { const a = (Array.isArray(j.meals && j.meals[s]) ? j.meals[s] : []).slice(0, 40).map(item).filter(Boolean); if (a.length) day.meals[s] = a; }
     const eau = nb(j.eau, 0, 10000), ec = nb(j.ec, 1000, 8000); if (eau) day.eau = eau; if (eau && ec) day.ec = Math.round(ec); if (j.crea) day.crea = true; if (j.type === 'push' || j.type === 'pull' || j.type === 'repos') day.type = j.type;
+    if (j.saute && typeof j.saute === 'object') { const sa = {}; for (const s of SLOTS) if (j.saute[s] && !day.meals[s]) sa[s] = true; if (Object.keys(sa).length) day.saute = sa; }          // repas sautés
     if (j.ci && typeof j.ci === 'object') { const ci = {}; for (const k of ['f', 'e', 'r']) { const v = nb(j.ci[k], 1, 5); if (v) ci[k] = Math.round(v); } if (Object.keys(ci).length) day.ci = ci; }
     if (j.sans && typeof j.sans === 'object') { const sa = {}; for (const s of SLOTS) { const v = j.sans[s]; if (v && typeof v === 'object' && aDe(MEAL, v.id) && Array.isArray(v.f)) { sa[s] = { id: v.id, f: alims(v.f) }; const pl = plusPropre(v.plus); if (pl.length) sa[s].plus = pl; } } if (Object.keys(sa).length) day.sans = sa; }     // ingrédients retirés ce jour-là
     days[d] = day;
@@ -3603,7 +3796,11 @@ document.addEventListener('change', e => { const el = e.target.closest('[data-c]
 document.addEventListener('input', e => { const el = e.target.closest('[data-i]'); if (el && INPUTS[el.dataset.i]) INPUTS[el.dataset.i](el, e); });
 document.addEventListener('submit', e => { e.preventDefault(); const f = e.target; if (f.dataset.f && FORMS[f.dataset.f]) FORMS[f.dataset.f](f); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && SHEET) closeSheet(); });
-document.addEventListener('visibilitychange', () => { if (!document.hidden && isoOf(new Date()) !== TODAY) scheduleRender(); });
+document.addEventListener('visibilitychange', () => { doigt = false; if (!document.hidden && (isoOf(new Date()) !== TODAY || heureVue())) scheduleRender(); });
+document.addEventListener('pointerdown', () => { doigt = true; }, true);
+for (const ev of ['pointerup', 'pointercancel']) document.addEventListener(ev, () => { doigt = false; }, true);
+$('#scroll').addEventListener('scroll', () => { defile = Date.now(); }, { passive: true });
+setInterval(heureTic, 60000);
 
 /* ---------- Rappels (appli installée) ----------
    Une appli web fermée ne peut pas sonner seule : un envoi programmé sur GitHub la réveille aux heures prévues, sans rien lui dire.

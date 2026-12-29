@@ -5,6 +5,7 @@ Elle s'installe sur un téléphone Android depuis Chrome et fonctionne sans rés
 
 - Calories et protéines du jour, avec ce qu'il reste à manger après un écart
 - Menus de la semaine en mesures ménagères, liste de courses ; un ingrédient se retire d'un repas en le décochant, un autre s'y ajoute (une tranche de gouda, une cuillère de mayonnaise), pour un jour ou pour de bon, et les valeurs se recalculent
+- Horaires des repas : heure habituelle et heure à ne pas dépasser pour chaque repas, délai avant le suivant, dîner conseillé deux heures et demie avant le coucher ; après un repas pris tard, la suite de la journée se décale sans pousser le dîner trop loin ; un repas en retard reste notable, rien n'est bloqué
 - Journal alimentaire : repas prévus, recherche parmi près de 400 aliments et plats courants en portions simples, tes propres aliments créés une fois pour toutes (« Mes aliments »), calories saisies à la main, estimation d'après une photo
 - Séances Push et Pull : charges, séries, répétitions, historique, et une photo personnelle par exercice
 - Poids, tour de taille, bilans de composition corporelle, objectif daté
