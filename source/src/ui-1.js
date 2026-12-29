@@ -470,7 +470,7 @@ function meterRow(label, val, cible, unit, color) {
     + '<span class="meter" style="--c:' + color + ';--v:' + pct.toFixed(1) + '" role="img" aria-label="' + label + ' : ' + nf(Math.round(val)) + ' sur ' + nf(cible) + ' ' + unit + '"><i></i></span></div>';
 }
 function typeOf(d) { const dd = S.days[d]; return (dd && dd.type) || (S.profile.jours || {})[jourKey(d)] || 'repos'; }
-function planJour(d) { const t = typeOf(d); return appliquerAj(buildDay(S.plan, jourKey(d), t, t === 'repos' ? TG.repos : TG.sport), (S.days[d] || {}).aj); }
+function planJour(d) { const t = typeOf(d), day = S.days[d] || {}; return appliquerAj(buildDay(S.plan, jourKey(d), t, t === 'repos' ? TG.repos : TG.sport, day.sans), day.aj); }
 function brouillon() { return Object.values(S.workouts).find(w => w && !w.done) || null; }
 
 /* Résumé des apports : énergie restante, répartition, puis une jauge par macronutriment. */
@@ -851,7 +851,7 @@ VIEWS.accueil = () => {
   h += '<section class="sec"><div class="sec-h"><h2>À suivre</h2><button class="link" data-a="go" data-tab="repas" data-sub="journal">Ouvrir le journal</button></div><div class="rows">';
   if (prochain && pj.slots[prochain]) {
     const sl = pj.slots[prochain];
-    h += '<div class="plan"><button class="plan-n" data-a="recette" data-j="' + jourKey(d) + '" data-s="' + prochain + '" data-d="' + d + '"><span class="sub">' + SLOTS_L[prochain] + ' prévu' + (sl.aj ? ', portions adaptées' : '') + '</span><span class="row-t">' + esc(sl.meal.n) + '</span><span class="sub num">' + nf(Math.round(sl.tot.k)) + ' kcal, ' + nf(Math.round(sl.tot.p)) + ' g de protéines</span></button><button class="btn sm" data-a="mange" data-d="' + d + '" data-s="' + prochain + '">Mangé</button></div>'
+    h += '<div class="plan"><button class="plan-n" data-a="recette" data-j="' + jourKey(d) + '" data-s="' + prochain + '" data-d="' + d + '"><span class="sub">' + SLOTS_L[prochain] + ' prévu' + (sl.aj ? ', portions adaptées' : '') + (sl.sans.length ? ', sans ' + esc(nomsSans(sl.sans)) : '') + '</span><span class="row-t">' + esc(sl.meal.n) + '</span><span class="sub num">' + nf(Math.round(sl.tot.k)) + ' kcal, ' + nf(Math.round(sl.tot.p)) + ' g de protéines</span></button><button class="btn sm" data-a="mange" data-d="' + d + '" data-s="' + prochain + '">Mangé</button></div>'
       + '<div class="plan"><div class="row-m"><span class="sub">Tu as mangé autre chose ? Photo, étiquette ou calories.</span></div><button class="btn sm line" data-a="ajout" data-d="' + d + '" data-s="' + prochain + '">' + ic(aiImg() ? 'camera' : 'pencil', 's') + 'Noter un écart</button></div>';
   } else h += '<div class="row"><div class="row-m"><span class="row-t">Les quatre repas du jour sont notés</span><span class="sub">Ajoute un extra depuis le journal si besoin.</span></div></div>';
   const br = brouillon(), faite = Object.values(S.workouts).some(w => w.done && w.date === d);

@@ -774,7 +774,16 @@ function nettoyerImport(r) {
     workouts[id] = x;
   }
 
-  const item = it => { if (!it || typeof it !== 'object') return null; const k = nb(it.k, 0, 5000); if (k == null) return null; const o = { id: idOk(it.id), n: tx(it.n, 120) || 'Aliment', k: Math.round(k), p: nb(it.p, 0, 500) || 0, g: nb(it.g, 0, 1000) || 0, l: nb(it.l, 0, 500) || 0, x: nb(it.x, 0.1, 10) || 1 }; if (typeof it.mid === 'string' && Object.prototype.hasOwnProperty.call(MEAL, it.mid)) o.mid = it.mid; const w = nb(it.w, 0, 10); if (w) o.w = w; return o; };
+  const aDe = (o, k) => typeof k === 'string' && Object.prototype.hasOwnProperty.call(o, k);
+  const alims = a => (Array.isArray(a) ? a : []).filter(f => aDe(F, f)).slice(0, 30);                       // aliments connus, pour les ingrédients retirés
+  const item = it => {
+    if (!it || typeof it !== 'object') return null; const k = nb(it.k, 0, 5000); if (k == null) return null;
+    const o = { id: idOk(it.id), n: tx(it.n, 120) || 'Aliment', k: Math.round(k), p: nb(it.p, 0, 500) || 0, g: nb(it.g, 0, 1000) || 0, l: nb(it.l, 0, 500) || 0, x: nb(it.x, 0.1, 10) || 1 };
+    if (aDe(MEAL, it.mid)) o.mid = it.mid; const w = nb(it.w, 0, 10); if (w) o.w = w;
+    const ing = (Array.isArray(it.ing) ? it.ing : []).slice(0, 30).map(v => (Array.isArray(v) && aDe(F, v[0]) && nb(v[1], 0, 5000) ? [v[0], nb(v[1], 0, 5000)] : null)).filter(Boolean);
+    if (ing.length) { o.ing = ing; const sans = alims(it.sans).filter(f => ing.some(v => v[0] === f)); if (sans.length && sans.length < ing.length) o.sans = sans; }
+    return o;
+  };
   const days = {}, j0 = (r.journal && typeof r.journal === 'object' ? r.journal : {});
   for (const d of Object.keys(j0).slice(0, 5000)) {
     const j = j0[d]; if (!ISO.test(d) || !j || typeof j !== 'object') continue;
@@ -782,11 +791,13 @@ function nettoyerImport(r) {
     for (const s of SLOTS.concat(['extra'])) { const a = (Array.isArray(j.meals && j.meals[s]) ? j.meals[s] : []).slice(0, 40).map(item).filter(Boolean); if (a.length) day.meals[s] = a; }
     const eau = nb(j.eau, 0, 10000), ec = nb(j.ec, 1000, 8000); if (eau) day.eau = eau; if (eau && ec) day.ec = Math.round(ec); if (j.crea) day.crea = true; if (j.type === 'push' || j.type === 'pull' || j.type === 'repos') day.type = j.type;
     if (j.ci && typeof j.ci === 'object') { const ci = {}; for (const k of ['f', 'e', 'r']) { const v = nb(j.ci[k], 1, 5); if (v) ci[k] = Math.round(v); } if (Object.keys(ci).length) day.ci = ci; }
+    if (j.sans && typeof j.sans === 'object') { const sa = {}; for (const s of SLOTS) { const v = j.sans[s]; if (v && typeof v === 'object' && aDe(MEAL, v.id) && Array.isArray(v.f)) sa[s] = { id: v.id, f: alims(v.f) }; } if (Object.keys(sa).length) day.sans = sa; }     // ingrédients retirés ce jour-là
     days[d] = day;
   }
 
   const plan = { v: 1 }, m0 = (r.menus && typeof r.menus === 'object' ? r.menus : {});
   if (m0.sem && typeof m0.sem === 'object') { const sem = {}; for (const j of JOURS) { const dj = m0.sem[j]; if (!dj || typeof dj !== 'object') continue; const o = {}; for (const c of ['pdj', 'dej', 'col', 'cols', 'din']) if (typeof dj[c] === 'string' && Object.prototype.hasOwnProperty.call(MEAL, dj[c])) o[c] = dj[c]; if (Object.keys(o).length) sem[j] = o; } if (Object.keys(sem).length) plan.sem = sem; }
+  if (m0.sans && typeof m0.sans === 'object') { const sa = {}; for (const id of Object.keys(m0.sans).slice(0, 200)) if (aDe(MEAL, id)) { const f = alims(m0.sans[id]); if (f.length) sa[id] = f; } if (Object.keys(sa).length) plan.sans = sa; }          // ta version des plats
   if (m0.shop && typeof m0.shop === 'object') {
     plan.shop = { ck: {}, extra: [] };
     for (const k of Object.keys(m0.shop.ck || {}).slice(0, 400)) if (k.length <= 60 && !/^(__proto__|constructor|prototype)$/.test(k) && m0.shop.ck[k]) plan.shop.ck[k] = true;

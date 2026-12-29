@@ -96,18 +96,64 @@ al('haricotsv', 'Haricots verts surgelés', 'su', 30, 2, 4, 0.2, 'poignée', 'po
 al('epinards', 'Épinards surgelés', 'su', 23, 2.9, 1.5, 0.4, 'poignée', 'poignées', 100, 'f', { sg: 1 });
 al('wok', 'Légumes pour wok surgelés', 'su', 35, 2, 5, 0.4, 'poignée', 'poignées', 100, 'f', { sg: 1 });
 
-/* Hors plan : estimations rapides pour le journal, par portion. [nom, kcal, protéines, glucides, lipides] */
-const HORS = [
-  ['Baguette (un quart)', 165, 5.5, 33, 0.8], ['Croissant', 250, 5, 27, 13], ['Pain au chocolat', 290, 5.5, 32, 15],
-  ['Gaufre de Liège', 400, 5.5, 50, 19], ['Frites (petit cornet)', 450, 5, 57, 22], ['Mayonnaise (1 c. à soupe)', 100, 0.2, 0.3, 11],
-  ['Pizza (une demie)', 500, 22, 62, 18], ['Burger de fast-food', 520, 27, 42, 26], ['Dürüm au poulet', 750, 40, 75, 30],
-  ['Pâtes carbonara (assiette)', 750, 28, 85, 32], ['Lasagnes (portion)', 520, 28, 45, 24], ['Sandwich garni (demi-baguette)', 480, 22, 55, 18],
-  ['Bière pils (25 cl)', 105, 1, 8, 0], ['Bière spéciale (33 cl)', 230, 2, 15, 0], ['Vin (un verre)', 90, 0.1, 1, 0],
-  ['Soda (33 cl)', 140, 0, 35, 0], ['Jus d’orange (20 cl)', 90, 1.4, 20, 0.2], ['Chips (une poignée)', 160, 2, 15, 10],
-  ['Glace (2 boules)', 200, 3.5, 24, 10], ['Chocolat au lait (2 carrés)', 108, 1.5, 11.5, 6.2], ['Biscuits (2 pièces)', 120, 1.5, 17, 5],
-  ['Fromage (une portion)', 110, 7.5, 0, 9], ['Yaourt aux fruits', 115, 4, 17, 3], ['Barre protéinée', 200, 20, 18, 6],
-  ['Cacahuètes salées (une poignée)', 180, 7.5, 3, 15], ['Compote sans sucre ajouté', 55, 0.3, 12, 0.2],
-];
+/* ---------- Recherche d'un aliment ----------
+   Sans accents ni majuscules, « oe » pour « œ », pluriels confondus, mots dans n'importe quel ordre, petits mots ignorés,
+   et une faute de frappe tolérée sur les mots d'au moins cinq lettres. */
+const VIDES = new Set(['a', 'au', 'aux', 'd', 'de', 'des', 'du', 'en', 'et', 'l', 'la', 'le', 'les', 'un', 'une']);
+const platTexte = s => String(s || '').toLowerCase().replace(/œ/g, 'oe').replace(/æ/g, 'ae').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9%]+/g, ' ').trim();
+const racineMot = w => (w.length > 3 ? w.replace(/[sx]$/, '') : w);
+function motsCles(texte, tous) { return platTexte(texte).split(' ').filter(w => w && (tous || !VIDES.has(w))).map(racineMot); }
+function fautes(a, b) {                                    // nombre de lettres à changer, ajouter ou enlever pour passer de a à b
+  let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i];
+    for (let j = 1; j <= b.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    prev = cur;
+  }
+  return prev[b.length];
+}
+/* Une faute admise à partir de cinq lettres, deux à partir de sept ; le mot cherché peut n'être que le début du mot trouvé. */
+function presque(w, m) {
+  const max = m.length >= 7 ? 2 : m.length >= 5 ? 1 : 0; if (!max || w[0] !== m[0]) return false;
+  return [w, w.slice(0, m.length), w.slice(0, m.length + 1)].some(x => Math.abs(x.length - m.length) <= max && fautes(x, m) <= max);
+}
+/* Note d'un libellé pour les mots cherchés : 0 si l'un d'eux ne s'y retrouve pas ; plus c'est haut, mieux ça colle. */
+function noteRecherche(mots, nom, alias) {
+  const n = motsCles(nom, true), a = alias ? motsCles(alias, true) : [];
+  let note = 0;
+  for (const m of mots) {
+    let s = 0;
+    n.forEach((w, i) => {
+      const v = w === m ? (i === 0 ? 100 : 80) : w.startsWith(m) ? (i === 0 ? 72 : 56) : presque(w, m) ? 22 : 0;      // pas de recherche au milieu des mots : « oeuf » ne doit pas ramener le bœuf
+      if (v > s) s = v;
+    });
+    if (s < 50) for (const w of a) { const v = w === m ? 50 : w.startsWith(m) ? 40 : 0; if (v > s) s = v; }
+    if (!s) return 0;
+    note += s;
+  }
+  return note / mots.length - Math.min(12, n.length);        // à égalité, le libellé le plus court passe devant
+}
+
+/* Aliments et plats du quotidien (src/aliments.js, d'après la table Ciqual de l'Anses) : ils rejoignent la même table, marqués b.
+   Ils servent au journal ; les recettes et les courses n'utilisent que les aliments ci-dessus, qui gardent la priorité à nom égal. */
+if (typeof BASE !== 'undefined') {
+  const cle = n => motsCles(n, true).join(' '), quotidien = new Set(BASE.map(b => cle(b[1])));
+  for (const id of Object.keys(F)) if (quotidien.has(cle(F[id].n))) F[id].dbl = 1;      // même aliment des deux côtés : le journal montre celui du quotidien
+  for (const b of BASE) {
+    const o = b[9], f = { id: b[0], n: b[1], r: null, k: b[2], p: b[3], g: b[4], l: b[5], u1: b[6], uN: b[7], ug: b[8], m: o.includes('c') ? 'c' : o.includes('f') ? 'f' : 'n', b: 1, al: b[10] || '' };
+    if (o.includes('d')) f.half = 1; if (o.includes('s')) f.sg = 1; if (o.includes('l')) f.liq = 1; if (b[11]) f.est = 1;
+    F[f.id] = f;
+  }
+}
+/* Aliments correspondant à une recherche, du meilleur au moins bon. */
+function chercherAliments(q, max) {
+  const mots = motsCles(q); if (!mots.length) return [];
+  const out = [];
+  for (const id of Object.keys(F)) { const f = F[id]; if (f.dbl) continue; const s = noteRecherche(mots, f.n, f.al); if (s > 0) out.push([s + (f.b ? 1.5 : 0), f]); }
+  out.sort((x, y) => y[0] - x[0] || x[1].n.localeCompare(y[1].n, 'fr'));
+  const net = out.filter(x => x[0] >= 40);                    // dès qu'un libellé colle vraiment, les « à une faute près » ne s'affichent plus
+  return (net.length ? net : out).slice(0, max || 30).map(x => x[1]);
+}
 
 /* =====================================================================
    2. Repas
@@ -342,9 +388,31 @@ function idsDuJour(plan, jour, type) {
   return { pdj: d.pdj, dej: d.dej, col: type && type !== 'repos' ? d.cols : d.col, din: d.din };
 }
 
+/* Ingrédients retirés d'un repas.
+   plan.sans[repas] = [aliments] : ta version habituelle du plat, chaque fois qu'il revient.
+   sansJour[créneau] = { id: repas, f: [aliments] } : pour un jour précis ; elle prime, même vide (« aujourd'hui, la recette complète »),
+   tant que le repas prévu à ce créneau n'a pas changé. Un plat garde toujours au moins un ingrédient. */
+function sansDe(plan, m, s, sansJour) {
+  const j = sansJour && sansJour[s], tous = m.ing.map(x => x[0]);
+  const propre = a => (Array.isArray(a) ? tous.filter(f => a.includes(f)) : []);
+  const hab = propre(plan && plan.sans && plan.sans[m.id]), parJour = !!(j && j.id === m.id && Array.isArray(j.f));
+  let f = parJour ? propre(j.f) : hab;
+  if (f.length >= tous.length) f = [];
+  return { f, hab: hab.length >= tous.length ? [] : hab, jour: parJour };
+}
+/* Valeurs d'un repas noté au journal, d'après ses ingrédients [[aliment, grammes]] moins ceux qui ont été retirés. */
+function macrosItem(ing, sans) { const s = sans || []; return macros((ing || []).filter(i => F[i[0]] && !s.includes(i[0]))); }
+/* « jambon blanc dégraissé et tomates » : pour dire ce qui a été retiré. */
+function nomsSans(sans) {
+  const a = (sans || []).filter(f => F[f]).map(f => F[f].n.charAt(0).toLowerCase() + F[f].n.slice(1));
+  return a.length > 1 ? a.slice(0, -1).join(', ') + ' et ' + a[a.length - 1] : a.join('');
+}
+
 /* Construit les 4 repas d'un jour. Les féculents marqués s'ajustent par crans ménagers
-   (¼ de verre, une tranche, une demi-pomme de terre) pour approcher la cible en kcal. */
-function buildDay(plan, jour, type, cible) {
+   (¼ de verre, une tranche, une demi-pomme de terre) pour approcher la cible en kcal.
+   Ils sont calculés sur la recette complète : retirer un ingrédient ne fait donc pas grossir une autre portion,
+   l'énergie du repas baisse, simplement. */
+function buildDay(plan, jour, type, cible, sansJour) {
   const ids = idsDuJour(plan, jour, type), slots = {}, leviers = [];
   let fixe = 0;
   for (const s of SLOTS) {
@@ -375,7 +443,13 @@ function buildDay(plan, jour, type, cible) {
     }
   }
   const tot = { k: 0, p: 0, g: 0, l: 0 };
-  for (const s of SLOTS) { if (!slots[s]) continue; const t = macros(slots[s].ing); slots[s].tot = t; for (const x in tot) tot[x] += t[x]; }
+  for (const s of SLOTS) {
+    const sl = slots[s]; if (!sl) continue;
+    const r = sansDe(plan, sl.meal, s, sansJour);
+    sl.tous = sl.ing; for (const i of sl.tous) i.off = r.f.includes(i.f);                 // tous : la recette entière, dans l'ordre ; ing : ce qui se mange
+    sl.ing = sl.tous.filter(i => !i.off); sl.sans = r.f; sl.hab = r.hab; sl.sansJour = r.jour;
+    const t = macros(sl.ing); sl.tot = t; for (const x in tot) tot[x] += t[x];
+  }
   return { jour, type: type || 'repos', slots, tot, cible };
 }
 
@@ -896,4 +970,4 @@ function serieSport(w, today) {
   return { n, fin, auj, enJeu: !auj && n > 0, record, faites: Math.min(e[1] || 0, prevues), prevues, reste: Math.max(0, prevues - (e[1] || 0)), cran: cranSerie(n, PALIERS_SPORT), palier: PALIERS_SPORT.find(p => p > n) || null, dern };
 }
 
-if (typeof module !== 'undefined') module.exports = { serieEau, registreEau, serieSport, cranSerie, PALIERS_EAU, PALIERS_SPORT, F, MEALS, MEAL, SEMAINE, JOURS, SLOTS, HORS, qtyText, achatText, macros, macrosRepas, buildDay, alternatives, nouvelleSemaine, courses, computeTargets, cibleJour, tendance, lissage, comparer, totalJour, statsJournal, resumeSeance, forceExo, histoExo, dernierExo, tendancePerf, analyse, appliquerAdj, peutBaisser, fracText, addDays, jourKey, mondayOf, dayNum, nf, sgn, isoOf, dateOf, planObjectif, poidsPlan, resteDuJour, appliquerAj, rangEtat, ptsSemaine, jourNote, RANGS, crans };
+if (typeof module !== 'undefined') module.exports = { serieEau, registreEau, serieSport, cranSerie, PALIERS_EAU, PALIERS_SPORT, F, MEALS, MEAL, SEMAINE, JOURS, SLOTS, platTexte, motsCles, noteRecherche, chercherAliments, qtyText, achatText, macros, macrosRepas, macrosItem, nomsSans, sansDe, buildDay, alternatives, nouvelleSemaine, courses, computeTargets, cibleJour, tendance, lissage, comparer, totalJour, statsJournal, resumeSeance, forceExo, histoExo, dernierExo, tendancePerf, analyse, appliquerAdj, peutBaisser, fracText, addDays, jourKey, mondayOf, dayNum, nf, sgn, isoOf, dateOf, planObjectif, poidsPlan, resteDuJour, appliquerAj, rangEtat, ptsSemaine, jourNote, RANGS, crans };
