@@ -140,8 +140,8 @@ if (typeof BASE !== 'undefined') {
   const cle = n => motsCles(n, true).join(' '), quotidien = new Set(BASE.map(b => cle(b[1])));
   for (const id of Object.keys(F)) if (quotidien.has(cle(F[id].n))) F[id].dbl = 1;      // même aliment des deux côtés : le journal montre celui du quotidien
   for (const b of BASE) {
-    const o = b[9], f = { id: b[0], n: b[1], r: null, k: b[2], p: b[3], g: b[4], l: b[5], u1: b[6], uN: b[7], ug: b[8], m: o.includes('c') ? 'c' : o.includes('f') ? 'f' : 'n', b: 1, al: b[10] || '' };
-    if (o.includes('d')) f.half = 1; if (o.includes('s')) f.sg = 1; if (o.includes('l')) f.liq = 1; if (b[11]) f.est = 1;
+    const o = b[9], f = { id: b[0], n: b[1], r: b[10], k: b[2], p: b[3], g: b[4], l: b[5], u1: b[6], uN: b[7], ug: b[8], m: o.includes('c') ? 'c' : o.includes('f') ? 'f' : 'n', b: 1, al: b[11] || '' };
+    if (o.includes('d')) f.half = 1; if (o.includes('s')) f.sg = 1; if (o.includes('l')) f.liq = 1; if (b[12]) f.est = 1;
     F[f.id] = f;
   }
 }
@@ -375,7 +375,10 @@ function cranProche(id, q, lo, hi) {
 
 function macros(ings) {
   const t = { k: 0, p: 0, g: 0, l: 0 };
-  for (const i of ings) { const f = F[i.f || i[0]], q = (i.q != null ? i.q : i[1]) / 100; t.k += f.k * q; t.p += f.p * q; t.g += f.g * q; t.l += f.l * q; }
+  for (const i of ings) {
+    if (i.v) { const x = i.x || 1; t.k += i.v.k * x; t.p += i.v.p * x; t.g += i.v.g * x; t.l += i.v.l * x; continue; }      // aliment à soi : valeurs par portion, x portions
+    const f = F[i.f || i[0]], q = (i.q != null ? i.q : i[1]) / 100; t.k += f.k * q; t.p += f.p * q; t.g += f.g * q; t.l += f.l * q;
+  }
   return t;
 }
 function macrosRepas(id) { return macros(MEAL[id].ing); }
@@ -392,16 +395,50 @@ function idsDuJour(plan, jour, type) {
    plan.sans[repas] = [aliments] : ta version habituelle du plat, chaque fois qu'il revient.
    sansJour[créneau] = { id: repas, f: [aliments] } : pour un jour précis ; elle prime, même vide (« aujourd'hui, la recette complète »),
    tant que le repas prévu à ce créneau n'a pas changé. Un plat garde toujours au moins un ingrédient. */
+/* Ingrédients ajoutés à un repas, au plus huit. Un ajout : [aliment, grammes] pour un aliment de la table, ou, pour un aliment à soi,
+   une copie de sa fiche { n, k, p, g, l, u, x } (valeurs par portion, x portions) : elle ne dépend plus de « Mes aliments ».
+   plan.plus[repas] : ajouts habituels ; sansJour[créneau].plus : ceux d'un jour précis. */
+const MAX_PLUS = 8;
+function plusPropre(a) {
+  const out = [], nb = (v, lo, hi) => (typeof v === 'number' && isFinite(v) && v >= lo && v <= hi ? v : null);
+  for (const e of Array.isArray(a) ? a : []) {
+    if (out.length >= MAX_PLUS) break;
+    if (Array.isArray(e)) { if (typeof e[0] === 'string' && F[e[0]] && nb(e[1], 0.5, 3000) != null) out.push([e[0], e[1]]); }
+    else if (e && typeof e === 'object' && typeof e.n === 'string' && e.n.trim() && nb(e.k, 0, 5000) != null)
+      out.push({ n: e.n.trim().slice(0, 80), k: e.k, p: nb(e.p, 0, 500) || 0, g: nb(e.g, 0, 1000) || 0, l: nb(e.l, 0, 500) || 0, u: typeof e.u === 'string' ? e.u.slice(0, 30) : '', x: nb(e.x, 0.1, 10) || 1 });
+  }
+  return out;
+}
 function sansDe(plan, m, s, sansJour) {
   const j = sansJour && sansJour[s], tous = m.ing.map(x => x[0]);
   const propre = a => (Array.isArray(a) ? tous.filter(f => a.includes(f)) : []);
   const hab = propre(plan && plan.sans && plan.sans[m.id]), parJour = !!(j && j.id === m.id && Array.isArray(j.f));
   let f = parJour ? propre(j.f) : hab;
   if (f.length >= tous.length) f = [];
-  return { f, hab: hab.length >= tous.length ? [] : hab, jour: parJour };
+  const habPlus = plusPropre(plan && plan.plus && plan.plus[m.id]);
+  return { f, hab: hab.length >= tous.length ? [] : hab, jour: parJour, plus: parJour ? plusPropre(j.plus) : habPlus, habPlus };
 }
-/* Valeurs d'un repas noté au journal, d'après ses ingrédients [[aliment, grammes]] moins ceux qui ont été retirés. */
-function macrosItem(ing, sans) { const s = sans || []; return macros((ing || []).filter(i => F[i[0]] && !s.includes(i[0]))); }
+/* Valeurs d'un repas noté au journal, d'après ses ingrédients : [aliment, grammes] pour ceux de la recette (moins ceux qui ont été
+   retirés), [aliment, grammes, 1] pour un ajout, ou la fiche d'un aliment à soi. */
+function macrosItem(ing, sans) {
+  const s = sans || [];
+  return macros((ing || []).map(i => (Array.isArray(i) ? (F[i[0]] && (i[2] || !s.includes(i[0])) ? i : null) : i && typeof i === 'object' && typeof i.k === 'number' ? { v: i, x: i.x } : null)).filter(Boolean));
+}
+/* Nom et quantité d'un ingrédient, qu'il vienne de la table ou d'une fiche à soi. */
+function nomIng(i) { const v = i.v || (!Array.isArray(i) && !i.f ? i : null); return v ? v.n : F[i.f || i[0]].n; }
+function qteIng(i, mult) {
+  const v = i.v || (!Array.isArray(i) && !i.f ? i : null), m = mult || 1;
+  if (!v) return qtyText(i.f || i[0], (i.q != null ? i.q : i[1]) * m);
+  const x = (i.x || v.x || 1) * m, fr = fracText(x, 0.02), n = fr ? fr.t : nf(x, 1);
+  return v.u ? (x === 1 ? v.u : n + ' × ' + v.u) : n + (x >= 2 ? ' portions' : ' portion');
+}
+/* « gouda et mayonnaise » : pour dire ce qui a été ajouté. */
+function nomsPlus(liste) {
+  const a = (liste || []).filter(i => (Array.isArray(i) ? i[2] && F[i[0]] : i && (i.plus || (!i.f && i.n)))).map(i => { const n = nomIng(i); return i.v || (!Array.isArray(i) && !i.f) ? n : n.charAt(0).toLowerCase() + n.slice(1); });
+  return a.length > 1 ? a.slice(0, -1).join(', ') + ' et ' + a[a.length - 1] : a.join('');
+}
+/* « sans jambon et tomates, avec gouda » */
+function versionTexte(sans, plus) { const s = nomsSans(sans), p = nomsPlus(plus); return (s ? 'sans ' + s : '') + (s && p ? ', ' : '') + (p ? 'avec ' + p : ''); }
 /* « jambon blanc dégraissé et tomates » : pour dire ce qui a été retiré. */
 function nomsSans(sans) {
   const a = (sans || []).filter(f => F[f]).map(f => F[f].n.charAt(0).toLowerCase() + F[f].n.slice(1));
@@ -446,8 +483,9 @@ function buildDay(plan, jour, type, cible, sansJour) {
   for (const s of SLOTS) {
     const sl = slots[s]; if (!sl) continue;
     const r = sansDe(plan, sl.meal, s, sansJour);
-    sl.tous = sl.ing; for (const i of sl.tous) i.off = r.f.includes(i.f);                 // tous : la recette entière, dans l'ordre ; ing : ce qui se mange
-    sl.ing = sl.tous.filter(i => !i.off); sl.sans = r.f; sl.hab = r.hab; sl.sansJour = r.jour;
+    sl.tous = sl.ing; for (const i of sl.tous) i.off = r.f.includes(i.f);                 // tous : la recette entière, dans l'ordre, puis les ajouts ; ing : ce qui se mange
+    for (const e of r.plus) sl.tous.push(Array.isArray(e) ? { f: e[0], q: e[1], base: e[1], lv: false, plus: true } : { f: null, v: e, x: e.x, q: 0, base: 0, lv: false, plus: true });
+    sl.ing = sl.tous.filter(i => !i.off); sl.sans = r.f; sl.hab = r.hab; sl.plus = r.plus; sl.habPlus = r.habPlus; sl.sansJour = r.jour;
     const t = macros(sl.ing); sl.tot = t; for (const x in tot) tot[x] += t[x];
   }
   return { jour, type: type || 'repos', slots, tot, cible };
@@ -485,15 +523,15 @@ function nouvelleSemaine(rnd) {
    5. Liste de courses
    ===================================================================== */
 function achatText(id, q) {
-  const f = F[id];
+  const f = F[id], arr = v => (f.b && v < 100 ? Math.ceil(v / 5) * 5 : Math.ceil(v / 50) * 50);            // un ajout pèse souvent peu : arrondi à 5 g sous 100 g
   if (f.pl) { const n = Math.max(1, Math.ceil(q / f.ug)); return n + ' ' + (n >= 2 ? f.uN : f.u1); }
   if (f.pk) { const n = Math.max(1, Math.ceil(q / f.pk[0] - 0.05)); return n + ' ' + (n >= 2 ? f.pk[2] : f.pk[1]); }
-  if (f.liq) return clText(Math.ceil(q / 50) * 50);
+  if (f.liq) return clText(arr(q));
   if (f.m === 'n') {
     const n = Math.max(1, Math.ceil(q / f.ug - 0.05));
-    return n + (f.u1 ? ' ' + (n >= 2 ? f.uN : f.u1) : '') + (f.sg ? ' (environ ' + grText(Math.ceil(q / 50) * 50) + ')' : '');
+    return n + (f.u1 ? ' ' + (n >= 2 ? f.uN : f.u1) : '') + (f.sg ? ' (environ ' + grText(arr(q)) + ')' : '');
   }
-  return 'environ ' + grText(Math.ceil(q / 50) * 50);
+  return 'environ ' + grText(arr(q));
 }
 
 function courses(plan, profile, T) {
@@ -505,13 +543,13 @@ function courses(plan, profile, T) {
     for (const s of SLOTS) {
       const sl = jour.slots[s]; if (!sl) continue;
       const mult = s === 'din' ? fam : 1;
-      for (const i of sl.ing) sommes[i.f] = (sommes[i.f] || 0) + i.q * mult;
+      for (const i of sl.ing) if (i.f) sommes[i.f] = (sommes[i.f] || 0) + i.q * mult;          // un aliment à soi, ajouté à un plat, n'a ni poids ni rayon : il reste hors de la liste
       for (const x of sl.meal.st) placard.add(x);
     }
   }
   const rayons = RAYONS.map(r => ({ id: r[0], nom: r[1], items: [] }));
   const par = {}; rayons.forEach(r => { par[r.id] = r; });
-  for (const id of Object.keys(sommes)) { const f = F[id]; par[f.pl ? 'pl' : f.r].items.push({ id, n: f.n, q: achatText(id, sommes[id]), g: sommes[id] }); }
+  for (const id of Object.keys(sommes)) { const f = F[id]; (par[f.pl ? 'pl' : f.r] || par.ep).items.push({ id, n: f.n, q: achatText(id, sommes[id]), g: sommes[id] }); }
   for (const x of [...placard].sort()) par.pl.items.push({ id: 'st:' + x, n: x.charAt(0).toUpperCase() + x.slice(1), q: '' });
   rayons.forEach(r => r.items.sort((a, b) => a.n.localeCompare(b.n, 'fr')));
   return rayons.filter(r => r.items.length);
@@ -970,4 +1008,4 @@ function serieSport(w, today) {
   return { n, fin, auj, enJeu: !auj && n > 0, record, faites: Math.min(e[1] || 0, prevues), prevues, reste: Math.max(0, prevues - (e[1] || 0)), cran: cranSerie(n, PALIERS_SPORT), palier: PALIERS_SPORT.find(p => p > n) || null, dern };
 }
 
-if (typeof module !== 'undefined') module.exports = { serieEau, registreEau, serieSport, cranSerie, PALIERS_EAU, PALIERS_SPORT, F, MEALS, MEAL, SEMAINE, JOURS, SLOTS, platTexte, motsCles, noteRecherche, chercherAliments, qtyText, achatText, macros, macrosRepas, macrosItem, nomsSans, sansDe, buildDay, alternatives, nouvelleSemaine, courses, computeTargets, cibleJour, tendance, lissage, comparer, totalJour, statsJournal, resumeSeance, forceExo, histoExo, dernierExo, tendancePerf, analyse, appliquerAdj, peutBaisser, fracText, addDays, jourKey, mondayOf, dayNum, nf, sgn, isoOf, dateOf, planObjectif, poidsPlan, resteDuJour, appliquerAj, rangEtat, ptsSemaine, jourNote, RANGS, crans };
+if (typeof module !== 'undefined') module.exports = { RAYONS, serieEau, registreEau, serieSport, cranSerie, PALIERS_EAU, PALIERS_SPORT, F, MEALS, MEAL, SEMAINE, JOURS, SLOTS, platTexte, motsCles, noteRecherche, chercherAliments, qtyText, achatText, macros, macrosRepas, macrosItem, nomsSans, nomsPlus, versionTexte, nomIng, qteIng, plusPropre, sansDe, buildDay, alternatives, nouvelleSemaine, courses, computeTargets, cibleJour, tendance, lissage, comparer, totalJour, statsJournal, resumeSeance, forceExo, histoExo, dernierExo, tendancePerf, analyse, appliquerAdj, peutBaisser, fracText, addDays, jourKey, mondayOf, dayNum, nf, sgn, isoOf, dateOf, planObjectif, poidsPlan, resteDuJour, appliquerAj, rangEtat, ptsSemaine, jourNote, RANGS, crans };
