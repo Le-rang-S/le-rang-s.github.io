@@ -718,14 +718,115 @@ function statsJournal(days, today, n) {
    Règles : on ne touche qu'aux féculents marqués (un féculent peut être laissé de côté pour un repas), jamais aux protéines
    ni aux légumes, aucun repas n'est supprimé, et l'allègement s'arrête dès que la journée revient à la cible : il ne creuse
    jamais le déficit. Si cela ne suffit pas, la journée finit au-dessus de la cible, sans rattrapage le lendemain. */
+/* ---------- Horaires des repas ----------
+   Des repères, jamais des interdits : chaque repas a son heure habituelle et une heure à ne pas dépasser, un délai sépare deux repas,
+   et le dîner se termine avant une heure conseillée, calculée d'après l'heure du coucher. Un repas en retard reste notable.
+   Les heures sont en minutes depuis minuit. profile.heures = { on, h: { pdj, dej, col, din }, fin: { pdj, dej, col }, coucher, ecart }. */
+const HEURES_DEF = { h: { pdj: 480, dej: 750, col: 990, din: 1170 }, marge: { pdj: 90, dej: 90, col: 60 }, coucher: 0, ecart: 180, avantCoucher: 150 };
+const ECARTS = [120, 150, 180, 210, 240];
+const minDe = t => { const m = /^(\d{1,2}):(\d{2})$/.exec(typeof t === 'string' ? t.trim() : ''); if (!m) return null; const v = +m[1] * 60 + +m[2]; return +m[1] < 24 && +m[2] < 60 ? v : null; };
+const hhmm = m => { m = ((Math.round(m) % 1440) + 1440) % 1440; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
+/* « 8 h », « 12 h 30 » ; « 45 min », « 2 h 40 ». Espaces insécables : une heure ne se coupe pas en fin de ligne. */
+const hTexte = m => { m = ((Math.round(m) % 1440) + 1440) % 1440; return Math.floor(m / 60) + '\u00a0h' + (m % 60 ? '\u00a0' + String(m % 60).padStart(2, '0') : ''); };
+const dureeTexte = m => { m = Math.max(1, Math.round(m)); const h = Math.floor(m / 60), r = m % 60; return h ? h + '\u00a0h' + (r ? '\u00a0' + String(r).padStart(2, '0') : '') : r + '\u00a0min'; };
+/* Les horaires en vigueur : ceux du profil, complétés et remis d'aplomb. */
+function heuresDe(profile) {
+  const x = profile && profile.heures && typeof profile.heures === 'object' ? profile.heures : {}, D = HEURES_DEF;
+  const min = v => (typeof v === 'number' && isFinite(v) && v >= 0 && v <= 1439 ? Math.round(v) : null);
+  let c = min(x.coucher); if (c == null) c = D.coucher;
+  const out = { on: x.on !== false, ecart: ECARTS.includes(x.ecart) ? x.ecart : D.ecart, coucher: c < 720 ? c + 1440 : c };          // un coucher après minuit termine la même soirée
+  let avant = -60;
+  SLOTS.forEach((s, i) => {
+    let h = min(x.h && x.h[s]); if (h == null) h = D.h[s];
+    if (h < avant + 30) h = Math.min(1380, avant + 60);                                      // les repas se suivent dans l'ordre de la journée
+    let fin;
+    if (i === SLOTS.length - 1) fin = Math.max(h + 30, Math.min(1410, out.coucher - D.avantCoucher));          // dîner : deux heures et demie avant le coucher
+    else { fin = min(x.fin && x.fin[s]); if (fin == null || fin <= h) fin = Math.min(1439, h + D.marge[s]); }
+    out[s] = { h, fin }; avant = h;
+  });
+  return out;
+}
+/* Ce qui s'enregistre dans le profil, d'après les horaires en vigueur. */
+function heuresBrutes(profile) {
+  const H = heuresDe(profile), o = { on: H.on, h: {}, fin: {}, coucher: H.coucher % 1440, ecart: H.ecart };
+  SLOTS.forEach((s, i) => { o.h[s] = H[s].h; if (i < SLOTS.length - 1) o.fin[s] = H[s].fin; });
+  return o;
+}
+/* Où en est chaque repas du jour, à l'heure qu'il est (minutes depuis minuit).
+   note : noté au journal ; saute : sauté ; passe : pas noté alors qu'un repas plus tardif l'est ; attente : le délai depuis le dernier repas court encore ;
+   ok : c'est le moment ; retard : l'heure limite est passée ; tard : son heure viendra ; trop : plus de place aujourd'hui (la collation, quand la journée est trop courte).
+   Après un repas pris tard, la suite se décale : chaque repas garde son délai après le précédent. Si le dîner devait alors dépasser l'heure conseillée,
+   les repas se rapprochent, jusqu'à deux heures d'écart ; si cela ne suffit pas, la collation cède sa place.
+   prochain : le repas à mettre en avant. dernier : heure du dernier repas noté. vers : heure prévue de chaque repas à venir. */
+const ECART_MIN = 120, COLLATION = 'col';
+function etatRepas(day, pj, H, now) {
+  if (!H || !H.on || !pj) return null;
+  const meals = (day && day.meals) || {}, saute = (day && day.saute) || {}, out = { slots: {}, prochain: null, dernier: null, decale: false, serre: false, hors: null, ecart: H.ecart, limite: H[SLOTS[SLOTS.length - 1]].fin };
+  let iNote = -1; SLOTS.forEach((s, i) => { if ((meals[s] || []).length) iNote = i; });
+  for (const s of SLOTS) for (const it of meals[s] || []) if (typeof it.h === 'number' && isFinite(it.h) && (out.dernier == null || it.h > out.dernier)) out.dernier = it.h;
+  const din = SLOTS[SLOTS.length - 1], Td = H[din].fin - 30;                                    // dîner commencé au plus tard une demi-heure avant l'heure conseillée
+  let liste = SLOTS.filter((s, i) => i > iNote && pj.slots[s] && !saute[s]), g = H.ecart;
+  const chaine = (l, x) => { let t = out.dernier; const c = {}; for (const s of l) { c[s] = t == null ? H[s].h : Math.max(H[s].h, t + x); t = c[s]; } return c; };
+  const tient = (l, c) => !l.includes(din) || c[din] <= Td;
+  let plan = chaine(liste, g);
+  if (out.dernier != null && !tient(liste, plan)) {
+    const essai = l => { for (let x = H.ecart; x >= ECART_MIN; x -= 5) { const c = chaine(l, x); if (tient(l, c)) return { g: x, c }; } return null; };
+    let r = essai(liste);
+    if (!r && liste.includes(COLLATION) && liste.length > 1) { out.hors = COLLATION; liste = liste.filter(s => s !== COLLATION); plan = chaine(liste, g); r = tient(liste, plan) ? { g, c: plan } : essai(liste); }
+    if (r) { g = r.g; plan = r.c; } else { g = Math.min(H.ecart, ECART_MIN); plan = chaine(liste, g); for (const s of liste) plan[s] = Math.max(out.dernier, Math.min(plan[s], Td)); }
+    out.serre = g < H.ecart; out.ecart = g;
+  }
+  let premier = true;
+  SLOTS.forEach((s, i) => {
+    const R = H[s], e = { s, h: R.h, vers: R.h, fin: R.fin, dispo: null, etat: null, din: s === din };
+    if ((meals[s] || []).length) e.etat = 'note';
+    else if (!pj.slots[s]) e.etat = null;
+    else if (saute[s]) e.etat = 'saute';
+    else if (i < iNote) e.etat = 'passe';
+    else if (s === out.hors) e.etat = 'trop';
+    else {
+      e.vers = plan[s]; e.decale = e.vers > R.h + 10;
+      if (premier && out.dernier != null) e.dispo = e.din ? Math.max(out.dernier, Math.min(out.dernier + g, Td)) : out.dernier + g;
+      if (!e.din && e.decale) e.fin = Math.max(R.fin, e.vers + 45);                              // un repas décalé garde trois quarts d'heure pour être à l'heure
+      e.etat = e.dispo != null && now < e.dispo ? 'attente' : now > e.fin ? 'retard' : premier || now >= e.vers - 30 ? 'ok' : 'tard';
+      if (e.etat === 'attente') e.reste = e.dispo - now;
+      if (e.decale) out.decale = true;
+      premier = false;
+    }
+    out.slots[s] = e;
+  });
+  const de = (...t) => SLOTS.filter(s => t.includes(out.slots[s].etat)), retard = de('retard');
+  out.prochain = de('attente', 'ok')[0] || retard[retard.length - 1] || de('tard')[0] || null;
+  return out;
+}
+/* La ligne d'horaire d'un repas prévu : { ton, t }. */
+function quandRepas(e, now) {
+  if (!e) return null;
+  if (e.etat === 'attente') return { ton: 'attente', t: 'Pas avant ' + hTexte(e.dispo) + ' : encore ' + dureeTexte(e.reste) };
+  if (e.etat === 'retard') return { ton: 'retard', t: e.din ? 'Heure conseillée dépassée : ' + hTexte(e.fin) : 'En retard depuis ' + hTexte(e.fin) };
+  if (e.etat === 'trop') return { ton: 'retard', t: 'Plus le temps avant le dîner : à sauter' };
+  if (e.etat === 'ok') return { ton: 'ok', t: (now > e.vers ? 'C’est l’heure' : 'Vers ' + hTexte(e.vers)) + (e.din ? ', à finir avant ' : ', au plus tard ') + hTexte(e.fin) };
+  if (e.etat === 'tard') return { ton: 'tard', t: 'Vers ' + hTexte(e.vers) };
+  return null;
+}
+/* Quand la journée est décalée : la suite, en une phrase. noms : { pdj: 'petit-déjeuner', … } */
+function planTexte(er, noms) {
+  if (!er || (!er.decale && !er.hors)) return '';
+  const a = SLOTS.filter(s => ['attente', 'ok', 'tard'].includes((er.slots[s] || {}).etat)).map(s => noms[s] + ' vers ' + hTexte(er.slots[s].vers));
+  return (a.length ? 'Journée décalée : ' + (a.length > 1 ? a.slice(0, -1).join(', ') + ' et ' + a[a.length - 1] : a[0]) + '.' : 'Journée décalée.')
+    + (er.serre ? ' Repas rapprochés, ' + dureeTexte(er.ecart) + ' d’écart, pour dîner avant ' + hTexte(er.limite) + '.' : '')
+    + (er.hors ? ' Plus le temps pour la collation : saute-la, ou prends-la avec un repas.' : '');
+}
+
 function resteDuJour(day, pj, cj) {
-  const tot = totalJour(day), meals = (day && day.meals) || {};
+  const tot = totalJour(day), meals = (day && day.meals) || {}, saute = (day && day.saute) || {};
   let dernier = -1; SLOTS.forEach((s, i) => { if ((meals[s] || []).length) dernier = i; });
-  const aVenir = SLOTS.filter((s, i) => i > dernier && pj.slots[s]);
-  const reste = cj.k - tot.k, prevu = aVenir.reduce((a, s) => a + pj.slots[s].tot.k, 0);
-  const out = { tot, reste, protReste: Math.max(0, cj.p - tot.p), aVenir, prevu, fin: tot.k + prevu, cas: 'fini', aj: null, gain: 0, depasse: 0, lignes: [] };
+  const aVenir = SLOTS.filter((s, i) => i > dernier && pj.slots[s] && !saute[s]);
+  const sautes = SLOTS.filter(s => saute[s] && pj.slots[s] && !(meals[s] || []).length);          // sautés : ils ne sont plus à venir, et leurs protéines manquent
+  const reste = cj.k - tot.k, prevu = aVenir.reduce((a, s) => a + pj.slots[s].tot.k, 0), protPrevu = aVenir.reduce((a, s) => a + pj.slots[s].tot.p, 0);
+  const out = { tot, reste, protReste: Math.max(0, cj.p - tot.p), protManque: sautes.length ? Math.max(0, cj.p - tot.p - protPrevu) : 0, sautes, aVenir, prevu, fin: tot.k + prevu, cas: 'fini', aj: null, gain: 0, depasse: 0, lignes: [] };
   if (!aVenir.length) { out.depasse = Math.max(0, Math.round(-reste)); return out; }
-  if (tot.n === 0) { out.cas = 'debut'; return out; }
+  if (tot.n === 0 && !sautes.length) { out.cas = 'debut'; return out; }
   const ecart = prevu - reste;                                      // positif : les repas prévus dépassent ce qu'il reste
   if (ecart <= 100) { out.cas = ecart < -150 ? 'marge' : 'ok'; return out; }          // à 100 kcal près, la journée est dans la cible
   const lev = [];
@@ -1008,4 +1109,4 @@ function serieSport(w, today) {
   return { n, fin, auj, enJeu: !auj && n > 0, record, faites: Math.min(e[1] || 0, prevues), prevues, reste: Math.max(0, prevues - (e[1] || 0)), cran: cranSerie(n, PALIERS_SPORT), palier: PALIERS_SPORT.find(p => p > n) || null, dern };
 }
 
-if (typeof module !== 'undefined') module.exports = { RAYONS, serieEau, registreEau, serieSport, cranSerie, PALIERS_EAU, PALIERS_SPORT, F, MEALS, MEAL, SEMAINE, JOURS, SLOTS, platTexte, motsCles, noteRecherche, chercherAliments, qtyText, achatText, macros, macrosRepas, macrosItem, nomsSans, nomsPlus, versionTexte, nomIng, qteIng, plusPropre, sansDe, buildDay, alternatives, nouvelleSemaine, courses, computeTargets, cibleJour, tendance, lissage, comparer, totalJour, statsJournal, resumeSeance, forceExo, histoExo, dernierExo, tendancePerf, analyse, appliquerAdj, peutBaisser, fracText, addDays, jourKey, mondayOf, dayNum, nf, sgn, isoOf, dateOf, planObjectif, poidsPlan, resteDuJour, appliquerAj, rangEtat, ptsSemaine, jourNote, RANGS, crans };
+if (typeof module !== 'undefined') module.exports = { HEURES_DEF, ECARTS, minDe, hhmm, hTexte, dureeTexte, heuresDe, heuresBrutes, etatRepas, quandRepas, planTexte, RAYONS, serieEau, registreEau, serieSport, cranSerie, PALIERS_EAU, PALIERS_SPORT, F, MEALS, MEAL, SEMAINE, JOURS, SLOTS, platTexte, motsCles, noteRecherche, chercherAliments, qtyText, achatText, macros, macrosRepas, macrosItem, nomsSans, nomsPlus, versionTexte, nomIng, qteIng, plusPropre, sansDe, buildDay, alternatives, nouvelleSemaine, courses, computeTargets, cibleJour, tendance, lissage, comparer, totalJour, statsJournal, resumeSeance, forceExo, histoExo, dernierExo, tendancePerf, analyse, appliquerAdj, peutBaisser, fracText, addDays, jourKey, mondayOf, dayNum, nf, sgn, isoOf, dateOf, planObjectif, poidsPlan, resteDuJour, appliquerAj, rangEtat, ptsSemaine, jourNote, RANGS, crans };

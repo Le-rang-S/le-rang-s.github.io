@@ -396,6 +396,7 @@ function render() {
   const y = sc.scrollTop;
   v.innerHTML = TG ? VIEWS[UI.tab]() : '<p class="empty">Il manque une pesée pour calculer tes cibles.</p><button class="btn" data-a="mesure">Noter une pesée</button>';
   mount(v);
+  heureVu = heureSigne();
   sc.scrollTop = UI.top ? 0 : y; UI.top = false;
   renderRest();
   feterRang();
@@ -450,7 +451,27 @@ function renderSheet() {
 }
 ACTIONS.close = () => closeSheet();
 let toastT = 0;
-function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 2600); }
+function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), clamp(1200 + String(t).length * 50, 2600, 6000)); }      // un message plus long reste plus longtemps
+/* Horaires des repas : l'heure qu'il est, où en sont les repas d'aujourd'hui, et la ligne à afficher sous un repas prévu. */
+const nowMin = () => { const n = new Date(); return n.getHours() * 60 + n.getMinutes(); };
+const etatDuJour = d => (d === TODAY && S.profile ? etatRepas(S.days[d], planJour(d), heuresDe(S.profile), nowMin()) : null);
+const quandLigne = e => { const q = e ? quandRepas(e, nowMin()) : null; return q ? '<span class="quand q-' + q.ton + '" data-s="' + e.s + '">' + ic('clock', 's') + '<span>' + esc(q.t) + '</span></span>' : ''; };
+/* Journée décalée par un repas tardif : la suite prévue, en une note. */
+const NOMS_REPAS = { pdj: 'petit-déjeuner', dej: 'déjeuner', col: 'collation', din: 'dîner' };
+const decaleNote = er => { const t = planTexte(er, NOMS_REPAS); return t ? '<p class="decale">' + ic('clock', 's') + '<span>' + esc(t) + '</span></p>' : ''; };
+/* L'heure avance : chaque minute, les lignes d'horaire se mettent à jour sur place. L'écran n'est redessiné que si un repas change d'état
+   (le délai est écoulé, l'heure limite est passée), et jamais pendant un geste : rien ne bouge sous le doigt. */
+const heureSigne = () => { const er = etatDuJour(TODAY); return er ? SLOTS.map(s => (er.slots[s] || {}).etat).join() + '>' + er.prochain + '>' + planTexte(er, NOMS_REPAS) : ''; };
+const heureVue = () => !SHEET && !!S.profile && !!TG && (UI.tab === 'accueil' || (UI.tab === 'repas' && UI.repas === 'journal' && !UI.jour));
+let heureVu = '', doigt = false, defile = 0, heureT = 0;
+function heureTic() {
+  clearTimeout(heureT);
+  if (document.hidden || !heureVue()) return;
+  const er = etatDuJour(TODAY); if (!er) return;
+  if (heureSigne() !== heureVu) { if (doigt || typing() || Date.now() - defile < 600) heureT = setTimeout(heureTic, 1500); else scheduleRender(); return; }
+  const now = nowMin();
+  for (const el of document.querySelectorAll('#view .quand[data-s]')) { const q = quandRepas(er.slots[el.dataset.s], now); if (q && el.lastChild) el.lastChild.textContent = q.t; }
+}
 /* Demande de confirmation, dans la page. */
 function confirmer(t, texte, oui, cb) { openSheet('confirm', { t, texte, oui, cb }); }
 SHEETS.confirm = s => ({ t: s.t, h: '<p style="padding:10px 0">' + esc(s.texte) + '</p>', f: '<button class="btn line" data-a="close">Annuler</button><button class="btn" data-a="confirm-oui">' + esc(s.oui) + '</button>' });
@@ -649,6 +670,9 @@ function viewBienvenue() {
     + '<form data-f="bienvenue">' + fld('prenom', 'Prénom (facultatif)', '') + '<div class="grid2">' + sel('sexe', 'Sexe', 'h', [['h', 'Homme'], ['f', 'Femme']]) + fld('naissance', 'Année de naissance', '', { mode: 'numeric', ph: String(an - 30) }) + '</div>'
     + '<div class="grid2">' + fld('taille', 'Taille (cm)', '', { mode: 'numeric', ph: '170' }) + fld('poids', 'Poids actuel (kg)', '', { mode: 'decimal', ph: '80,0' }) + '</div>'
     + fld('obj', 'Poids visé (kg, facultatif)', '', { mode: 'decimal' })
+    + '<h3 style="margin-top:20px">À quelles heures manges-tu d’habitude ?</h3><div class="grid2">' + SLOTS.map(s => fld('h-' + s, SLOTS_L[s], hhmm(HEURES_DEF.h[s]), { type: 'time' })).join('') + '</div>'
+    + fld('coucher', 'Vers quelle heure te couches-tu en général ?', hhmm(HEURES_DEF.coucher), { type: 'time' })
+    + '<p class="hint" style="max-width:60ch">Ces repères servent à espacer tes repas et à te conseiller une heure pour le dîner. Rien n’est bloqué : un repas en retard se note quand même.</p>'
     + '<button class="btn wide" style="margin-top:10px">Créer mon carnet</button></form>'
     + (Sync.mode === 'local' ? '<p class="hint" style="margin-top:22px">Tu as déjà un carnet ailleurs ?</p><div class="acts" style="margin-top:8px"><button class="btn line" data-a="importer">Importer une sauvegarde</button></div>' : '') + '</section>';
 }
@@ -658,9 +682,13 @@ FORMS.bienvenue = f => {
   if (!v.naissance || v.naissance < an - 100 || v.naissance > an - 14) return toast('Indique une année de naissance valide.');
   if (!v.taille || v.taille < 120 || v.taille > 230) return toast('Indique ta taille en centimètres.');
   if (!v.poids || v.poids < 35 || v.poids > 300) return toast('Indique ton poids en kilos.');
+  const heures = { on: true, h: {}, coucher: minDe(f.coucher.value), ecart: HEURES_DEF.ecart };
+  for (const s of SLOTS) { const m = minDe(f['h-' + s].value); heures.h[s] = m == null ? HEURES_DEF.h[s] : m; }
+  if (heures.coucher == null) heures.coucher = HEURES_DEF.coucher;
+  if (SLOTS.some((s, i) => i && heures.h[s] <= heures.h[SLOTS[i - 1]])) return toast('Indique tes heures de repas dans l’ordre de la journée.');
   if (!canWrite()) return toast('Tes données se chargent. Réessaie dans un instant.');
   mutate('body', b => { b.m = b.m || {}; b.m[TODAY] = { p: v.poids }; }, { quiet: true });
-  mutate('profile', p => Object.assign(p, { v: 1, prenom: v.prenom, sexe: v.sexe, naissance: v.naissance, taille: v.taille, activite: 'assis', jours: {}, rythme: 'progressif', adj: 0, adjLog: [], obj: { poids: v.obj || null }, prefs: '', eau: 2500, suivi: { whey: true, crea: true }, famille: 1, marges: {}, repos: 90, depart: TODAY }));
+  mutate('profile', p => Object.assign(p, { v: 1, prenom: v.prenom, sexe: v.sexe, naissance: v.naissance, taille: v.taille, activite: 'assis', jours: {}, rythme: 'progressif', adj: 0, adjLog: [], obj: { poids: v.obj || null }, prefs: '', eau: 2500, suivi: { whey: true, crea: true }, famille: 1, marges: {}, repos: 90, depart: TODAY, heures }));
 };
 
 /* =====================================================================
@@ -690,13 +718,15 @@ function resteBloc(d) {
   if (r.cas === 'debut') return '';
   const noms = liste(r.aVenir.map(s => SLOTS_L[s].toLowerCase())), plusieurs = r.aVenir.length > 1, adapte = !!(day && day.aj && pj.aj);
   let t, p, corps = '';
+  const nomSaute = r.sautes.length > 1 ? 'les repas sautés' : r.sautes.length ? 'le ' + SLOTS_L[r.sautes[0]].toLowerCase() + ' sauté' : '', marge = r.cas === 'marge' && r.sautes.length > 0, sauteP = r.sautes.length > 0 && r.protManque > 15;
   if (r.cas === 'fini') {
     if (r.reste >= -60) { t = 'Journée bouclée'; p = r.reste > 150 ? 'Il te reste ' + nf(Math.round(r.reste)) + ' kcal. Si tu as encore faim, un fruit ou un skyr passent sans problème.' : 'Tu termines dans ta cible.'; }
     else { t = 'Journée au-dessus de la cible'; p = 'Tu dépasses de ' + nf(r.depasse) + ' kcal. Rien à rattraper : un jour au-dessus ne change pas la tendance. Reprends simplement ton plan demain.'; }
   } else if (r.cas === 'ok' || r.cas === 'marge') {
     t = 'Pour finir la journée';
     p = 'Il te reste ' + nf(Math.round(r.reste)) + ' kcal et ' + (plusieurs ? 'tes repas à venir (' + noms + ') en comptent ' : 'ton ' + noms + ' en compte ') + nf(Math.round(r.prevu)) + '. '
-      + (r.cas === 'marge' ? 'Tu gardes environ ' + nf(Math.round(r.reste - r.prevu)) + ' kcal de marge : un fruit ou un skyr en plus si tu as faim.' : r.prevu - r.reste > 20 ? 'Tu termines dans ta cible, à ' + nf(Math.round(r.prevu - r.reste)) + ' kcal près.' : 'Tu termines dans ta cible.');
+      + (r.cas === 'marge' && r.sautes.length ? 'Avec ' + nomSaute + ', il te manquera environ ' + nf(Math.round(r.reste - r.prevu)) + ' kcal' + (r.protManque > 15 ? ' et ' + nf(Math.round(r.protManque)) + ' g de protéines' : '') + ' ce soir : ajoute des œufs, un skyr ou du blanc de poulet à un repas.'
+        : r.cas === 'marge' ? 'Tu gardes environ ' + nf(Math.round(r.reste - r.prevu)) + ' kcal de marge : un fruit ou un skyr en plus si tu as faim.' : r.prevu - r.reste > 20 ? 'Tu termines dans ta cible, à ' + nf(Math.round(r.prevu - r.reste)) + ' kcal près.' : 'Tu termines dans ta cible.');
   } else {
     t = r.cas === 'ajuste' ? 'Ce que tu peux encore manger' : 'Journée un peu au-dessus';
     p = (r.reste > 0 ? 'Il te reste ' + nf(Math.round(r.reste)) + ' kcal pour ' + (plusieurs ? 'tes repas à venir (' + noms + '), qui en comptent ' : 'ton ' + noms + ', qui en compte ') + nf(Math.round(r.prevu)) + '. ' : 'Ta cible du jour est atteinte, et il reste ' + (plusieurs ? 'des repas prévus (' + noms + '). ' : 'ton ' + noms + '. '))
@@ -704,7 +734,8 @@ function resteBloc(d) {
     if (r.lignes.length) corps += '<ul>' + r.lignes.map(l => '<li>' + SLOTS_L[l.s] + ' : ' + (l.apres > 0 ? esc(F[l.f].n.toLowerCase()) + ', ' + esc(qtyText(l.f, l.apres)) + ' au lieu de ' + esc(qtyText(l.f, l.avant)) : 'sans ' + esc(F[l.f].n.toLowerCase()) + ' cette fois (' + esc(qtyText(l.f, l.avant)) + ' prévu)') + '</li>').join('') + '</ul>';
     if (r.aj) corps += '<div class="acts"><button class="btn sm" data-a="aj-ok">Adapter mes repas</button></div>';
   }
-  if (r.aVenir.length && r.protReste > 25) p += ' Il te manque encore ' + nf(Math.round(r.protReste)) + ' g de protéines : garde la viande, les œufs ou le skyr de tes repas.';
+  if (r.aVenir.length && r.protReste > 25 && !marge && !sauteP) p += ' Il te manque encore ' + nf(Math.round(r.protReste)) + ' g de protéines : garde la viande, les œufs ou le skyr de tes repas.';
+  if (sauteP && !marge && r.cas !== 'fini') p += ' Avec ' + nomSaute + ', il te manquera environ ' + nf(Math.round(r.protManque)) + ' g de protéines ce soir : ajoute des œufs, un skyr ou du blanc de poulet à un repas.';
   if (adapte) corps += '<p>' + pill('ok', 'Portions adaptées à ce que tu as noté') + ' <button class="link" data-a="aj-raz">Revenir aux portions prévues</button></p>';
   return '<div class="today-c"><h3>' + t + '</h3><p>' + p + '</p>' + corps + '</div>';
 }
@@ -846,14 +877,16 @@ VIEWS.accueil = () => {
 
   /* À suivre : prochain repas prévu et séance du jour */
   const pj = planJour(d), meals = (day && day.meals) || {};
-  const hh = new Date().getHours() + new Date().getMinutes() / 60, rang = hh < 10.5 ? 0 : hh < 15 ? 1 : hh < 18.5 ? 2 : 3;
-  const prochain = SLOTS.slice(rang).concat(SLOTS.slice(0, rang)).find(s => !(meals[s] && meals[s].length));
-  h += '<section class="sec"><div class="sec-h"><h2>À suivre</h2><button class="link" data-a="go" data-tab="repas" data-sub="journal">Ouvrir le journal</button></div><div class="rows">';
+  const hh = new Date().getHours() + new Date().getMinutes() / 60, rang = hh < 10.5 ? 0 : hh < 15 ? 1 : hh < 18.5 ? 2 : 3, er = etatDuJour(d);
+  const prochain = er ? er.prochain : SLOTS.slice(rang).concat(SLOTS.slice(0, rang)).find(s => !(meals[s] && meals[s].length));          // avec des horaires : le repas du moment ; sans : celui de la tranche de la journée
+  const eq = er && prochain ? er.slots[prochain] : null, toutNote = SLOTS.every(s => (meals[s] && meals[s].length) || !pj.slots[s]);
+  h += '<section class="sec"><div class="sec-h"><h2>À suivre</h2><button class="link" data-a="go" data-tab="repas" data-sub="journal">Ouvrir le journal</button></div>' + decaleNote(er) + '<div class="rows">';
   if (prochain && pj.slots[prochain]) {
     const sl = pj.slots[prochain];
-    h += '<div class="plan"><button class="plan-n" data-a="recette" data-j="' + jourKey(d) + '" data-s="' + prochain + '" data-d="' + d + '"><span class="sub">' + SLOTS_L[prochain] + ' prévu' + (sl.aj ? ', portions adaptées' : '') + (versionTexte(sl.sans, sl.tous) ? ', ' + esc(versionTexte(sl.sans, sl.tous)) : '') + '</span><span class="row-t">' + esc(sl.meal.n) + '</span><span class="sub num">' + nf(Math.round(sl.tot.k)) + ' kcal, ' + nf(Math.round(sl.tot.p)) + ' g de protéines</span></button><button class="btn sm" data-a="mange" data-d="' + d + '" data-s="' + prochain + '">Mangé</button></div>'
-      + '<div class="plan"><div class="row-m"><span class="sub">Tu as mangé autre chose ? Photo, étiquette ou calories.</span></div><button class="btn sm line" data-a="ajout" data-d="' + d + '" data-s="' + prochain + '">' + ic(aiImg() ? 'camera' : 'pencil', 's') + 'Noter un écart</button></div>';
-  } else h += '<div class="row"><div class="row-m"><span class="row-t">Les quatre repas du jour sont notés</span><span class="sub">Ajoute un extra depuis le journal si besoin.</span></div></div>';
+    h += '<div class="plan"><button class="plan-n" data-a="recette" data-j="' + jourKey(d) + '" data-s="' + prochain + '" data-d="' + d + '"><span class="sub">' + SLOTS_L[prochain] + ' prévu' + (sl.aj ? ', portions adaptées' : '') + (versionTexte(sl.sans, sl.tous) ? ', ' + esc(versionTexte(sl.sans, sl.tous)) : '') + '</span><span class="row-t">' + esc(sl.meal.n) + '</span><span class="sub num">' + nf(Math.round(sl.tot.k)) + ' kcal, ' + nf(Math.round(sl.tot.p)) + ' g de protéines</span>' + quandLigne(eq) + '</button><button class="btn sm" data-a="mange" data-d="' + d + '" data-s="' + prochain + '">Mangé</button></div>'
+      + '<div class="plan"><div class="row-m"><span class="sub">Tu as mangé autre chose ? Photo, étiquette ou calories.</span></div><button class="btn sm line" data-a="ajout" data-d="' + d + '" data-s="' + prochain + '">' + ic(aiImg() ? 'camera' : 'pencil', 's') + 'Noter un écart</button></div>'
+      + (eq && eq.etat === 'retard' && !eq.din ? '<div class="plan"><div class="row-m"><span class="sub">Tu ne le prendras pas ? Les repas suivants gardent leurs horaires.</span></div><button class="btn sm line" data-a="sauter" data-d="' + d + '" data-s="' + prochain + '">Sauter</button></div>' : '');
+  } else h += '<div class="row"><div class="row-m"><span class="row-t">' + (toutNote ? 'Les quatre repas du jour sont notés' : 'Plus de repas à venir aujourd’hui') + '</span><span class="sub">Ajoute un extra depuis le journal si besoin.</span></div></div>';
   const br = brouillon(), faite = Object.values(S.workouts).some(w => w.done && w.date === d);
   if (br) h += '<div class="plan"><div class="row-m"><span class="sub">Séance en cours</span><span class="row-t">' + TYPES_L[br.type] + '</span></div><button class="btn sm" data-a="go" data-tab="sport" data-sub="seance">Reprendre</button></div>';
   else if (type !== 'repos' && !faite) h += '<div class="plan"><div class="row-m"><span class="sub">Séance du jour</span><span class="row-t">' + TYPES_L[type] + '</span><span class="sub">' + pl(((S.program && S.program[type]) || []).length, 'exercice', 'exercices') + ' au programme</span></div><button class="btn sm" data-a="seance-go" data-t="' + type + '">Démarrer</button></div>';

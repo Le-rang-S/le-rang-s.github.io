@@ -376,6 +376,15 @@ button.note{cursor:pointer;appearance:none}
 .item>.num{flex:none;white-space:nowrap}
 .item .ic{align-self:center;color:var(--good)}
 .plan{display:flex;gap:12px;align-items:center;padding:6px 4px 6px 0}
+.quand{display:flex;align-items:center;gap:6px;margin-top:4px;font-size:13px;font-weight:700;line-height:1.25;color:var(--ink)}
+.quand .ic{width:16px;height:16px;flex:none}
+.quand.q-tard{font-weight:500;color:var(--ink2)}
+.quand.q-attente .ic{color:var(--blue)}
+.quand.q-retard .ic{color:var(--serious)}
+.barre{text-decoration:line-through;color:var(--ink2)}
+.liens{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 26px}
+.decale{display:flex;gap:8px;align-items:flex-start;margin:4px 0 10px;padding:10px 12px;border-left:5px solid var(--blue);background:var(--wash);font-size:14px;line-height:1.4;max-width:62ch}
+.decale .ic{width:18px;height:18px;flex:none;margin-top:1px;color:var(--blue)}
 .plan-n{flex:1;min-width:0;appearance:none;border:0;background:none;text-align:left;padding:4px 0;display:grid;gap:1px;cursor:pointer;border-radius:0}
 .quick{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:10px;margin:14px 4px 4px}
 .quick .btn{padding:0 8px;min-height:64px;flex-direction:column;gap:3px;font-size:13.5px;white-space:normal;text-align:center;line-height:1.15}

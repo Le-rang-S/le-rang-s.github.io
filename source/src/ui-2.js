@@ -10,15 +10,17 @@ function facts(t) {
 const typeChip = (d, type) => '<button class="chip" data-a="type" data-d="' + d + '">' + (type === 'repos' ? 'Jour de repos' : 'Jour ' + TYPES_L[type]) + ic('chevron-down', 's') + '</button>';
 
 /* ---------- Journal ---------- */
-function slotBloc(d, s, items, sl) {
-  const k = items.reduce((a, it) => a + (it.k || 0) * (it.x || 1), 0);
-  let h = '<article class="slot"><header><h3>' + SLOTS_L[s] + '</h3>' + (items.length ? '<span class="sub num">' + nf(Math.round(k)) + ' kcal</span>' : '') + '</header>';
+function slotBloc(d, s, items, sl, e) {
+  const k = items.reduce((a, it) => a + (it.k || 0) * (it.x || 1), 0), hs = items.map(it => it.h).filter(v => typeof v === 'number'), saute = !!(e && e.etat === 'saute');
+  let h = '<article class="slot"><header><h3>' + SLOTS_L[s] + '</h3>' + (items.length ? '<span class="sub num">' + (hs.length ? 'à ' + esc(hTexte(Math.min(...hs))) + (items[0].tard ? ' (en retard)' : '') + ', ' : '') + nf(Math.round(k)) + ' kcal</span>' : '') + '</header>';
   for (const it of items) {
     const x = it.x || 1, fr = fracText(x, 0.02);
     h += '<button class="item" data-a="item" data-d="' + d + '" data-s="' + s + '" data-i="' + esc(it.id) + '">' + ic('check', 's') + '<span>' + esc(it.n) + (it.ing && versionTexte(it.sans, it.ing) ? ' <small class="sub">' + esc(versionTexte(it.sans, it.ing)) + '</small>' : '') + (x !== 1 ? ' <small class="sub">× ' + (fr ? fr.t : fv(x)) + '</small>' : '') + '</span><span class="num sub">' + nf(Math.round((it.p || 0) * x)) + ' g prot.</span><span class="num">' + nf(Math.round((it.k || 0) * x)) + ' kcal</span></button>';
   }
-  if (!items.length && sl) h += '<div class="plan"><button class="plan-n" data-a="recette" data-j="' + jourKey(d) + '" data-s="' + s + '" data-d="' + d + '"><span class="row-t">' + esc(sl.meal.n) + '</span><span class="sub num">' + (sl.aj ? 'Portions adaptées : ' : 'Prévu : ') + nf(Math.round(sl.tot.k)) + ' kcal, ' + nf(Math.round(sl.tot.p)) + ' g de protéines' + (versionTexte(sl.sans, sl.tous) ? ', ' + esc(versionTexte(sl.sans, sl.tous)) : '') + '</span></button><button class="btn sm" data-a="mange" data-d="' + d + '" data-s="' + s + '">Mangé</button></div>';
-  h += '<button class="link" data-a="ajout" data-d="' + d + '" data-s="' + s + '">' + (s === 'extra' ? 'Ajouter un extra' : items.length ? 'Ajouter autre chose' : 'J’ai mangé autre chose') + '</button></article>';
+  if (!items.length && sl && saute) h += '<div class="plan"><div class="row-m"><span class="row-t barre">' + esc(sl.meal.n) + '</span><span class="sub">Repas sauté</span></div><button class="btn sm line" data-a="sauter-non" data-d="' + d + '" data-s="' + s + '">Annuler</button></div>';
+  else if (!items.length && sl) h += '<div class="plan"><button class="plan-n" data-a="recette" data-j="' + jourKey(d) + '" data-s="' + s + '" data-d="' + d + '"><span class="row-t">' + esc(sl.meal.n) + '</span><span class="sub num">' + (sl.aj ? 'Portions adaptées : ' : 'Prévu : ') + nf(Math.round(sl.tot.k)) + ' kcal, ' + nf(Math.round(sl.tot.p)) + ' g de protéines' + (versionTexte(sl.sans, sl.tous) ? ', ' + esc(versionTexte(sl.sans, sl.tous)) : '') + '</span>' + quandLigne(e) + '</button><button class="btn sm" data-a="mange" data-d="' + d + '" data-s="' + s + '">Mangé</button></div>';
+  h += '<div class="liens"><button class="link" data-a="ajout" data-d="' + d + '" data-s="' + s + '">' + (s === 'extra' ? 'Ajouter un extra' : items.length ? 'Ajouter autre chose' : 'J’ai mangé autre chose') + '</button>'
+    + (!items.length && sl && e && ((e.etat === 'retard' && !e.din) || e.etat === 'trop') ? '<button class="link" data-a="sauter" data-d="' + d + '" data-s="' + s + '">Sauter ce repas</button>' : '') + '</div></article>';
   return h;
 }
 function ressenti(d, day) {
@@ -34,8 +36,9 @@ function vJournal() {
   let h = '<div class="dnav"><button class="ibtn" data-a="jour" data-n="-1" aria-label="Jour précédent">' + ic('chevron-left') + '</button><button class="dnav-c" data-a="jour-auj" aria-label="Revenir à aujourd’hui"><b>' + titre + '</b><span class="sub">' + fmtJ(d, { day: 'numeric', month: 'long' }) + '</span></button><button class="ibtn" data-a="jour" data-n="1" aria-label="Jour suivant"' + (d >= addDays(TODAY, 7) ? ' disabled' : '') + '>' + ic('chevron-right') + '</button></div>';
   const rb = resteBloc(d);
   h += '<section class="sec" style="margin-top:8px"><div class="sec-h"><h2>Apports</h2>' + typeChip(d, type) + '</div>' + apports(tot, cj) + (rb ? '<div class="reste">' + rb + '</div>' : '') + '</section>';
-  h += '<section class="sec"><div class="sec-h"><h2>Repas</h2><button class="link" data-a="aliments">Mes aliments</button></div><div class="rows">';
-  for (const s of SLOTS) h += slotBloc(d, s, meals[s] || [], pj.slots[s]);
+  const er = etatDuJour(d);
+  h += '<section class="sec"><div class="sec-h"><h2>Repas</h2><button class="link" data-a="aliments">Mes aliments</button></div>' + decaleNote(er) + '<div class="rows">';
+  for (const s of SLOTS) h += slotBloc(d, s, meals[s] || [], pj.slots[s], er ? er.slots[s] : null);
   h += slotBloc(d, 'extra', meals.extra || [], null) + '</div></section>';
   h += '<section class="sec"><div class="sec-h"><h2>Eau et compléments</h2></div>' + eauBloc(d, day, cj) + suppBloc(d, day, tot) + '</section>';
   return h + ressenti(d, day);
@@ -61,8 +64,29 @@ function itemDuCreneau(sl) {
 ACTIONS.mange = el => {
   const d = el.dataset.d, s = el.dataset.s, sl = planJour(d).slots[s]; if (!sl) return;
   if (SHEET) closeSheet(true);
-  if (mutate('days/' + d, day => { day.meals = day.meals || {}; (day.meals[s] = day.meals[s] || []).push(itemDuCreneau(sl)); })) toast(SLOTS_L[s] + ' noté');
+  if (mutate('days/' + d, day => { day.meals = day.meals || {}; (day.meals[s] = day.meals[s] || []).push(Object.assign(itemDuCreneau(sl), heureDeSaisie(d, s))); plusSaute(day, s); })) toast(SLOTS_L[s] + ' noté' + suiteRepas(d));
 };
+/* Un repas noté aujourd'hui garde son heure : le délai avant le suivant part de là. S'il est pris après son heure limite, il est marqué « en retard ». */
+const enRetardA = (d, s, h) => {                                         // d'après les repas d'avant seulement : le repas se juge sur sa propre heure limite
+  const day = S.days[d] || {}, m = {}; SLOTS.slice(0, SLOTS.indexOf(s)).forEach(x => { if (day.meals && day.meals[x]) m[x] = day.meals[x]; });
+  const er = etatRepas({ meals: m }, planJour(d), heuresDe(S.profile), h);
+  return !!(er && er.slots[s] && er.slots[s].etat === 'retard');
+};
+const heureDeSaisie = (d, s) => {
+  if (d !== TODAY || s === 'extra') return {};
+  const meals = (S.days[d] || {}).meals || {}, h = nowMin();
+  if (SLOTS.slice(SLOTS.indexOf(s) + 1).some(x => (meals[x] || []).length)) return {};          // noté après un repas plus tardif : son heure n'est pas connue, elle se complète à la main
+  return !(meals[s] || []).length && enRetardA(d, s, h) ? { h, tard: true } : { h };
+};
+const plusSaute = (day, s) => { if (!day.saute || !day.saute[s]) return; day.saute = Object.assign({}, day.saute); delete day.saute[s]; if (!Object.keys(day.saute).length) delete day.saute; };
+function suiteRepas(d) {
+  const er = etatDuJour(d), e = er && er.prochain ? er.slots[er.prochain] : null; if (!e) return '';
+  const quand = e.etat === 'attente' ? ' pas avant ' + hTexte(e.dispo) : ' vers ' + hTexte(e.vers);
+  if (er.decale || er.hors) return '. Journée décalée : ' + NOMS_REPAS[e.s] + quand + '.';          // la suite complète reste affichée dans la page
+  return e.etat === 'attente' ? '. ' + SLOTS_L[e.s] + ' :' + quand + '.' : '';
+}
+ACTIONS.sauter = el => { const d = el.dataset.d, s = el.dataset.s; if (mutate('days/' + d, day => { day.saute = Object.assign({}, day.saute); day.saute[s] = true; })) toast(SLOTS_L[s] + ' sauté'); };
+ACTIONS['sauter-non'] = el => { const d = el.dataset.d, s = el.dataset.s; mutate('days/' + d, day => plusSaute(day, s)); };
 
 /* Élément du journal : portion, retrait */
 ACTIONS.item = el => openSheet('item', { d: el.dataset.d, s: el.dataset.s, i: el.dataset.i });
@@ -92,7 +116,13 @@ SHEETS.item = () => {
     h += '<h3 style="margin-top:16px">Dans ton assiette</h3><div class="rows">' + src.ing.map(i => (estAjout(i) ? ligneIng('item-plus', 'p' + (n++), nomIng(i), true, qteIng(i, x), 'ajouté') : ligneIng('item-ing', i[0], F[i[0]].n, !src.sans.includes(i[0]), qtyText(i[0], i[1] * x)))).join('') + '</div>'
       + boutonPlus('item-ajout') + '<p class="hint" style="margin-top:8px">Décoche ce que tu n’as pas mangé, ajoute ce que tu as mis en plus : les calories et les protéines se recalculent.</p>';
   }
+  if (SHEET.s !== 'extra' && (typeof it.h === 'number' || SHEET.d === TODAY)) h += fld('item-h', 'Heure du repas', typeof it.h === 'number' ? hhmm(it.h) : '', { type: 'time', c: 'item-h' })
+    + '<p class="hint">Le délai avant le repas suivant part de cette heure. Corrige-la si tu notes ton repas après coup.</p>';
   return { t: it.n, h, f: '<button class="btn line" data-a="item-del">Retirer du journal</button><button class="btn" data-a="close">Terminé</button>' };
+};
+CHANGES['item-h'] = el => {
+  const { d, s, i } = SHEET, m = minDe(el.value), tard = m != null && d === TODAY && enRetardA(d, s, m);
+  mutate('days/' + d, day => { const l = (day.meals || {})[s] || [], q = l.find(v => v.id === i); if (!q) return; if (m == null) delete q.h; else q.h = m; if (l[0] === q) { if (tard) q.tard = true; else delete q.tard; } });
 };
 /* Réécrit un repas noté d'après ses ingrédients. */
 function majItem(d, s, i, ing, sans) {
@@ -222,7 +252,7 @@ INPUTS['ajout-g'] = el => {
 };
 function ajouterAuJournal(items, message) {
   const { d, s } = SHEET, a = Array.isArray(items) ? items : [items]; closeSheet(true);
-  if (mutate('days/' + d, day => { day.meals = day.meals || {}; const l = (day.meals[s] = day.meals[s] || []); for (const it of a) l.push(Object.assign({ id: newId(), x: 1 }, it)); })) toast(message || 'Ajouté au journal');
+  if (mutate('days/' + d, day => { day.meals = day.meals || {}; const l = (day.meals[s] = day.meals[s] || []); for (const it of a) l.push(Object.assign({ id: newId(), x: 1 }, heureDeSaisie(d, s), it)); plusSaute(day, s); })) toast((message || 'Ajouté au journal') + suiteRepas(d));
 }
 /* Compléter un plat : l'aliment choisi rejoint la recette du jour, celle des menus ou le repas déjà noté, puis on y revient. */
 function retourAuPlat(dest) { if (dest.vue === 'item') openSheet('item', { d: dest.d, s: dest.s, i: dest.i }); else openSheet('recette', { j: dest.j, s: dest.s, d: dest.d || null }); }
