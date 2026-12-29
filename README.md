@@ -10,6 +10,7 @@ Elle s'installe sur un téléphone Android depuis Chrome et fonctionne sans rés
 - Séances Push et Pull : charges, séries, répétitions, historique, et une photo personnelle par exercice
 - Poids, tour de taille, bilans de composition corporelle, objectif daté
 - Rang de régularité, de E à S : à chaque rang le tampon s'équipe (flamme, étoiles, ailes, éclairs, couronne, puis tout en or), avec une scène à chaque passage de rang
+- Eau : une fourchette par jour, de 1,5 à 2 L d'origine (objectif atteint au minimum, aucun verre compté au-delà du plafond), ou une cible unique, au choix dans les réglages
 - Séries : jours d'eau de suite et semaines de sport de suite, remises à zéro au premier jour ou à la première semaine manqués
 - Rappels sur le téléphone (voir plus bas) : eau qu'il reste à boire, série du jour en jeu le soir, série de sport le vendredi
 

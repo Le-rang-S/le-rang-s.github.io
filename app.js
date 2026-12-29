@@ -1031,12 +1031,25 @@ function computeTargets(profile, body, today) {
   return {
     poids, age, imc, lbm, bmrM: Math.round(bmrM), bmrT: (lb && lb.bmr) || null, bmr: Math.round(bmr), src, fact, seances,
     tdee: r10(tdee), rythme, def, plancher, adj, moyenne, repos, sport, prot, lip, glRepos: gl(repos), glSport: gl(sport),
-    deficit, parSemaine: deficit * 7 / 7700, enPause, bas, auPlancher: def > 0 && moyenne <= plancher, eau: p.eau || 2500, plan,
+    deficit, parSemaine: deficit * 7 / 7700, enPause, bas, auPlancher: def > 0 && moyenne <= plancher, eau: eauDe(p).min, eauMax: eauDe(p).max, plan,
   };
 }
+/* Eau du jour. Avec une fourchette, « eau » est le minimum à atteindre et « eauMax » le plafond, les mêmes tous les jours.
+   Avec une cible unique, un demi-litre s'ajoute les jours de séance. */
 function cibleJour(T, type) {
   const sp = !!type && type !== 'repos';
-  return { k: sp ? T.sport : T.repos, p: T.prot, l: T.lip, g: sp ? T.glSport : T.glRepos, eau: T.eau + (sp ? 500 : 0) };
+  return { k: sp ? T.sport : T.repos, p: T.prot, l: T.lip, g: sp ? T.glSport : T.glRepos, eau: T.eauMax ? T.eau : T.eau + (sp ? 500 : 0), eauMax: T.eauMax || null, sport: sp };
+}
+/* L'objectif d'eau du profil : { min, max } en millilitres, par verres de 25 cl. max nul : cible unique.
+   profile.eau : le minimum ; profile.eauMax : le plafond, 0 pour une cible unique. Réglage d'origine : de 1,5 à 2 L.
+   Un profil créé avant la fourchette et resté sur l'ancien réglage d'origine (2,5 L) suit le nouveau. */
+const EAU_DEF = { min: 1500, max: 2000 };
+function eauDe(p) {
+  p = p || {};
+  const v = x => (typeof x === 'number' && isFinite(x) && x >= 1000 && x <= 6000 ? Math.round(x / 250) * 250 : null), min = v(p.eau);
+  if (!('eauMax' in p)) return min == null || min === 2500 ? { min: EAU_DEF.min, max: EAU_DEF.max } : { min, max: null };
+  const m = min == null ? EAU_DEF.min : min, max = v(p.eauMax);
+  return { min: m, max: max != null && max > m ? max : null };
 }
 
 /* Tendance du poids : droite de régression sur les `fen` derniers jours.
@@ -1462,7 +1475,7 @@ function ecartJours(a, b) { return Math.round((dateOf(b) - dateOf(a)) / 864e5); 
    qui prolonge la série quand les jours plus anciens ne sont plus chargés (complet = false). */
 function serieEau(days, today, cible, reg, complet) {
   days = days || {};
-  const ok = d => { const j = days[d]; return !!j && (j.eau || 0) > 0 && (j.eau || 0) >= (j.ec || cible(d)); };
+  const ok = d => { const j = days[d]; return !!j && (j.eau || 0) > 0 && (j.eau || 0) >= (d === today ? cible(d) : j.ec || cible(d)); };
   const hier = addDays(today, -1), auj = ok(today), fin = auj ? today : ok(hier) ? hier : null;
   let n = 0, deb = null;
   if (fin) {
@@ -1479,7 +1492,7 @@ function serieEau(days, today, cible, reg, complet) {
     if (!ok(d)) continue;
     suite = prec && addDays(prec, 1) === d ? suite + 1 : 1; prec = d; if (suite > record) record = suite;
   }
-  const cj = (days[today] && days[today].ec) || cible(today), bu = (days[today] && days[today].eau) || 0;
+  const cj = cible(today), bu = (days[today] && days[today].eau) || 0;
   const dern = !n && reg && reg.n > 0 && reg.d ? { n: reg.n, d: reg.d } : null;          // dernière série, quand il n'y en a plus en cours
   return { n, deb, fin, auj, enJeu: !auj && n > 0, record, cible: cj, bu, verres: Math.max(0, Math.ceil((cj - bu) / 250)), cran: cranSerie(n, PALIERS_EAU), palier: PALIERS_EAU.find(p => p > n) || null, dern };
 }
@@ -1522,7 +1535,7 @@ const fmtLong = iso => dateOf(iso).toLocaleDateString('fr-FR', { weekday: 'long'
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 const pl = (n, un, des) => n + ' ' + (n > 1 ? des : un);
 const VIEWS = {}, ACTIONS = {}, CHANGES = {}, INPUTS = {}, FORMS = {}, SHEETS = {};
-const VERSION = '29 décembre 2026 (926f9670)';
+const VERSION = '29 décembre 2026 (6fcba4bb)';
 
 /* ---------- État ---------- */
 const S = { profile: null, plan: null, program: null, body: null, foods: null, coach: null, rang: null, days: {}, workouts: {} };
@@ -1904,6 +1917,7 @@ function render() {
   const y = sc.scrollTop;
   v.innerHTML = TG ? VIEWS[UI.tab]() : '<p class="empty">Il manque une pesée pour calculer tes cibles.</p><button class="btn" data-a="mesure">Noter une pesée</button>';
   mount(v);
+  if (!ecVu) { ecVu = true; setTimeout(ecAJour, 0); }
   heureVu = heureSigne();
   sc.scrollTop = UI.top ? 0 : y; UI.top = false;
   renderRest();
@@ -1964,6 +1978,9 @@ function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add
 const nowMin = () => { const n = new Date(); return n.getHours() * 60 + n.getMinutes(); };
 const etatDuJour = d => (d === TODAY && S.profile ? etatRepas(S.days[d], planJour(d), heuresDe(S.profile), nowMin()) : null);
 const quandLigne = e => { const q = e ? quandRepas(e, nowMin()) : null; return q ? '<span class="quand q-' + q.ton + '" data-s="' + e.s + '">' + ic('clock', 's') + '<span>' + esc(q.t) + '</span></span>' : ''; };
+/* La cible d'eau gardée avec la journée en cours (pour la série, une fois le jour passé) suit le réglage et le type de journée du moment. */
+let ecVu = false;
+function ecAJour() { const j = S.days && S.days[TODAY]; if (S.profile && TG && j && j.eau > 0 && j.ec !== cibleEau(TODAY) && canWrite()) mutate('days/' + TODAY, day => { day.ec = cibleEau(TODAY); }, { quiet: true }); }
 /* Journée décalée par un repas tardif : la suite prévue, en une note. */
 const NOMS_REPAS = { pdj: 'petit-déjeuner', dej: 'déjeuner', col: 'collation', din: 'dîner' };
 const decaleNote = er => { const t = planTexte(er, NOMS_REPAS); return t ? '<p class="decale">' + ic('clock', 's') + '<span>' + esc(t) + '</span></p>' : ''; };
@@ -2015,11 +2032,13 @@ function apports(tot, cj) {
   h += '<div class="mlist">' + meterRow('Protéines', tot.p, cj.p, 'g', 'var(--s1)') + meterRow('Glucides', tot.g, cj.g, 'g', 'var(--s2)') + meterRow('Lipides', tot.l, cj.l, 'g', 'var(--s3)') + '</div>';
   return h;
 }
+const litres = v => nf(v / 1000, 2).replace(/,?0+$/, '');
+/* Les verres du jour. Avec une fourchette : les verres jusqu'au minimum, puis ceux qui mènent au plafond, en pointillé. Rien au-delà. */
 function eauBloc(d, day, cj) {
-  const ml = (day && day.eau) || 0, n = Math.round(cj.eau / 250);
-  let h = '<div class="water"><div class="mrow-h"><span>Eau</span><span class="num"><b>' + nf(ml / 1000, 2).replace(/,?0+$/, '') + ' L</b> sur ' + nf(cj.eau / 1000, 1) + ' L</span></div><div class="glasses" role="group" aria-label="Verres d’eau de 25 cl">';
-  for (let i = 1; i <= n; i++) h += '<button class="glass" data-a="eau" data-d="' + d + '" data-n="' + i + '" aria-pressed="' + (ml >= i * 250) + '" aria-label="' + i + ' verre' + (i > 1 ? 's' : '') + '"></button>';
-  return h + '</div><span class="hint">Un verre vaut 25 cl. Touche le dernier verre plein pour le retirer.</span></div>';
+  const ml = (day && day.eau) || 0, nMin = Math.round(cj.eau / 250), n = Math.round((cj.eauMax || cj.eau) / 250);
+  let h = '<div class="water"><div class="mrow-h"><span>Eau</span><span class="num"><b>' + litres(ml) + ' L</b> sur ' + (cj.eauMax ? litres(cj.eau) + ' à ' + litres(cj.eauMax) : nf(cj.eau / 1000, 1)) + ' L</span></div><div class="glasses" role="group" aria-label="Verres d’eau de 25 cl">';
+  for (let i = 1; i <= n; i++) h += '<button class="glass' + (i > nMin ? ' plus' : '') + '" data-a="eau" data-d="' + d + '" data-n="' + i + '" aria-pressed="' + (ml >= i * 250) + '" aria-label="' + i + ' verre' + (i > 1 ? 's' : '') + (i > nMin ? ', au-delà du minimum' : '') + '"></button>';
+  return h + '</div><span class="hint">Un verre vaut 25 cl. Touche le dernier verre plein pour le retirer.' + (cj.eauMax ? ' Objectif atteint dès ' + litres(cj.eau) + ' L ; les verres en pointillé mènent à ' + litres(cj.eauMax) + ' L, ton plafond.' + (cj.sport ? ' Jour de séance : vise plutôt le haut de la fourchette.' : '') : '') + '</span></div>';
 }
 function suppBloc(d, day, tot) {
   const sv = S.profile.suivi || {}; if (!sv.whey && !sv.crea) return '';
@@ -2214,7 +2233,7 @@ FORMS.bienvenue = f => {
   if (SLOTS.some((s, i) => i && heures.h[s] <= heures.h[SLOTS[i - 1]])) return toast('Indique tes heures de repas dans l’ordre de la journée.');
   if (!canWrite()) return toast('Tes données se chargent. Réessaie dans un instant.');
   mutate('body', b => { b.m = b.m || {}; b.m[TODAY] = { p: v.poids }; }, { quiet: true });
-  mutate('profile', p => Object.assign(p, { v: 1, prenom: v.prenom, sexe: v.sexe, naissance: v.naissance, taille: v.taille, activite: 'assis', jours: {}, rythme: 'progressif', adj: 0, adjLog: [], obj: { poids: v.obj || null }, prefs: '', eau: 2500, suivi: { whey: true, crea: true }, famille: 1, marges: {}, repos: 90, depart: TODAY, heures }));
+  mutate('profile', p => Object.assign(p, { v: 1, prenom: v.prenom, sexe: v.sexe, naissance: v.naissance, taille: v.taille, activite: 'assis', jours: {}, rythme: 'progressif', adj: 0, adjLog: [], obj: { poids: v.obj || null }, prefs: '', eau: EAU_DEF.min, eauMax: EAU_DEF.max, suivi: { whey: true, crea: true }, famille: 1, marges: {}, repos: 90, depart: TODAY, heures }));
 };
 
 /* =====================================================================
@@ -2354,7 +2373,7 @@ SHEETS.serie = sh => {
     + (s.palier ? '<div class="kv"><span>Prochain palier</span><b class="num">' + pl(s.palier, un[0], un[1]) + '</b></div>' : '')
     + (s.dern ? '<div class="kv"><span>Dernière série</span><b class="num">' + pl(s.dern.n, un[0], un[1]) + '</b></div>' : '') + '</div>';
   h += '<h3 style="margin-top:18px">La règle</h3><p style="margin-top:6px;max-width:62ch">' + (k === 'eau'
-    ? 'Un jour compte quand tu atteins ta cible d’eau : ' + nf(TG.eau / 1000, 1).replace(/,0$/, '') + ' L, et ' + nf((TG.eau + 500) / 1000, 1).replace(/,0$/, '') + ' L les jours de séance. Un jour manqué, et la série repart de zéro. La journée en cours reste en jeu jusqu’à minuit.'
+    ? (TG.eauMax ? 'Un jour compte dès que tu bois ' + litres(TG.eau) + ' L, le bas de ta fourchette. Elle s’arrête à ' + litres(TG.eauMax) + ' L : l’appli ne compte pas de verre au-delà.' : 'Un jour compte quand tu atteins ta cible d’eau : ' + nf(TG.eau / 1000, 1).replace(/,0$/, '') + ' L, et ' + nf((TG.eau + 500) / 1000, 1).replace(/,0$/, '') + ' L les jours de séance.') + ' Un jour manqué, et la série repart de zéro. La journée en cours reste en jeu jusqu’à minuit.'
     : 'Une semaine compte quand tu fais tes ' + pl(s.prevues, 'séance prévue', 'séances prévues') + ', du lundi au dimanche. Une semaine manquée, et la série repart de zéro. La semaine en cours reste en jeu jusqu’à dimanche soir.') + '</p>'
     + '<p style="margin-top:8px;max-width:62ch">La flamme grandit à chaque palier : ' + P.slice(0, 4).join(', ') + ' ' + un[1] + ', puis au-delà.</p>';
   return { t: L[2], h, f: '<button class="btn" data-a="close">Fermer</button>' };
@@ -2455,7 +2474,7 @@ SHEETS.type = s => {
   return { t: 'Quel jour est-ce ?', h: '<p class="sub" style="padding:8px 0">Les jours de séance, la cible monte de 200 kcal et la collation se place autour de l’entraînement.</p>'
     + ['repos', 'push', 'pull'].map(t => '<button class="opt" data-a="type-set" data-t="' + t + '" aria-pressed="' + (cur === t) + '"><span class="row-m"><span class="row-t">' + (t === 'repos' ? 'Jour de repos' : 'Séance ' + TYPES_L[t]) + '</span><span class="sub num">' + nf(cibleJour(TG, t).k) + ' kcal</span></span>' + (cur === t ? ic('check') : '') + '</button>').join('') };
 };
-ACTIONS['type-set'] = el => { const d = SHEET.d, t = el.dataset.t; closeSheet(true); mutate('days/' + d, day => { day.type = t; }); };
+ACTIONS['type-set'] = el => { const d = SHEET.d, t = el.dataset.t; closeSheet(true); mutate('days/' + d, day => { day.type = t; if (day.eau) day.ec = cibleJour(TG, t).eau; }); };      // la cible d'eau du jour suit le type de journée
 
 /* =====================================================================
    INTERFACE (2/3) : repas (journal, menus, courses)
@@ -3577,6 +3596,7 @@ ACTIONS['chat-raz'] = () => { if (chatLive) chatLive.ctl.abort(); mutate('coach'
 
 /* ---------- Réglages ---------- */
 ACTIONS.reglages = () => openSheet('reglages');
+const eauTxt = p => { const e = eauDe(p); return e.max ? 'Objectif atteint dès ' + litres(e.min) + ' L, sans dépasser ' + litres(e.max) + ' L : la même fourchette tous les jours. Vide « Au plus » pour une cible unique.' : 'Cible unique de ' + litres(e.min) + ' L, et un demi-litre de plus les jours de séance. Remplis « Au plus » pour une fourchette.'; };
 const ciblesTxt = T => (T ? 'Cibles actuelles : ' + nf(T.repos) + ' kcal les jours de repos, ' + nf(T.sport) + ' les jours de séance' + (T.def > 0 ? ', soit environ ' + nf(T.parSemaine, 1) + ' kg par semaine.' : ', sans déficit.') : '');
 SHEETS.reglages = sh => {
   const p = S.profile, T = TG, M = Object.assign({}, MARGES, p.marges || {}), sv = p.suivi || {};
@@ -3586,7 +3606,9 @@ SHEETS.reglages = sh => {
   h += '<p class="hint" id="r-cibles">' + ciblesTxt(T) + '</p>';
   h += '<span class="flabel" style="display:block;margin-top:14px">Jours de séance habituels</span><div class="grid3">' + JOURS.map(j => sel('r-j-' + j, JOURS_L[j].slice(0, 3) + '.', (p.jours || {})[j] || 'repos', [['repos', 'Repos'], ['push', 'Push'], ['pull', 'Pull']], 'reg')).join('') + '</div>';
   h += '<h3 style="margin-top:18px">Alimentation</h3><div class="f"><label for="r-prefs">Préférences et aliments à éviter</label><textarea class="in" id="r-prefs" data-c="reg">' + esc(p.prefs || '') + '</textarea><span class="hint">Le coach les respecte dans ses réponses.</span></div>'
-    + '<div class="grid2">' + fld('r-eau', 'Eau par jour (L)', fv((p.eau || 2500) / 1000), { mode: 'decimal', c: 'reg' }) + fld('r-repos', 'Repos entre séries (s)', p.repos == null ? 90 : p.repos, { mode: 'numeric', c: 'reg' }) + '</div>'
+    + '<div class="grid2">' + fld('r-eau', 'Eau par jour, au moins (L)', fv(eauDe(p).min / 1000), { mode: 'decimal', c: 'reg' }) + fld('r-eaumax', 'Au plus (L)', eauDe(p).max ? fv(eauDe(p).max / 1000) : '', { mode: 'decimal', c: 'reg' }) + '</div>'
+    + '<p class="hint" id="r-eau-t">' + esc(eauTxt(p)) + '</p>'
+    + fld('r-repos', 'Repos entre séries (s)', p.repos == null ? 90 : p.repos, { mode: 'numeric', c: 'reg' })
     + '<label class="check"><input type="checkbox" id="r-crea" data-c="reg"' + (sv.crea ? ' checked' : '') + '><span>Suivre la créatine</span></label><label class="check"><input type="checkbox" id="r-whey" data-c="reg"' + (sv.whey ? ' checked' : '') + '><span>Suivre la whey</span></label>';
   h += reglagesHeures(p);
   h += '<h3 style="margin-top:18px">Marges d’erreur des bilans</h3><div class="grid2">' + fld('r-m-mg', 'Masse grasse (± kg)', fv(M.mg), { mode: 'decimal', c: 'reg' }) + fld('r-m-mm', 'Masse musculaire (± kg)', fv(M.mm), { mode: 'decimal', c: 'reg' }) + '</div>';
@@ -3645,7 +3667,7 @@ let INSTALL = null;
 const estInstallee = () => !!(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
 ACTIONS.installer = async () => { if (!INSTALL) return; const e = INSTALL; INSTALL = null; try { await e.prompt(); } catch (err) { /* refusé */ } if (SHEET && SHEET.name === 'reglages') renderSheet(); };
 CHANGES.reg = el => {
-  const id = el.id, v = el.value; let relire = false, heures = false;
+  const id = el.id, v = el.value; let relire = false, heures = false, eau = false;
   const ok = mutate('profile', p => {
     if (id === 'r-prenom') p.prenom = v.trim().slice(0, 30);
     else if (id === 'r-sexe') { p.sexe = v; relire = true; }
@@ -3655,7 +3677,11 @@ CHANGES.reg = el => {
     else if (id === 'r-activite') { p.activite = v; relire = true; }
     else if (id.startsWith('r-j-')) { p.jours = Object.assign({}, p.jours); if (v === 'repos') delete p.jours[id.slice(4)]; else p.jours[id.slice(4)] = v; relire = true; }
     else if (id === 'r-prefs') p.prefs = v.trim().slice(0, 600);
-    else if (id === 'r-eau') { const n = num(v); if (n && n >= 1 && n <= 6) p.eau = Math.round(n * 1000 / 250) * 250; }
+    else if (id === 'r-eau' || id === 'r-eaumax') {
+      const e = eauDe(p), n = num(v), q = n && n >= 1 && n <= 6 ? Math.round(n * 4) * 250 : null; eau = true;
+      if (id === 'r-eau') { if (q) e.min = q; } else e.max = q;                              // « au plus » vidé : cible unique
+      p.eau = e.min; p.eauMax = e.max && e.max > e.min ? e.max : 0;
+    }
     else if (id === 'r-repos') { const n = num(v); if (n != null && n >= 0 && n <= 600) p.repos = Math.round(n); }
     else if (id === 'r-crea' || id === 'r-whey') { p.suivi = Object.assign({}, p.suivi); p.suivi[id.slice(2)] = el.checked; }
     else if (id === 'r-m-mg' || id === 'r-m-mm') { const n = num(v); if (n != null && n >= 0.1 && n <= 5) { p.marges = Object.assign({}, p.marges); p.marges[id.slice(4)] = n; } }
@@ -3672,6 +3698,10 @@ CHANGES.reg = el => {
     for (const s of SLOTS) { poser('r-h-' + s, H[s].h); if (s !== 'din') poser('r-f-' + s, H[s].fin); }
     if (minDe(v) == null && el.type === 'time') el.value = hhmm(id === 'r-coucher' ? H.coucher : id.startsWith('r-h-') ? H[id.slice(4)].h : H[id.slice(4)].fin);
     const l = $('#r-limite'); if (l) l.textContent = limiteTxt(H); scheduleRender();
+  }
+  if (ok && eau) {                                                                        // les deux champs reprennent ce qui est retenu, et la cible gardée pour aujourd'hui suit
+    const e = eauDe(S.profile), a = $('#r-eau'), b = $('#r-eaumax'), t = $('#r-eau-t'); if (a) a.value = fv(e.min / 1000); if (b) b.value = e.max ? fv(e.max / 1000) : ''; if (t) t.textContent = eauTxt(S.profile);
+    TG = computeTargets(S.profile, S.body, TODAY); ecAJour(); scheduleRender();
   }
   if (ok && relire) { TG = computeTargets(S.profile, S.body, TODAY); const c = $('#r-cibles'); if (c) c.textContent = ciblesTxt(TG); }
 };
@@ -3710,7 +3740,7 @@ function nettoyerImport(r) {
     v: 2, prenom: tx(p0.prenom, 30), sexe: p0.sexe === 'f' ? 'f' : 'h', naissance: Math.round(naissance), taille: Math.round(taille), activite: ACTIVITES[p0.activite] ? p0.activite : 'assis', jours,
     rythme: RYTHMES[p0.rythme] && (p0.rythme !== 'date' || obj.date) ? p0.rythme : 'progressif', adj: nb(p0.adj, -300, 400) || 0,
     adjLog: (Array.isArray(p0.adjLog) ? p0.adjLog : []).filter(a => a && ISO.test(a.d || '') && nb(a.delta, -300, 400) != null).slice(-30).map(a => ({ d: a.d, delta: nb(a.delta, -300, 400), why: tx(a.why, 80) })),
-    obj, prefs: tx(p0.prefs, 600), eau: nb(p0.eau, 1000, 6000) || 2500, suivi: { whey: !!(p0.suivi && p0.suivi.whey), crea: !!(p0.suivi && p0.suivi.crea) }, famille: Math.round(nb(p0.famille, 1, 10) || 1), marges: {},
+    obj, prefs: tx(p0.prefs, 600), eau: nb(p0.eau, 1000, 6000) || 2500, ...('eauMax' in p0 ? { eauMax: nb(p0.eauMax, 1000, 6000) || 0 } : {}), suivi: { whey: !!(p0.suivi && p0.suivi.whey), crea: !!(p0.suivi && p0.suivi.crea) }, famille: Math.round(nb(p0.famille, 1, 10) || 1), marges: {},
     repos: nb(p0.repos, 0, 600) == null ? 90 : Math.round(nb(p0.repos, 0, 600)), depart: ISO.test(p0.depart || '') ? p0.depart : TODAY,
   };
   if (p0.marges && typeof p0.marges === 'object') for (const k of ['mg', 'mm']) { const v = nb(p0.marges[k], 0.1, 5); if (v != null) profile.marges[k] = v; }
@@ -3849,7 +3879,8 @@ const RAPPELS = {
     let n = 0;
     for (const d of Object.keys(v)) {
       const k = Math.min(40, Math.round(+v[d]) || 0); if (!ISO.test(d) || k < 1) continue;
-      if (mutate('days/' + d, day => { day.eau = Math.min(10000, (day.eau || 0) + k * 250); day.ec = day.ec || cibleEau(d); })) n += k;
+      const haut = cibleJour(TG, typeOf(d)).eauMax || 10000, avant = (S.days[d] && S.days[d].eau) || 0, apres = Math.max(avant, Math.min(haut, avant + k * 250));          // avec une fourchette, rien ne se compte au-delà du plafond
+      if (apres > avant && mutate('days/' + d, day => { day.eau = apres; day.ec = day.ec || cibleEau(d); })) n += Math.round((apres - avant) / 250);
     }
     await this.ecrire('verres', null);
     if (n) toast(pl(n, 'verre ajouté', 'verres ajoutés') + ' depuis tes notifications');
