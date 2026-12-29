@@ -524,31 +524,49 @@ ACTIONS.eau = el => { const d = el.dataset.d, n = +el.dataset.n; mutate('days/' 
 ACTIONS.crea = el => mutate('days/' + el.dataset.d, day => { day.crea = !day.crea; });
 ACTIONS.whey = el => { const f = F.whey; mutate('days/' + el.dataset.d, day => { day.meals = day.meals || {}; (day.meals.extra = day.meals.extra || []).push({ id: newId(), n: 'Whey (1 dose)', k: Math.round(f.k * 0.3), p: +(f.p * 0.3).toFixed(1), g: +(f.g * 0.3).toFixed(1), l: +(f.l * 0.3).toFixed(1), x: 1, w: 1 }); }); toast('Dose de whey ajoutée au journal'); };
 
-/* ---------- Mètre ruban ---------- */
-let tapeVu = false;
+/* ---------- Jauge d'aura : la règle graduée du poids et du tour de taille ----------
+   Une bande sombre et penchée, cernée d'encre comme les titres, avec son ombre franche. Graduations claires, repères jaunes,
+   étoile sur l'objectif. Le chemin parcouru se remplit d'énergie, de l'orange au jaune ; un recul se lit en hachures, sans éclat. */
+let tapeVu = false, tapeN = 0;
+const etoile = (cx, cy, R, r) => { let d = ''; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r : R; d += (i ? 'L' : 'M') + (cx + q * Math.cos(a)).toFixed(1) + ',' + (cy + q * Math.sin(a)).toFixed(1); } return d + 'Z'; };
 function drawTape(el, o) {
-  const W = Math.max(240, el.clientWidth || 328), top = 15, th = 40, H = top + th + 22;
+  const id = 'tp' + (++tapeN), Wt = Math.max(240, el.clientWidth || 328), W = Wt - 5, top = 20, th = 44, bas = top + th, H = bas + 26, dx = 10, f = v => v.toFixed(1);
   const vals = [o.start, o.cur, o.goal].filter(v => v != null);
   let lo = Math.min(...vals), hi = Math.max(...vals); const span = Math.max(hi - lo, o.min || 2); const c = (lo + hi) / 2; lo = Math.min(lo, c - span / 2) - span * 0.1; hi = Math.max(hi, c + span / 2) + span * 0.1;
   const rev = o.goal != null && o.start != null ? o.goal < o.start : true;
   const X = v => (rev ? hi - v : v - lo) / (hi - lo) * W, px = W / (hi - lo);
   const pas = [0.1, 0.2, 0.5, 1, 2, 5, 10].find(p => p * px >= 5) || 10, gros = [1, 2, 5, 10, 20, 50].find(p => p * px >= 36) || 50;
-  let g = '<rect class="body" x="0" y="' + top + '" width="' + W + '" height="' + th + '" rx="4"/>';
-  if (o.start != null && o.cur != null && Math.abs(X(o.start) - X(o.cur)) > 1) { const a = Math.min(X(o.start), X(o.cur)), b = Math.max(X(o.start), X(o.cur)); g += '<rect class="done" x="' + a.toFixed(1) + '" y="' + top + '" width="' + (b - a).toFixed(1) + '" height="' + th + '"/>'; }
-  for (let i = Math.ceil(lo / pas); i * pas <= hi; i++) {
-    const v = +(i * pas).toFixed(2), x = X(v); if (x < 3 || x > W - 3) continue;
-    const maj = Math.abs(v / gros - Math.round(v / gros)) < 1e-6, mid = !maj && Math.abs(v * 2 / gros - Math.round(v * 2 / gros)) < 1e-6;
-    g += '<line class="tk" x1="' + x.toFixed(1) + '" x2="' + x.toFixed(1) + '" y1="' + top + '" y2="' + (top + (maj ? 15 : mid ? 10 : 6)) + '"/>';
-    if (maj && x > 12 && x < W - 12) g += '<text class="tn" x="' + x.toFixed(1) + '" y="' + (top + 30) + '" text-anchor="middle">' + nf(v) + '</text>';
+  const xs = o.start != null ? X(o.start) : null, xc = o.cur != null ? X(o.cur) : null, xg = o.goal != null ? X(o.goal) : null;
+  const forme = dx + ',' + top + ' ' + W + ',' + top + ' ' + (W - dx) + ',' + bas + ' 0,' + bas;
+  const defs = '<clipPath id="' + id + 'c"><polygon points="' + forme + '"/></clipPath>'
+    + '<linearGradient id="' + id + 'o" x1="0" x2="1"><stop offset="0" stop-color="#1f6ef2" stop-opacity="0"/><stop offset="1" stop-color="#1f6ef2" stop-opacity=".55"/></linearGradient>'
+    + '<pattern id="' + id + 'd" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><circle cx="3.5" cy="3.5" r="1.1" fill="#fff" opacity=".13"/></pattern>'
+    + '<linearGradient id="' + id + 'f" x1="0" x2="1"><stop offset="0" stop-color="#ff6b1a"/><stop offset="1" stop-color="#ffd31a"/></linearGradient>'
+    + '<pattern id="' + id + 's" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="skewX(-28)"><rect width="5" height="16" fill="#fff" opacity=".28"/></pattern>'
+    + '<pattern id="' + id + 'h" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="2.4" height="7" fill="#fff" opacity=".3"/></pattern>';
+  let g = '<polygon class="omb" points="' + forme + '" transform="translate(4,4)"/><polygon class="body" points="' + forme + '"/>', dans = '<rect x="0" y="' + top + '" width="' + W + '" height="' + th + '" fill="url(#' + id + 'o)"/><rect x="0" y="' + top + '" width="' + W + '" height="' + th + '" fill="url(#' + id + 'd)"/>';
+  // le chemin parcouru : de l'énergie s'il rapproche de l'objectif, des hachures sinon
+  const ecart = xs != null && xc != null && Math.abs(xs - xc) > 1, vers = ecart && xg != null && Math.sign(xc - xs) === Math.sign(xg - xs), anime = vers && !tapeVu;
+  if (ecart) {
+    const x1 = Math.min(xs, xc), l = Math.abs(xc - xs), y = bas - 15;
+    dans += vers ? '<g class="fait" style="transform-origin:' + f(xs) + 'px 0;transform:scaleX(' + (anime ? 0 : 1) + ')"><rect x="' + f(x1) + '" y="' + y + '" width="' + f(l) + '" height="15" fill="url(#' + id + 'f)"/><rect x="' + f(x1) + '" y="' + y + '" width="' + f(l) + '" height="15" fill="url(#' + id + 's)"/><rect x="' + f(xc - 1.5) + '" y="' + (y - 3) + '" width="3" height="18" fill="#fff"/></g>'
+      : '<rect x="' + f(x1) + '" y="' + y + '" width="' + f(l) + '" height="15" fill="url(#' + id + 'h)"/>';
   }
-  const rep = (v, t) => { const x = X(v), a = x < 70 ? 'start' : x > W - 70 ? 'end' : 'middle'; return '<line class="mk" x1="' + x.toFixed(1) + '" x2="' + x.toFixed(1) + '" y1="' + (top + th - 9) + '" y2="' + (top + th + 5) + '"/><text class="ml" x="' + x.toFixed(1) + '" y="' + (H - 3) + '" text-anchor="' + a + '">' + t + '</text>'; };
-  const loin = o.start != null && o.goal != null ? Math.abs(X(o.start) - X(o.goal)) > 150 : true;
-  if (o.start != null && (loin || o.goal == null)) g += rep(o.start, 'Départ ' + nf(o.start, 1));
-  if (o.goal != null) g += rep(o.goal, 'Objectif ' + nf(o.goal, 1));
-  const xc = o.cur != null ? X(o.cur) : null, x0 = o.start != null && !tapeVu ? X(o.start) : xc;
-  if (xc != null) g += '<path class="ptr" d="M-8,0 L8,0 L0,13 Z" style="transform:translate(' + x0.toFixed(1) + 'px,3px)"/>';
-  el.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(o.label) + '">' + g + '</svg>';
-  if (xc != null && x0 !== xc) requestAnimationFrame(() => requestAnimationFrame(() => { const p = $('.ptr', el); if (p) p.style.transform = 'translate(' + xc.toFixed(1) + 'px,3px)'; }));
+  g += '<g clip-path="url(#' + id + 'c)">' + dans + '</g>';
+  for (let i = Math.ceil(lo / pas); i * pas <= hi; i++) {
+    const v = +(i * pas).toFixed(2), x = X(v); if (x < dx + 2 || x > W - 3) continue;
+    const maj = Math.abs(v / gros - Math.round(v / gros)) < 1e-6, mid = !maj && Math.abs(v * 2 / gros - Math.round(v * 2 / gros)) < 1e-6;
+    g += '<line class="tk' + (maj ? ' M' : mid ? ' m' : '') + '" x1="' + f(x) + '" x2="' + f(x) + '" y1="' + (top + 1) + '" y2="' + (top + (maj ? 16 : mid ? 10 : 6)) + '"/>';
+    if (maj && x > 16 && x < W - 16) g += '<text class="tn" x="' + f(x) + '" y="' + (top + 30) + '" text-anchor="middle">' + nf(v) + '</text>';
+  }
+  const nom = (x, t) => '<text class="ml" x="' + f(x) + '" y="' + (H - 3) + '" text-anchor="' + (x < 70 ? 'start' : x > W - 70 ? 'end' : 'middle') + '">' + t + '</text>';
+  const loin = xs != null && xg != null ? Math.abs(xs - xg) > 150 : true;
+  if (xs != null && (loin || xg == null)) g += '<line class="mk" x1="' + f(xs) + '" x2="' + f(xs) + '" y1="' + (bas - 9) + '" y2="' + (bas + 6) + '"/><line class="mk in" x1="' + f(xs) + '" x2="' + f(xs) + '" y1="' + (bas - 9) + '" y2="' + (bas - 1.5) + '"/>' + nom(xs, 'Départ ' + nf(o.start, 1));
+  if (xg != null) g += '<path class="star" d="' + etoile(xg, bas + 1, 9.5, 4.2) + '"/>' + nom(xg, 'Objectif ' + nf(o.goal, 1));
+  const x0 = xs != null && !tapeVu ? xs : xc;
+  if (xc != null) g += '<g class="ptr" style="transform:translate(' + f(x0) + 'px,0)"><path class="lz" d="M0,' + (top + 1) + ' L-9,' + (top - 9) + ' L0,' + (top - 19) + ' L9,' + (top - 9) + ' Z"/><path class="co" d="M0,' + (top - 4.5) + ' L-4,' + (top - 9) + ' L0,' + (top - 13.5) + ' L4,' + (top - 9) + ' Z"/></g>';
+  el.innerHTML = '<svg viewBox="0 0 ' + Wt + ' ' + H + '" role="img" aria-label="' + esc(o.label) + '"><defs>' + defs + '</defs>' + g + '</svg>';
+  if (xc != null && (x0 !== xc || anime)) requestAnimationFrame(() => requestAnimationFrame(() => { const p = $('.ptr', el), z = $('.fait', el); if (p) p.style.transform = 'translate(' + f(xc) + 'px,0)'; if (z) z.style.transform = 'scaleX(1)'; }));
   tapeVu = true;
 }
 function depart(champ) { const a = serie(S.body, champ); if (!a.length) return null; const d0 = S.profile.depart; return (d0 && a.find(x => x.d >= d0)) || a[0]; }
