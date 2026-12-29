@@ -1,0 +1,402 @@
+# Aliments et plats du quotidien pour le journal de Rang S.
+# Une ligne : source | nom affiché | unité (singulier) | unité (pluriel) | grammes par unité | options | mots pour la recherche
+#   source : =code Ciqual, ou motif de recherche dans la table (mots présents, !mot exclu, g:groupe), ou e:kcal/prot/gluc/lip pour 100 g (estimation, hors table)
+#   options : n pièces entières, d demi-pièces admises, f fractions (¼, ½…), c cuillères ; l liquide (ml) ; s afficher aussi le poids
+# Les valeurs pour 100 g viennent de la table Ciqual 2025 (Anses). Les portions sont des mesures ménagères courantes, estimées.
+
+## Œufs
+=22010 | Œuf dur | œuf | œufs | 55 | n | cuit mollet
+=22014 | Œuf à la coque | œuf | œufs | 55 | n | 
+=22505 | Œuf au plat | œuf | œufs | 55 | n | sur le plat miroir cheval
+=22502 | Œufs brouillés | œuf | œufs | 60 | n | brouille brouillade
+=22011 | Œuf poché | œuf | œufs | 55 | n | 
+=22500 | Omelette nature | œuf | œufs | 60 | n | omelette
+=22506 | Omelette au fromage | œuf | œufs | 70 | n | 
+=22507 | Omelette aux lardons | œuf | œufs | 75 | n | jambon
+=22008 | Blanc d’œuf cuit | blanc | blancs | 33 | n | 
+
+## Pains
+=7001 | Pain blanc | tranche | tranches | 30 | ns | pain de menage
+=7001 | Baguette | quart | quarts | 60 | ns | pain francais ficelle
+=7001 | Pistolet, petit pain blanc | pièce | pièces | 55 | ns | petit pain sandwich rond
+=7100 | Pain de campagne | tranche | tranches | 40 | ns | gris
+=7255 | Pain aux céréales | tranche | tranches | 35 | ns | graines multicereales
+=7125 | Pain de seigle | tranche | tranches | 35 | ns | 
+=7200 | Pain de mie blanc | tranche | tranches | 28 | ns | toast carre
+=7111 | Pain de mie complet | tranche | tranches | 28 | ns | toast
+=7004 | Pain grillé, toast | tranche | tranches | 25 | ns | grille-pain
+=7300 | Biscotte | biscotte | biscottes | 8 | n | 
+=7407 | Petit pain grillé suédois | pièce | pièces | 12 | n | krisprolls
+=7410 | Tartine craquante | tartine | tartines | 6 | n | cracotte
+=7352 | Galette de riz soufflé | galette | galettes | 9 | n | 
+=7180 | Pain pita | pain | pains | 60 | ns | kebab
+=7258 | Bagel | bagel | bagels | 85 | ns | 
+=7257 | Muffin anglais | muffin | muffins | 60 | ns | 
+=7815 | Tortilla de blé, wrap | tortilla | tortillas | 60 | ns | galette
+=7710 | Pain au lait, sandwich mou | pièce | pièces | 35 | ns | piccolo
+=7225 | Pain brioché, cramique | tranche | tranches | 40 | ns | craquelin viennois
+=7259 | Pain à hamburger | pain | pains | 55 | ns | bun burger
+
+## Viennoiseries, gâteaux, biscuits
+=7620 | Croissant | croissant | croissants | 60 | ns | 
+=7650 | Croissant aux amandes | croissant | croissants | 110 | ns | 
+=7730 | Pain au chocolat | pièce | pièces | 70 | ns | chocolatine couque
+=7720 | Pain aux raisins | pièce | pièces | 110 | ns | couque suisse escargot
+=7740 | Brioche | tranche | tranches | 40 | ns | 
+=23480 | Chausson aux pommes | chausson | chaussons | 110 | ns | gosette
+=23850 | Gaufre | gaufre | gaufres | 90 | ns | bruxelles liege sucre 
+=23849 | Gaufre fine fourrée | gaufre | gaufres | 30 | ns | galette stroopwafel miel
+=23880 | Beignet, donut | beignet | beignets | 60 | ns | boule de berlin
+=23952 | Muffin au chocolat | muffin | muffins | 80 | ns | 
+=23799 | Crêpe nature | crêpe | crêpes | 50 | ns | 
+=23821 | Crêpe au chocolat | crêpe | crêpes | 70 | ns | nutella
+=23827 | Pancake | pancake | pancakes | 40 | ns | 
+eclair | Éclair | éclair | éclairs | 100 | ns | chocolat cafe patisserie
+tarte pomme !tatin | Tarte aux pommes | part | parts | 120 | ns | 
+tarte fruits !pommes | Tarte aux fruits | part | parts | 120 | ns | fraises
+=23525 | Flan pâtissier | part | parts | 130 | ns | 
+mille-feuille | Mille-feuille | pièce | pièces | 120 | ns | millefeuille
+brownie | Brownie | part | parts | 60 | ns | 
+quatre-quarts | Quatre-quarts, cake | tranche | tranches | 40 | ns | gateau
+gateau chocolat | Gâteau au chocolat | part | parts | 80 | ns | moelleux fondant
+gateau yaourt | Gâteau au yaourt | part | parts | 70 | ns | 
+madeleine | Madeleine | madeleine | madeleines | 25 | n | 
+cookie | Cookie | cookie | cookies | 20 | n | biscuit pepites
+speculoos | Spéculoos | biscuit | biscuits | 8 | n | speculaas
+petit beurre | Petit-beurre | biscuit | biscuits | 8 | n | biscuit sec
+=24016 | Biscuit au chocolat | biscuit | biscuits | 12 | n | petit ecolier
+=24311 | Gaufrette au chocolat | gaufrette | gaufrettes | 10 | n | 
+=23024 | Macaron | macaron | macarons | 15 | n | 
+=19698 | Tiramisu | portion | portions | 100 | ns | 
+=39210 | Mousse au chocolat | pot | pots | 90 | ns | 
+=39200 | Crème dessert au chocolat | pot | pots | 125 | ns | danette
+=39212 | Riz au lait | pot | pots | 115 | ns | 
+=19674 | Flan aux œufs | pot | pots | 100 | ns | caramel
+creme brulee | Crème brûlée | pot | pots | 100 | ns | 
+compote pomme | Compote de pommes | pot | pots | 100 | ns | gourde
+=13187 | Compote sans sucre ajouté | pot | pots | 100 | ns | pomme gourde
+=39515 | Glace, crème glacée | boule | boules | 50 | ns | vanille chocolat creme glacee
+=39524 | Sorbet | boule | boules | 50 | ns | 
+=39509 | Cornet de glace | cornet | cornets | 75 | ns | cone
+=39503 | Glace en bâtonnet | bâtonnet | bâtonnets | 70 | ns | magnum esquimau
+
+## Céréales du matin
+=32004 | Muesli | bol | bols | 45 | fs | cereales
+=32109 | Muesli croustillant, granola | bol | bols | 45 | fs | cruesli
+=32014 | Corn flakes | bol | bols | 30 | fs | petales de mais cereales
+=32001 | Céréales chocolatées | bol | bols | 35 | fs | chocapic
+=32140 | Flocons d’avoine | c. à soupe | c. à soupe | 10 | cs | porridge gruau
+
+## Sur les tartines
+=16400 | Beurre | noisette | noisettes | 10 | ns | beurre doux tartine
+=16402 | Beurre demi-sel | noisette | noisettes | 10 | ns | sale
+matiere grasse g:margarines !frire !friture !allegee | Margarine | noisette | noisettes | 10 | ns | 
+confiture fraise !allegee | Confiture | c. à café | c. à café | 10 | cs | gelee marmelade
+=31008 | Miel | c. à café | c. à café | 7 | cs | 
+=31032 | Pâte à tartiner chocolat noisette | c. à soupe | c. à soupe | 15 | cs | nutella choco
+e:585/3/57/38 | Pâte de spéculoos | c. à soupe | c. à soupe | 15 | cs | lotus
+beurre cacahuete | Beurre de cacahuète | c. à soupe | c. à soupe | 15 | cs | arachide
+=31034 | Sirop d’érable | c. à soupe | c. à soupe | 15 | cs | 
+sucre blanc | Sucre | morceau | morceaux | 5 | n | sucre en poudre
+
+## Lait, yaourts, crèmes
+=19041 | Lait demi-écrémé | verre | verres | 200 | fl | 
+=19023 | Lait entier | verre | verres | 200 | fl | 
+=19050 | Lait écrémé | verre | verres | 200 | fl | 
+=18900 | Boisson au soja | verre | verres | 200 | fl | lait de soja vegetal
+=18107 | Boisson à l’amande | verre | verres | 200 | fl | lait d'amande vegetal
+=18899 | Boisson à l’avoine | verre | verres | 200 | fl | lait d'avoine vegetal
+=19118 | Lait chocolaté | verre | verres | 200 | fl | cacao cecemel chocolat froid
+=19593 | Yaourt nature | pot | pots | 125 | fs | yogourt
+=19594 | Yaourt nature 0 % | pot | pots | 125 | fs | yogourt maigre
+=19587 | Yaourt aux fruits | pot | pots | 125 | fs | yogourt
+=19860 | Yaourt à la grecque | pot | pots | 150 | fs | yogourt grec
+=19508 | Yaourt à boire | bouteille | bouteilles | 100 | fl | actimel
+=19644 | Fromage blanc 0 % | pot | pots | 100 | fs | maigre
+=19646 | Fromage blanc | pot | pots | 100 | fs | demi-ecreme
+=19664 | Petit-suisse | pot | pots | 60 | n | 
+=19410 | Crème fraîche | c. à soupe | c. à soupe | 15 | cs | creme epaisse
+creme legere | Crème légère | c. à soupe | c. à soupe | 15 | cs | 
+=19420 | Crème chantilly | c. à soupe | c. à soupe | 10 | cs | fouettee
+
+## Fromages
+emmental !rape | Emmental | tranche | tranches | 25 | ns | gruyere
+gouda | Gouda | tranche | tranches | 25 | ns | fromage hollande jeune
+cheddar | Cheddar | tranche | tranches | 20 | ns | 
+comte | Comté | portion | portions | 30 | ns | 
+camembert | Camembert | portion | portions | 30 | ns | 
+brie | Brie | portion | portions | 30 | ns | 
+chevre buche | Fromage de chèvre | rondelle | rondelles | 20 | ns | buche
+roquefort | Roquefort, bleu | portion | portions | 30 | ns | fromage bleu
+raclette | Fromage à raclette | tranche | tranches | 30 | ns | 
+maroilles | Maroilles, fromage à croûte lavée | portion | portions | 30 | ns | herve
+parmesan | Parmesan | c. à soupe | c. à soupe | 7 | cs | grana rape
+=12300 | Fromage fondu en tranchette | tranchette | tranchettes | 20 | n | toastinette burger
+=12303 | Fromage fondu en portion | portion | portions | 17 | n | vache qui rit kiri
+=12070 | Fromage frais à tartiner ail et fines herbes | c. à soupe | c. à soupe | 20 | cs | boursin tartare
+=12068 | Fromage frais à tartiner | c. à soupe | c. à soupe | 20 | cs | philadelphia
+ricotta | Ricotta | c. à soupe | c. à soupe | 30 | cs | 
+mascarpone | Mascarpone | c. à soupe | c. à soupe | 25 | cs | 
+=12118 | Fromage râpé | poignée | poignées | 20 | fs | gruyere rape
+
+## Viandes, volailles
+=6251 | Steak haché 5 % cuit | steak | steaks | 100 | ds | boeuf hache maigre
+=6255 | Steak haché 15 % cuit | steak | steaks | 100 | ds | boeuf hache burger
+=6200 | Steak de bœuf grillé | steak | steaks | 130 | ds | bifteck
+=6100 | Entrecôte | pièce | pièces | 180 | ds | boeuf
+boeuf rosbif | Rosbif | tranche | tranches | 40 | ns | roti de boeuf
+=6230 | Bœuf mijoté | portion | portions | 130 | fs | bourguignon carbonnade pot-au-feu
+=36018 | Blanc de poulet cuit | blanc | blancs | 120 | ds | filet escalope
+poulet cuisse rotie | Cuisse de poulet rôtie | cuisse | cuisses | 150 | ds | pilon
+=36005 | Poulet rôti | portion | portions | 130 | fs | 
+dinde escalope cuite | Escalope de dinde cuite | escalope | escalopes | 120 | ds | filet
+porc cote grillee | Côte de porc grillée | côte | côtes | 130 | ds | cotelette
+porc roti cuit | Rôti de porc | tranche | tranches | 50 | ns | 
+porc filet mignon cuit | Filet mignon de porc cuit | portion | portions | 130 | fs | 
+veau escalope cuite | Escalope de veau | escalope | escalopes | 120 | ds | 
+agneau cotelette grillee | Côtelette d’agneau | côtelette | côtelettes | 60 | ns | 
+agneau gigot roti | Gigot d’agneau | tranche | tranches | 60 | ns | 
+lapin cuit | Lapin | portion | portions | 150 | fs | 
+=36205 | Magret de canard | portion | portions | 130 | fs | 
+boulette boeuf cuite | Boulettes de viande | boulette | boulettes | 30 | n | boulet
+saucisse toulouse cuite | Saucisse de porc | saucisse | saucisses | 100 | ds | campagne chipolata barbecue
+chipolata cuite | Chipolata | saucisse | saucisses | 50 | n | 
+=30155 | Merguez | merguez | merguez | 50 | n | 
+saucisse francfort | Saucisse de Francfort | saucisse | saucisses | 45 | n | knack strasbourg hot dog
+cervelas | Cervelas | pièce | pièces | 100 | ds | 
+boudin blanc | Boudin blanc | boudin | boudins | 100 | ds | 
+boudin noir | Boudin noir | boudin | boudins | 100 | ds | 
+cordon bleu | Cordon bleu | pièce | pièces | 100 | ns | 
+nuggets poulet | Nuggets de poulet | nugget | nuggets | 18 | n | croquette poulet
+foie veau cuit | Foie | portion | portions | 120 | fs | abats
+
+## Charcuteries
+jambon cuit superieur | Jambon blanc | tranche | tranches | 40 | n | jambon cuit
+jambon cru | Jambon cru | tranche | tranches | 20 | n | parme serrano ardenne
+=28963 | Blanc de poulet ou de dinde en tranches | tranche | tranches | 30 | n | blanc de poulet
+=28727 | Filet de bacon | tranche | tranches | 15 | n | lard
+=28725 | Lardons | poignée | poignées | 50 | fs | lard
+saucisson sec | Saucisson sec | rondelle | rondelles | 5 | n | salami
+salami | Salami | tranche | tranches | 10 | n | 
+chorizo | Chorizo | rondelle | rondelles | 5 | n | 
+mortadelle | Mortadelle | tranche | tranches | 15 | n | saucisson de jambon
+pate campagne | Pâté | tranche | tranches | 40 | ns | terrine pate de foie
+rillettes porc | Rillettes | c. à soupe | c. à soupe | 20 | cs | 
+e:250/16/2/20 | Américain préparé | c. à soupe | c. à soupe | 30 | cs | filet americain tartare prepare
+=6250 | Filet américain nature | portion | portions | 120 | fs | steak tartare boeuf hache cru
+
+## Poissons et fruits de mer
+saumon cuit | Saumon cuit | pavé | pavés | 120 | ds | pave
+saumon fume | Saumon fumé | tranche | tranches | 30 | n | 
+cabillaud cuit | Cabillaud cuit | filet | filets | 130 | ds | poisson blanc morue
+=26039 | Thon au naturel | petite boîte | petites boîtes | 100 | fs | boite
+=26180 | Thon à l’huile | petite boîte | petites boîtes | 100 | fs | boite
+=26034 | Sardines à l’huile | sardine | sardines | 20 | n | boite
+=26097 | Maquereau en conserve | filet | filets | 80 | ns | 
+poisson pane | Poisson pané | bâtonnet | bâtonnets | 30 | n | fish stick batonnet
+crevette cuite | Crevettes cuites | poignée | poignées | 60 | fs | scampi gambas
+moule cuite | Moules | portion | portions | 150 | fs | moules-frites
+=26046 | Surimi | bâtonnet | bâtonnets | 17 | n | 
+sushi | Sushi, maki | pièce | pièces | 28 | n | nigiri california
+
+## Féculents cuits
+pates cuites !completes | Pâtes cuites | assiette | assiettes | 200 | fs | spaghetti penne macaroni nouilles
+pates completes cuites | Pâtes complètes cuites | assiette | assiettes | 200 | fs | spaghetti
+riz blanc cuit | Riz blanc cuit | bol | bols | 150 | fs | basmati thai
+riz complet cuit | Riz complet cuit | bol | bols | 150 | fs | 
+=9683 | Semoule cuite | bol | bols | 150 | fs | couscous
+quinoa cuit | Quinoa cuit | bol | bols | 150 | fs | 
+boulgour cuit | Boulgour cuit | bol | bols | 150 | fs | 
+pomme de terre vapeur | Pommes de terre vapeur | pomme de terre | pommes de terre | 100 | ds | nature bouillie patate
+pomme de terre four | Pomme de terre au four | pomme de terre | pommes de terre | 180 | ds | robe des champs
+puree pomme de terre lait beurre | Purée de pommes de terre | assiette | assiettes | 200 | fs | stoemp
+=4032 | Frites | portion | portions | 150 | fs | friterie cornet
+=4032 | Cornet de frites de friterie | petit cornet | petits cornets | 250 | fs | fritkot baraque
+=4027 | Pommes de terre sautées | portion | portions | 150 | fs | rissolees
+=4049 | Croquettes de pommes de terre | croquette | croquettes | 25 | n | pommes duchesse noisette
+gratin dauphinois | Gratin dauphinois | portion | portions | 200 | fs | 
+=4102 | Patate douce cuite | portion | portions | 150 | fs | 
+=25510 | Gnocchis | assiette | assiettes | 200 | fs | 
+=9615 | Polenta | portion | portions | 150 | fs | 
+=9081 | Blé cuit (type Ebly) | bol | bols | 150 | fs | 
+nouille asiatique cuite | Nouilles asiatiques cuites | bol | bols | 200 | fs | ramen chinoises riz
+
+## Légumineuses
+lentille cuite | Lentilles cuites | bol | bols | 150 | fs | 
+pois chiche cuit | Pois chiches cuits | bol | bols | 150 | fs | 
+haricot rouge cuit | Haricots rouges cuits | bol | bols | 150 | fs | 
+haricot blanc cuit | Haricots blancs cuits | bol | bols | 150 | fs | cassoulet
+tofu nature | Tofu | portion | portions | 100 | fs | soja
+houmous | Houmous | c. à soupe | c. à soupe | 25 | cs | hummus
+falafel | Falafels | falafel | falafels | 25 | n | 
+
+## Légumes
+=20276 | Tomate | tomate | tomates | 120 | d | 
+tomate cerise | Tomates cerises | tomate | tomates | 12 | n | 
+concombre | Concombre | quart | quarts | 75 | n | 
+carotte crue | Carotte crue | carotte | carottes | 80 | d | rapee
+carotte cuite | Carottes cuites | portion | portions | 150 | fs | 
+laitue | Salade verte | bol | bols | 50 | fs | laitue mache roquette
+haricot vert cuit | Haricots verts | portion | portions | 150 | fs | princesses
+petit pois cuit | Petits pois | portion | portions | 150 | fs | 
+brocoli cuit | Brocoli | portion | portions | 150 | fs | 
+chou-fleur cuit | Chou-fleur | portion | portions | 150 | fs | 
+courgette cuite | Courgettes cuites | portion | portions | 150 | fs | 
+epinard cuit | Épinards | portion | portions | 150 | fs | 
+poireau cuit | Poireaux | portion | portions | 150 | fs | 
+champignon paris | Champignons | portion | portions | 100 | fs | 
+poivron | Poivron | demi | demis | 75 | n | 
+aubergine cuite | Aubergine cuite | portion | portions | 150 | fs | 
+chou blanc | Chou | portion | portions | 150 | fs | chou rouge
+chou bruxelles | Choux de Bruxelles | portion | portions | 150 | fs | 
+=20026 | Chicon, endive | chicon | chicons | 120 | d | witloof
+=25073 | Chicons au gratin | portion | portions | 250 | fs | endive au jambon
+=20003 | Betterave rouge | portion | portions | 100 | fs | 
+=20066 | Maïs doux | c. à soupe | c. à soupe | 25 | cs | 
+=13004 | Avocat | demi | demis | 80 | n | guacamole
+oignon | Oignon | oignon | oignons | 100 | d | 
+ratatouille | Ratatouille | portion | portions | 200 | fs | 
+macedoine legumes | Macédoine de légumes | portion | portions | 150 | fs | jardiniere
+olive | Olives | poignée | poignées | 30 | fs | vertes noires
+cornichon | Cornichons | cornichon | cornichons | 8 | n | 
+
+## Fruits
+pomme crue | Pomme | pomme | pommes | 150 | d | 
+=13005 | Banane | banane | bananes | 120 | d | 
+=13034 | Orange | orange | oranges | 150 | d | 
+=13024 | Clémentine, mandarine | clémentine | clémentines | 70 | n | 
+=13037 | Poire | poire | poires | 150 | d | 
+raisin blanc | Raisin | grappe | grappes | 100 | fs | 
+fraise | Fraises | bol | bols | 150 | fs | 
+framboise | Framboises | poignée | poignées | 60 | fs | 
+myrtille | Myrtilles | poignée | poignées | 60 | fs | 
+=13008 | Cerises | poignée | poignées | 80 | fs | 
+kiwi | Kiwi | kiwi | kiwis | 75 | n | 
+=13043 | Pêche, nectarine | pêche | pêches | 130 | n | 
+abricot | Abricot | abricot | abricots | 45 | n | 
+prune | Prune | prune | prunes | 40 | n | 
+=13026 | Melon | tranche | tranches | 150 | ns | 
+pasteque | Pastèque | tranche | tranches | 200 | ns | 
+ananas | Ananas | tranche | tranches | 80 | ns | 
+mangue | Mangue | demi | demis | 150 | ns | 
+=13040 | Pamplemousse | demi | demis | 150 | n | 
+=13009 | Citron | citron | citrons | 60 | d | jus
+salade fruits | Salade de fruits | bol | bols | 150 | fs | 
+datte | Dattes | datte | dattes | 8 | n | 
+raisin sec | Raisins secs | c. à soupe | c. à soupe | 15 | cs | 
+abricot sec | Abricots secs | abricot | abricots | 8 | n | 
+pruneau | Pruneaux | pruneau | pruneaux | 8 | n | 
+figue seche | Figues sèches | figue | figues | 20 | n | 
+
+## Noix et graines
+=15000 | Amandes | poignée | poignées | 25 | fs | 
+noix cerneau | Noix | poignée | poignées | 25 | fs | cerneaux
+noisette !grillee !salee !chocolat | Noisettes | poignée | poignées | 25 | fs | 
+noix de cajou | Noix de cajou | poignée | poignées | 25 | fs | 
+pistache | Pistaches | poignée | poignées | 25 | fs | 
+cacahuete grillee salee | Cacahuètes salées | poignée | poignées | 30 | fs | arachides
+=15048 | Mélange de noix et fruits secs | poignée | poignées | 30 | fs | etudiant
+graine chia | Graines de chia | c. à soupe | c. à soupe | 10 | cs | 
+graine tournesol | Graines de tournesol | c. à soupe | c. à soupe | 10 | cs | courge
+
+## Matières grasses, sauces
+huile olive | Huile d’olive | c. à soupe | c. à soupe | 10 | cs | 
+huile tournesol | Huile de tournesol | c. à soupe | c. à soupe | 10 | cs | huile de cuisson friture
+mayonnaise !allegee | Mayonnaise | c. à soupe | c. à soupe | 15 | cs | mayo
+ketchup | Ketchup | c. à soupe | c. à soupe | 15 | cs | 
+moutarde | Moutarde | c. à café | c. à café | 5 | cs | 
+sauce barbecue | Sauce barbecue | c. à soupe | c. à soupe | 15 | cs | 
+e:330/1/10/32 | Sauce andalouse | c. à soupe | c. à soupe | 15 | cs | friterie
+e:360/1/8/36 | Sauce samouraï | c. à soupe | c. à soupe | 15 | cs | friterie piquante
+sauce tartare | Sauce tartare | c. à soupe | c. à soupe | 15 | cs | friterie
+sauce cocktail | Sauce cocktail | c. à soupe | c. à soupe | 15 | cs | friterie
+sauce bearnaise | Sauce béarnaise | c. à soupe | c. à soupe | 15 | cs | 
+vinaigrette | Vinaigrette | c. à soupe | c. à soupe | 10 | cs | sauce salade
+sauce soja | Sauce soja | c. à soupe | c. à soupe | 10 | cs | 
+=11107 | Sauce tomate | portion | portions | 100 | fs | coulis napolitaine
+sauce bolognaise | Sauce bolognaise | portion | portions | 125 | fs | 
+pesto | Pesto | c. à soupe | c. à soupe | 15 | cs | 
+sauce bechamel | Sauce béchamel | portion | portions | 60 | fs | sauce blanche
+sauce poivre | Sauce au poivre | portion | portions | 50 | fs | creme champignons archiduc
+=11132 | Sauce curry | portion | portions | 60 | fs | 
+
+## Plats
+lasagne bolognaise | Lasagnes à la bolognaise | portion | portions | 300 | fs | lasagne
+spaghetti bolognaise | Spaghetti bolognaise | assiette | assiettes | 350 | fs | pates bolo
+=25135 | Pâtes carbonara | assiette | assiettes | 300 | fs | spaghetti
+=25435 | Pizza | part | parts | 100 | fs | quart de pizza
+quiche lorraine | Quiche lorraine | part | parts | 130 | fs | tarte salee
+hachis parmentier | Hachis parmentier | portion | portions | 300 | fs | 
+=25138 | Couscous garni | assiette | assiettes | 350 | fs | 
+paella | Paella | assiette | assiettes | 300 | fs | 
+chili con carne | Chili con carne | assiette | assiettes | 300 | fs | 
+riz cantonais | Riz cantonais | assiette | assiettes | 250 | fs | nasi goreng
+poulet curry | Poulet au curry | portion | portions | 250 | fs | 
+blanquette veau | Blanquette de veau | portion | portions | 250 | fs | 
+boeuf bourguignon | Bœuf bourguignon | portion | portions | 250 | fs | carbonnade
+bouchee reine | Vol-au-vent | portion | portions | 200 | fs | bouchee a la reine
+choucroute garnie | Choucroute garnie | assiette | assiettes | 350 | fs | 
+raviolis | Raviolis | assiette | assiettes | 250 | fs | ravioli tortellini
+gratin pates | Gratin de pâtes | portion | portions | 250 | fs | macaroni jambon fromage
+tartiflette | Tartiflette | portion | portions | 250 | fs | 
+moussaka | Moussaka | portion | portions | 250 | fs | 
+tomate farcie | Tomates farcies | tomate | tomates | 150 | n | 
+nem | Nem | nem | nems | 40 | n | loempia rouleau de printemps
+=25428 | Kebab, dürüm | pièce | pièces | 300 | ds | durum pita grec
+hamburger !pain | Hamburger | burger | burgers | 110 | ns | fast-food mcdo
+cheeseburger | Cheeseburger | burger | burgers | 120 | ns | fast-food
+=25521 | Sandwich jambon fromage | demi-baguette | demi-baguettes | 200 | ds | club dagobert
+=25543 | Sandwich garni | demi-baguette | demi-baguettes | 200 | ds | baguette
+croque-monsieur | Croque-monsieur | croque | croques | 120 | ns | 
+hot-dog | Hot-dog | pièce | pièces | 130 | ns | 
+wrap poulet | Wrap au poulet | wrap | wraps | 200 | ds | 
+taboule | Taboulé | portion | portions | 150 | fs | 
+salade cesar | Salade César | assiette | assiettes | 250 | fs | 
+carottes rapees | Carottes râpées assaisonnées | portion | portions | 100 | fs | 
+salade pommes de terre | Salade de pommes de terre | portion | portions | 150 | fs | 
+=25903 | Soupe de légumes | bol | bols | 250 | fl | potage
+soupe tomate | Soupe à la tomate | bol | bols | 250 | fl | potage
+=25945 | Velouté de potiron | bol | bols | 250 | fl | soupe
+e:300/10/22/19 | Croquettes au fromage | croquette | croquettes | 60 | n | fondu parmesan
+friand | Friand, pâté croûte | pièce | pièces | 120 | ns | pain-saucisse feuillete saucisse
+e:250/13/1/21 | Fricadelle | pièce | pièces | 100 | n | fricandelle friterie
+e:215/12/8/15 | Boulets sauce lapin | boulet | boulets | 130 | n | liegeois boulette
+e:255/9/27/12 | Mitraillette | demi-baguette | demi-baguettes | 450 | d | friterie
+
+## Sucreries et apéritif
+chocolat noir 70 | Chocolat noir | carré | carrés | 10 | n | 
+chocolat lait tablette | Chocolat au lait | carré | carrés | 10 | n | 
+chocolat blanc | Chocolat blanc | carré | carrés | 10 | n | 
+=31001 | Barre chocolatée | barre | barres | 45 | n | mars snickers twix
+=31063 | Praline | praline | pralines | 12 | n | chocolat belge bonbon
+bonbon gelifie | Bonbons | poignée | poignées | 25 | fs | haribo
+=31106 | Barre de céréales | barre | barres | 25 | n | 
+e:365/36/33/11 | Barre protéinée | barre | barres | 55 | n | proteine
+=4004 | Chips | poignée | poignées | 30 | fs | 
+biscuit aperitif | Biscuits apéritifs | poignée | poignées | 30 | fs | tuc crackers
+=9230 | Pop-corn | bol | bols | 30 | fs | 
+
+## Boissons
+cola !light !sans | Cola | canette | canettes | 330 | fl | coca soda
+=18060 | Cola sans sucre | canette | canettes | 330 | fl | coca zero light
+limonade | Limonade | canette | canettes | 330 | fl | sprite soda
+=18049 | Soda à l’orange | canette | canettes | 330 | fl | fanta
+=18075 | Thé glacé | canette | canettes | 330 | fl | ice tea
+boisson energisante | Boisson énergisante | canette | canettes | 250 | fl | red bull
+jus orange | Jus d’orange | verre | verres | 200 | fl | 
+jus pomme | Jus de pomme | verre | verres | 200 | fl | 
+jus multifruit | Jus multifruits | verre | verres | 200 | fl | 
+smoothie | Smoothie | verre | verres | 250 | fl | 
+=5001 | Bière blonde, pils | verre | verres | 250 | fl | pils jupiler
+biere forte | Bière spéciale | bouteille | bouteilles | 330 | fl | trappiste triple abbaye
+=5030 | Bière sans alcool | bouteille | bouteilles | 250 | fl | 
+vin rouge | Vin rouge | verre | verres | 125 | fl | 
+vin blanc sec | Vin blanc | verre | verres | 125 | fl | 
+vin rose | Vin rosé | verre | verres | 125 | fl | 
+champagne | Champagne, vin mousseux | coupe | coupes | 100 | fl | cava prosecco
+whisky | Whisky, alcool fort | dose | doses | 40 | fl | rhum vodka gin
+pastis | Pastis | dose | doses | 20 | fl | apero
+cidre | Cidre | verre | verres | 200 | fl | 
+chocolat chaud | Chocolat chaud | tasse | tasses | 200 | fl | cacao
+=18071 | Café noir | tasse | tasses | 100 | fl | expresso
+=18151 | Cappuccino | tasse | tasses | 200 | fl | cafe au lait latte
