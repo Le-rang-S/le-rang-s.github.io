@@ -8,6 +8,7 @@ Elle s'installe sur un téléphone Android depuis Chrome et fonctionne sans rés
 - Horaires des repas : heure habituelle et heure à ne pas dépasser pour chaque repas, délai avant le suivant, dîner conseillé deux heures et demie avant le coucher ; après un repas pris tard, la suite de la journée se décale sans pousser le dîner trop loin ; un repas en retard reste notable, rien n'est bloqué
 - Journal alimentaire : repas prévus, recherche parmi près de 400 aliments et plats courants en portions simples, tes propres aliments créés une fois pour toutes (« Mes aliments »), calories saisies à la main, estimation d'après une photo
 - Séances Push et Pull : charges, séries, répétitions, historique, et une photo personnelle par exercice
+- Repos entre deux séries : décompte, puis notification « Repos terminé » avec la série suivante (ou vibration si les notifications ne sont pas autorisées)
 - Poids, tour de taille, bilans de composition corporelle, objectif daté
 - Rang de régularité, de E à S : à chaque rang le tampon s'équipe (flamme, étoiles, ailes, éclairs, couronne, puis tout en or), avec une scène à chaque passage de rang
 - Eau : une fourchette par jour, de 1,5 à 2 L d'origine (objectif atteint au minimum, aucun verre compté au-delà du plafond), ou une cible unique, au choix dans les réglages
@@ -29,6 +30,10 @@ Pense à exporter une sauvegarde de temps en temps (Réglages, « Exporter mes d
 ## Assistant (facultatif)
 
 L'estimation d'un repas en photo, la lecture d'un bilan et les questions au coach appellent l'API de Claude avec une clé personnelle, à saisir dans Réglages. La clé est gardée sur le téléphone et n'est envoyée qu'à `api.anthropic.com`. Elle ne doit jamais apparaître dans ce dépôt. Sans clé, tout le reste fonctionne.
+
+## Fin du repos entre deux séries
+
+Cette notification ne passe par aucun serveur. Quand une série est validée, l'appli donne l'heure de fin du décompte à son service worker (`sw.js`), qui compte de son côté et affiche « Repos terminé » à l'heure dite, même si l'appli est passée à l'arrière-plan. Pendant le décompte, l'appli garde l'écran allumé. Limite connue : si le téléphone est verrouillé, ou si Android met l'appli en sommeil parce qu'une autre est à l'écran, l'annonce peut partir en retard ; elle indique alors depuis combien de temps le repos est fini. Le réglage se trouve sous « Repos entre séries ».
 
 ## Rappels (facultatif)
 

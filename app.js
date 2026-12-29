@@ -1292,6 +1292,16 @@ function resumeSeance(w) {
   }
   return { series, reps, vol, exos };
 }
+/* Ce qui attend après un repos : la prochaine série à valider, d'abord dans l'exercice qu'on vient de travailler, sinon dans les suivants
+   (puis ceux d'avant, s'il en reste). null quand toutes les séries sont validées. */
+function suiteSeance(w, ei) {
+  const ex = (w && w.ex) || [], n = ex.length, de = Math.min(Math.max(0, ei | 0), Math.max(0, n - 1));
+  for (let k = 0; k < n; k++) {
+    const i = (de + k) % n, sets = (ex[i] && ex[i].sets) || [], si = sets.findIndex(s => !s.ok);
+    if (si >= 0) return { ei: i, si, n: ex[i].n || '', total: sets.length, reps: sets[si].reps || 0, kg: sets[si].kg || 0, autre: k > 0 };
+  }
+  return null;
+}
 /* Rang de régularité, de E à S. Chaque semaine rapporte au plus 100 points :
    6 par jour où au moins deux repas sont notés, 38 pour les séances prévues, 20 pour une pesée.
    Les points ne récompensent ni la vitesse de perte ni le fait de manger moins : un écart noté compte comme un repas noté.
@@ -1535,7 +1545,7 @@ const fmtLong = iso => dateOf(iso).toLocaleDateString('fr-FR', { weekday: 'long'
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 const pl = (n, un, des) => n + ' ' + (n > 1 ? des : un);
 const VIEWS = {}, ACTIONS = {}, CHANGES = {}, INPUTS = {}, FORMS = {}, SHEETS = {};
-const VERSION = '29 décembre 2026 (6fcba4bb)';
+const VERSION = '29 décembre 2026 (b98488a0)';
 
 /* ---------- État ---------- */
 const S = { profile: null, plan: null, program: null, body: null, foods: null, coach: null, rang: null, days: {}, workouts: {} };
@@ -3033,7 +3043,7 @@ CHANGES.set = el => {
   for (const j of suivies) { const i = $('#s' + ei + '-' + j + '-' + (k === 'kg' ? 'k' : 'r')); if (i) i.value = fv(v); }
 };
 CHANGES.cardio = el => majSeance(w => { w.cardio = w.cardio || {}; w.cardio[el.dataset.k] = el.dataset.k === 'min' ? clamp(Math.round(num(el.value) || 0), 0, 300) : el.value; }, { quiet: true });
-ACTIONS['set-ok'] = el => { let on = false; if (majSeance(w => { const s = w.ex[+el.dataset.e].sets[+el.dataset.s]; s.ok = !s.ok; on = s.ok; }) && on) lancerRepos(); };
+ACTIONS['set-ok'] = el => { let on = false; if (majSeance(w => { const s = w.ex[+el.dataset.e].sets[+el.dataset.s]; s.ok = !s.ok; on = s.ok; }) && on) lancerRepos(suiteTexte(brouillon(), +el.dataset.e)); };
 ACTIONS['cardio-ok'] = () => majSeance(w => { w.cardio = w.cardio || {}; w.cardio.ok = !w.cardio.ok; });
 ACTIONS['set-add'] = el => majSeance(w => { const e = w.ex[+el.dataset.e], l = e.sets[e.sets.length - 1] || { kg: 0, reps: 10 }; e.sets.push({ kg: l.kg, reps: l.reps, ok: false }); });
 ACTIONS['set-del'] = el => majSeance(w => { const e = w.ex[+el.dataset.e]; if (e.sets.length > 1) e.sets.pop(); });
@@ -3066,20 +3076,92 @@ FORMS.fin = f => {
   stopRepos(); toast('Séance enregistrée'); UI.sport = 'historique'; UI.top = true; render();
 };
 
-/* Minuteur de repos entre deux séries */
+/* Minuteur de repos entre deux séries.
+   Le décompte suit l'heure : il reste juste si l'appli a été mise de côté un moment, et il se termine même sur une autre rubrique.
+   À la fin, le téléphone prévient : il vibre si l'appli est à l'écran, et une notification part si l'appli est installée et les notifications autorisées.
+   La notification part du service worker (sw.js), qui compte de son côté et continue quand l'appli passe à l'arrière-plan ; l'appli lui
+   redit l'heure de fin toutes les 20 s, ce qui le garde éveillé. L'écran reste allumé pendant le repos : un téléphone endormi ne compte plus. */
 let repos = null;
-function lancerRepos() { const s = S.profile.repos == null ? 90 : S.profile.repos; if (!s) return; if (repos) clearInterval(repos.id); repos = { fin: Date.now() + s * 1000, id: setInterval(renderRest, 500) }; renderRest(); }
-function stopRepos() { if (repos) clearInterval(repos.id); repos = null; renderRest(); }
+const REPOS = {
+  verrou: null, dite: null,
+  possible() { return AUTONOME && 'serviceWorker' in navigator && 'Notification' in window; },
+  /* Il faut aussi que le service worker tienne déjà la page : sans lui, personne pour annoncer, et il ne reste que la vibration. */
+  notif() { return this.possible() && Notification.permission === 'granted' && !!navigator.serviceWorker.controller && !!S.profile && S.profile.reposNotif !== false; },
+  dire(m) { try { const sw = navigator.serviceWorker.controller; if (sw) sw.postMessage({ pause: m }); } catch (e) { /* service worker indisponible : le décompte continue dans l'appli */ } },
+  armer() { if (!repos || !this.notif()) return; repos.arme = Date.now(); this.dire({ id: repos.id, fin: repos.fin, titre: 'Repos terminé', texte: repos.suite }); },
+  /* L'annonce de fin n'a plus lieu d'être dès qu'on est revenu dans l'appli : elle est retirée du téléphone. */
+  ranger() { if (!this.dite) return; const id = this.dite; this.dite = null; this.dire({ id, stop: true }); },
+  async veiller() {
+    if (!repos || this.verrou || document.hidden || !navigator.wakeLock) return;
+    try {
+      const v = await navigator.wakeLock.request('screen');
+      if (!repos || this.verrou) { v.release().catch(() => {}); return; }
+      this.verrou = v; v.addEventListener('release', () => { if (this.verrou === v) this.verrou = null; });
+    } catch (e) { /* refusé (économie d'énergie, par exemple) : le décompte continue */ }
+  },
+  relacher() { const v = this.verrou; this.verrou = null; if (v) v.release().catch(() => {}); },
+};
+/* « Développé couché, série 3 sur 4 : 10 × 40 kg » : ce que dit la notification de fin de repos. */
+function suiteTexte(w, ei) {
+  const s = suiteSeance(w, ei); if (!s) return 'Toutes tes séries sont validées : tu peux terminer ta séance.';
+  const quoi = s.reps > 0 ? (s.kg > 0 ? s.reps + ' × ' + kgTxt(s.kg) + ' kg' : pl(s.reps, 'répétition', 'répétitions')) : '';
+  return (s.autre ? 'Exercice suivant : ' : '') + s.n + ', série ' + (s.si + 1) + ' sur ' + s.total + (quoi ? ' : ' + quoi : '');
+}
+function lancerRepos(suite) {
+  const s = S.profile.repos == null ? 90 : S.profile.repos; if (!s) return;
+  const avant = repos; if (avant) clearInterval(avant.t);
+  REPOS.ranger();
+  repos = { id: newId(), fin: Date.now() + s * 1000, t: setInterval(ticRepos, 500), suite: suite || '', arme: 0 };
+  REPOS.armer(); if (avant && avant.arme && !repos.arme) REPOS.dire({ id: avant.id, stop: true });          // le repos d'avant, remplacé, ne doit plus rien annoncer
+  REPOS.veiller(); renderRest();
+}
+function arreterRepos() { if (repos) clearInterval(repos.t); repos = null; REPOS.relacher(); }
+/* Repos passé, séance terminée ou abandonnée : plus rien à annoncer. */
+function stopRepos() { const r = repos; arreterRepos(); if (r && r.arme) REPOS.dire({ id: r.id, stop: true }); REPOS.ranger(); renderRest(); }
+function finRepos() {
+  const r = repos, tard = Date.now() - r.fin > 5000;                  // l'appli dormait : le moment est passé
+  arreterRepos(); toast('Repos terminé');
+  // la vibration ne dépend ni du mode silencieux des notifications ni de leur autorisation ; elle n'a d'effet que si l'appli est à l'écran
+  if (!tard && !document.hidden) { try { if (navigator.vibrate) navigator.vibrate([220, 110, 220, 110, 420]); } catch (e) { /* pas de vibreur */ } }
+  if (r.arme) {
+    // le service worker a sans doute déjà annoncé la fin ; l'appli le lui redit au cas où il aurait été relancé entre-temps (il n'annonce qu'une fois)
+    if (!tard) { REPOS.dire({ id: r.id, fin: r.fin, titre: 'Repos terminé', texte: r.suite }); REPOS.dite = r.id; }
+    else if (!document.hidden) REPOS.dire({ id: r.id, stop: true });   // l'appli vient d'être rouverte : inutile de sonner, et l'annonce partie entre-temps est retirée
+    else REPOS.dite = r.id;
+  }
+  renderRest();
+}
+function ticRepos() {
+  if (!repos) return;
+  if (Date.now() >= repos.fin) return finRepos();
+  if (repos.arme && Date.now() - repos.arme >= 20000) REPOS.armer();
+  renderRest();
+}
 function renderRest() {
   const el = $('#rest');
   if (!repos || UI.tab !== 'sport') { if (el.firstChild) el.textContent = ''; return; }
-  const r = Math.ceil((repos.fin - Date.now()) / 1000);
-  if (r <= 0) { stopRepos(); toast('Repos terminé'); return; }
+  const r = Math.max(0, Math.ceil((repos.fin - Date.now()) / 1000));
   if (!el.firstChild) el.innerHTML = '<div class="restbar" role="timer" aria-label="Minuteur de repos"><b></b><span>de repos</span><button data-a="repos-plus">+ 30 s</button><button data-a="repos-stop">Passer</button></div>';
   $('b', el).textContent = Math.floor(r / 60) + ':' + String(r % 60).padStart(2, '0');
 }
-ACTIONS['repos-plus'] = () => { if (repos) { repos.fin += 30000; renderRest(); } };
+ACTIONS['repos-plus'] = () => { if (repos) { repos.fin += 30000; REPOS.armer(); renderRest(); } };
 ACTIONS['repos-stop'] = () => stopRepos();
+/* Réglages : ce que fait le téléphone à la fin du repos. La case n'apparaît que là où une notification est possible. */
+function reglagesRepos(p) {
+  if (!REPOS.possible()) return '<p class="hint" id="r-repos-t" style="max-width:62ch">À la fin du décompte, l’appli l’annonce à l’écran. Pour une notification sur le téléphone, il faut l’appli installée.</p>';
+  const perm = Notification.permission, on = perm === 'granted' && p.reposNotif !== false;
+  return '<label class="check"><input type="checkbox" id="r-reposnotif" data-c="repos-notif"' + (on ? ' checked' : '') + (perm === 'denied' ? ' disabled' : '') + '><span>Notification à la fin du repos</span></label>'
+    + '<p class="hint" id="r-repos-t" style="max-width:62ch">' + (perm === 'denied' ? 'Les notifications de Rang S sont bloquées sur ce téléphone. Autorise-les dans les réglages du téléphone (Applications, Rang S, Notifications), puis reviens ici.'
+      : on ? 'À la fin du décompte, ton téléphone te prévient et t’indique la série suivante. L’écran reste allumé pendant le repos. Si tu verrouilles le téléphone ou passes sur une autre appli, la notification peut arriver en retard.'
+      : perm === 'granted' ? 'Sans notification, le téléphone vibre seulement, à la fin du décompte, quand l’appli est à l’écran.'
+      : 'Coche la case pour être prévenu à la fin du décompte : ton téléphone te demandera d’autoriser les notifications.') + '</p>';
+}
+CHANGES['repos-notif'] = async el => {
+  const veut = el.checked; let perm = Notification.permission;
+  if (veut && perm === 'default') { try { perm = await Notification.requestPermission(); } catch (e) { perm = 'default'; } }
+  mutate('profile', p => { if (!veut) p.reposNotif = false; else if (perm === 'granted') delete p.reposNotif; }, { quiet: true });
+  if (SHEET && SHEET.name === 'reglages') renderSheet();
+};
 
 /* ---------- Photos d'exercice ----------
    Une photo par exercice, choisie par la personne (appareil photo ou galerie) pour reconnaître la machine et le mouvement.
@@ -3608,7 +3690,7 @@ SHEETS.reglages = sh => {
   h += '<h3 style="margin-top:18px">Alimentation</h3><div class="f"><label for="r-prefs">Préférences et aliments à éviter</label><textarea class="in" id="r-prefs" data-c="reg">' + esc(p.prefs || '') + '</textarea><span class="hint">Le coach les respecte dans ses réponses.</span></div>'
     + '<div class="grid2">' + fld('r-eau', 'Eau par jour, au moins (L)', fv(eauDe(p).min / 1000), { mode: 'decimal', c: 'reg' }) + fld('r-eaumax', 'Au plus (L)', eauDe(p).max ? fv(eauDe(p).max / 1000) : '', { mode: 'decimal', c: 'reg' }) + '</div>'
     + '<p class="hint" id="r-eau-t">' + esc(eauTxt(p)) + '</p>'
-    + fld('r-repos', 'Repos entre séries (s)', p.repos == null ? 90 : p.repos, { mode: 'numeric', c: 'reg' })
+    + fld('r-repos', 'Repos entre séries (s)', p.repos == null ? 90 : p.repos, { mode: 'numeric', c: 'reg' }) + reglagesRepos(p)
     + '<label class="check"><input type="checkbox" id="r-crea" data-c="reg"' + (sv.crea ? ' checked' : '') + '><span>Suivre la créatine</span></label><label class="check"><input type="checkbox" id="r-whey" data-c="reg"' + (sv.whey ? ' checked' : '') + '><span>Suivre la whey</span></label>';
   h += reglagesHeures(p);
   h += '<h3 style="margin-top:18px">Marges d’erreur des bilans</h3><div class="grid2">' + fld('r-m-mg', 'Masse grasse (± kg)', fv(M.mg), { mode: 'decimal', c: 'reg' }) + fld('r-m-mm', 'Masse musculaire (± kg)', fv(M.mm), { mode: 'decimal', c: 'reg' }) + '</div>';
@@ -3741,7 +3823,7 @@ function nettoyerImport(r) {
     rythme: RYTHMES[p0.rythme] && (p0.rythme !== 'date' || obj.date) ? p0.rythme : 'progressif', adj: nb(p0.adj, -300, 400) || 0,
     adjLog: (Array.isArray(p0.adjLog) ? p0.adjLog : []).filter(a => a && ISO.test(a.d || '') && nb(a.delta, -300, 400) != null).slice(-30).map(a => ({ d: a.d, delta: nb(a.delta, -300, 400), why: tx(a.why, 80) })),
     obj, prefs: tx(p0.prefs, 600), eau: nb(p0.eau, 1000, 6000) || 2500, ...('eauMax' in p0 ? { eauMax: nb(p0.eauMax, 1000, 6000) || 0 } : {}), suivi: { whey: !!(p0.suivi && p0.suivi.whey), crea: !!(p0.suivi && p0.suivi.crea) }, famille: Math.round(nb(p0.famille, 1, 10) || 1), marges: {},
-    repos: nb(p0.repos, 0, 600) == null ? 90 : Math.round(nb(p0.repos, 0, 600)), depart: ISO.test(p0.depart || '') ? p0.depart : TODAY,
+    repos: nb(p0.repos, 0, 600) == null ? 90 : Math.round(nb(p0.repos, 0, 600)), ...(p0.reposNotif === false ? { reposNotif: false } : {}), depart: ISO.test(p0.depart || '') ? p0.depart : TODAY,
   };
   if (p0.marges && typeof p0.marges === 'object') for (const k of ['mg', 'mm']) { const v = nb(p0.marges[k], 0.1, 5); if (v != null) profile.marges[k] = v; }
   if (p0.heures && typeof p0.heures === 'object') profile.heures = heuresBrutes({ heures: p0.heures });          // horaires des repas, remis d'aplomb
@@ -3844,8 +3926,12 @@ document.addEventListener('change', e => { const el = e.target.closest('[data-c]
 document.addEventListener('input', e => { const el = e.target.closest('[data-i]'); if (el && INPUTS[el.dataset.i]) INPUTS[el.dataset.i](el, e); });
 document.addEventListener('submit', e => { e.preventDefault(); const f = e.target; if (f.dataset.f && FORMS[f.dataset.f]) FORMS[f.dataset.f](f); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && SHEET) closeSheet(); });
-document.addEventListener('visibilitychange', () => { doigt = false; if (!document.hidden && (isoOf(new Date()) !== TODAY || heureVue())) scheduleRender(); });
-document.addEventListener('pointerdown', () => { doigt = true; }, true);
+document.addEventListener('visibilitychange', () => {
+  doigt = false; if (document.hidden) return;
+  REPOS.ranger(); if (repos) { REPOS.veiller(); ticRepos(); }           // de retour dans l'appli : l'écran est de nouveau gardé allumé, le décompte se remet à l'heure
+  if (isoOf(new Date()) !== TODAY || heureVue()) scheduleRender();
+});
+document.addEventListener('pointerdown', () => { doigt = true; REPOS.ranger(); }, true);
 for (const ev of ['pointerup', 'pointercancel']) document.addEventListener(ev, () => { doigt = false; }, true);
 $('#scroll').addEventListener('scroll', () => { defile = Date.now(); }, { passive: true });
 setInterval(heureTic, 60000);
@@ -3972,9 +4058,9 @@ function demarrerAppli() {
   });
   navigator.serviceWorker.register('sw.js').catch(() => { /* hors ligne ou navigation privée : l'appli marche quand même */ });
   // rappels : verres déclarés depuis une notification, ouverture sur la bonne rubrique, abonnement toujours valable
-  navigator.serviceWorker.addEventListener('message', e => { const d = e.data || {}; if (d.rappels === 'verres') RAPPELS.reprendre(); else if (d.rappels === 'ouvrir' && !SHEET && !brouillon()) go(d.tag === 'sport' ? 'sport' : 'accueil'); });
+  navigator.serviceWorker.addEventListener('message', e => { const d = e.data || {}; if (d.rappels === 'verres') RAPPELS.reprendre(); else if (d.rappels === 'ouvrir' && !SHEET) { if (d.tag === 'pause') { if (UI.tab !== 'sport') { UI.sport = 'seance'; go('sport'); } } else if (!brouillon()) go(d.tag === 'sport' ? 'sport' : 'accueil'); } });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) RAPPELS.reprendre(); });
-  setTimeout(() => { RAPPELS.reprendre(); RAPPELS.verifier(); }, 900);
+  setTimeout(() => { RAPPELS.reprendre(); RAPPELS.verifier(); if (!repos) REPOS.dire({ stop: true }); }, 900);          // appli rouverte : une annonce de repos restée affichée n'a plus cours
 }
 if (window.claude && window.claude.hot && window.claude.hot.snapshot) window.claude.hot.snapshot(() => ({ ui: { tab: UI.tab, repas: UI.repas, sport: UI.sport, corps: UI.corps, jour: UI.jour, menuJour: UI.menuJour, plage: UI.plage, exo: UI.exo } }));
 if (window.claude && window.claude.hot && window.claude.hot.ready) window.claude.hot.ready(start); else start((window.claude && window.claude.hot && window.claude.hot.data) || {});
