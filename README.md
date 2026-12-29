@@ -4,8 +4,8 @@ Appli web personnelle de nutrition, de musculation et de suivi de composition co
 Elle s'installe sur un téléphone Android depuis Chrome et fonctionne sans réseau.
 
 - Calories et protéines du jour, avec ce qu'il reste à manger après un écart
-- Menus de la semaine en mesures ménagères, liste de courses
-- Journal alimentaire : repas prévus, recherche, calories saisies à la main, estimation d'après une photo
+- Menus de la semaine en mesures ménagères, liste de courses ; un ingrédient se retire d'un repas en le décochant, pour un jour ou pour de bon, et les valeurs se recalculent
+- Journal alimentaire : repas prévus, recherche parmi près de 400 aliments et plats courants en portions simples, calories saisies à la main, estimation d'après une photo
 - Séances Push et Pull : charges, séries, répétitions, historique, et une photo personnelle par exercice
 - Poids, tour de taille, bilans de composition corporelle, objectif daté
 - Rang de régularité, de E à S : à chaque rang le tampon s'équipe (flamme, étoiles, ailes, éclairs, couronne, puis tout en or), avec une scène à chaque passage de rang
@@ -59,7 +59,22 @@ npm run build
 
 `npm run build` réécrit les fichiers du site à la racine du dépôt. Après un envoi sur la branche `main`, GitHub Pages publie la nouvelle version, et le téléphone la récupère à l'ouverture suivante.
 
-Le code vit dans `source/src/` : `core.js` (aliments, menus, calculs), `ui-1.js` à `ui-3.js` (interface), `index.src.html` (styles et ossature), `sw.src.js` (fonctionnement hors ligne).
+Le code vit dans `source/src/` : `core.js` (aliments des recettes, menus, calculs), `aliments.js` (aliments du quotidien), `ui-1.js` à `ui-3.js` (interface), `index.src.html` (styles et ossature), `sw.src.js` (fonctionnement hors ligne).
+
+### La liste d'aliments
+
+`source/src/aliments.js` est produit par un script, à ne pas modifier à la main. La liste se règle dans `source/tools/aliments/liste.txt` : une ligne par aliment, avec son nom, sa mesure ménagère, le poids de cette mesure et l'aliment correspondant dans la table Ciqual.
+
+Les valeurs pour 100 g viennent de la table de composition nutritionnelle des aliments Ciqual 2025 de l'Anses (https://ciqual.anses.fr/). Les portions sont des repères ménagers estimés. Neuf lignes, absentes de la table (fricadelle, sauce andalouse…), sont des estimations et sont signalées comme telles dans l'appli.
+
+Pour régénérer la liste, télécharge la table au format CSV sur le site Ciqual, puis :
+
+```bash
+python3 tools/aliments/lire-ciqual.py Table_Ciqual.csv ciqual.json
+python3 tools/aliments/generer.py ciqual.json tools/aliments/liste.txt src/aliments.js --revue
+```
+
+L'option `--revue` affiche, pour chaque ligne, l'aliment de la table qui a été retenu.
 
 ## Avertissement
 

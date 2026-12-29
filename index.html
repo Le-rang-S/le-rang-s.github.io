@@ -380,7 +380,8 @@ button.note{cursor:pointer;appearance:none}
 .slot{border-top:1px solid var(--hair);padding:12px 0 6px}
 .slot header{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .item{display:flex;gap:10px;align-items:baseline;width:100%;appearance:none;border:0;background:none;text-align:left;padding:8px 0;cursor:pointer;border-radius:0}
-.item>span:first-child{flex:1;min-width:0;overflow-wrap:anywhere}
+.item>span:not(.num){flex:1;min-width:0;overflow-wrap:anywhere}
+.item>.num{flex:none;white-space:nowrap}
 .item .ic{align-self:center;color:var(--good)}
 .plan{display:flex;gap:12px;align-items:center;padding:6px 4px 6px 0}
 .plan-n{flex:1;min-width:0;appearance:none;border:0;background:none;text-align:left;padding:4px 0;display:grid;gap:1px;cursor:pointer;border-radius:0}
@@ -401,6 +402,10 @@ button.note{cursor:pointer;appearance:none}
 .check input:checked,.est input[type="checkbox"]:checked{background:var(--orange)}
 .check input:checked::after,.est input[type="checkbox"]:checked::after{content:"";width:12px;height:6px;border-left:3px solid var(--on);border-bottom:3px solid var(--on);transform:rotate(-45deg) translateY(-1px)}
 .check.barre input:checked~span{color:var(--ink2);text-decoration:line-through}
+.check.ing{padding:9px 0;min-height:46px}
+.check.ing input:not(:checked)~span{color:var(--ink2);text-decoration:line-through}
+.check.ing em{font-weight:800;color:var(--ink);font-size:inherit}
+.check.ing input:not(:checked)~em{font-weight:500;color:var(--ink2)}
 .check span{flex:1;min-width:0}
 .check em{font-style:normal;color:var(--ink2);font-size:14px;text-align:right}
 .step{display:inline-flex;align-items:center;gap:2px;border:2px solid var(--line);border-radius:2px}
