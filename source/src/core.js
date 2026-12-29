@@ -895,6 +895,16 @@ function resumeSeance(w) {
   }
   return { series, reps, vol, exos };
 }
+/* Ce qui attend après un repos : la prochaine série à valider, d'abord dans l'exercice qu'on vient de travailler, sinon dans les suivants
+   (puis ceux d'avant, s'il en reste). null quand toutes les séries sont validées. */
+function suiteSeance(w, ei) {
+  const ex = (w && w.ex) || [], n = ex.length, de = Math.min(Math.max(0, ei | 0), Math.max(0, n - 1));
+  for (let k = 0; k < n; k++) {
+    const i = (de + k) % n, sets = (ex[i] && ex[i].sets) || [], si = sets.findIndex(s => !s.ok);
+    if (si >= 0) return { ei: i, si, n: ex[i].n || '', total: sets.length, reps: sets[si].reps || 0, kg: sets[si].kg || 0, autre: k > 0 };
+  }
+  return null;
+}
 /* Rang de régularité, de E à S. Chaque semaine rapporte au plus 100 points :
    6 par jour où au moins deux repas sont notés, 38 pour les séances prévues, 20 pour une pesée.
    Les points ne récompensent ni la vitesse de perte ni le fait de manger moins : un écart noté compte comme un repas noté.
@@ -1122,4 +1132,4 @@ function serieSport(w, today) {
   return { n, fin, auj, enJeu: !auj && n > 0, record, faites: Math.min(e[1] || 0, prevues), prevues, reste: Math.max(0, prevues - (e[1] || 0)), cran: cranSerie(n, PALIERS_SPORT), palier: PALIERS_SPORT.find(p => p > n) || null, dern };
 }
 
-if (typeof module !== 'undefined') module.exports = { HEURES_DEF, ECARTS, minDe, hhmm, hTexte, dureeTexte, heuresDe, heuresBrutes, etatRepas, quandRepas, planTexte, EAU_DEF, eauDe, RAYONS, serieEau, registreEau, serieSport, cranSerie, PALIERS_EAU, PALIERS_SPORT, F, MEALS, MEAL, SEMAINE, JOURS, SLOTS, platTexte, motsCles, noteRecherche, chercherAliments, qtyText, achatText, macros, macrosRepas, macrosItem, nomsSans, nomsPlus, versionTexte, nomIng, qteIng, plusPropre, sansDe, buildDay, alternatives, nouvelleSemaine, courses, computeTargets, cibleJour, tendance, lissage, comparer, totalJour, statsJournal, resumeSeance, forceExo, histoExo, dernierExo, tendancePerf, analyse, appliquerAdj, peutBaisser, fracText, addDays, jourKey, mondayOf, dayNum, nf, sgn, isoOf, dateOf, planObjectif, poidsPlan, resteDuJour, appliquerAj, rangEtat, ptsSemaine, jourNote, RANGS, crans };
+if (typeof module !== 'undefined') module.exports = { HEURES_DEF, ECARTS, minDe, hhmm, hTexte, dureeTexte, heuresDe, heuresBrutes, etatRepas, quandRepas, planTexte, EAU_DEF, eauDe, RAYONS, serieEau, registreEau, serieSport, cranSerie, PALIERS_EAU, PALIERS_SPORT, F, MEALS, MEAL, SEMAINE, JOURS, SLOTS, platTexte, motsCles, noteRecherche, chercherAliments, qtyText, achatText, macros, macrosRepas, macrosItem, nomsSans, nomsPlus, versionTexte, nomIng, qteIng, plusPropre, sansDe, buildDay, alternatives, nouvelleSemaine, courses, computeTargets, cibleJour, tendance, lissage, comparer, totalJour, statsJournal, resumeSeance, suiteSeance, forceExo, histoExo, dernierExo, tendancePerf, analyse, appliquerAdj, peutBaisser, fracText, addDays, jourKey, mondayOf, dayNum, nf, sgn, isoOf, dateOf, planObjectif, poidsPlan, resteDuJour, appliquerAj, rangEtat, ptsSemaine, jourNote, RANGS, crans };

@@ -60,8 +60,8 @@ async function situation(now) {
 function montrer(tag, titre, texte, o) {
   o = o || {};
   return self.registration.showNotification(titre, {
-    body: texte, tag, renotify: !o.discret, silent: !!o.discret, icon: 'icons/icone-192.png', badge: 'icons/badge-96.png', lang: 'fr', data: { tag },
-    actions: o.verre ? [{ action: 'verre', title: 'J’ai bu un verre' }] : [], ...(o.discret ? {} : { vibrate: [80, 60, 80] }),
+    body: texte, tag, renotify: !o.discret, silent: !!o.discret, icon: 'icons/icone-192.png', badge: 'icons/badge-96.png', lang: 'fr', data: Object.assign({ tag }, o.id ? { id: o.id } : {}),
+    actions: o.verre ? [{ action: 'verre', title: 'J’ai bu un verre' }] : [], ...(o.discret ? {} : { vibrate: o.vib || [80, 60, 80] }),
   });
 }
 const lEau = s => (s.valide ? ['Cible d’eau atteinte', 'Série : ' + pl(s.n, 'jour', 'jours') + ' de suite.'] : ['Pense à boire', 'Encore ' + pl(s.verres, 'verre', 'verres') + ' aujourd’hui' + (s.n0 ? ' pour garder ta série de ' + pl(s.n0, 'jour', 'jours') + '.' : ' pour lancer ta série.')]);
@@ -94,7 +94,40 @@ async function rappel(essai) {
 // Quoi qu'il arrive (état illisible, stockage en panne), un réveil se termine par une notification visible.
 const secours = () => montrer('eau', 'Pense à boire', 'Ouvre Rang S pour suivre tes séries.');
 self.addEventListener('push', e => e.waitUntil(rappel(false).catch(secours)));
-self.addEventListener('message', e => { const d = e.data || {}; if (d.rappels === 'essai') e.waitUntil(rappel(d.quoi || true)); });
+self.addEventListener('message', e => { const d = e.data || {}; if (d.rappels === 'essai') e.waitUntil(rappel(d.quoi || true)); else if (d.pause) pauseDemandee(e, d.pause); });
+
+/* ---------- Fin du repos entre deux séries ----------
+   Pendant une séance, l'appli donne ici l'heure de fin du décompte. Ce fichier compte de son côté et affiche « Repos terminé » à l'heure dite,
+   même si l'appli est passée à l'arrière-plan. Tant qu'un décompte est en cours, la promesse confiée à waitUntil le garde éveillé (cinq minutes
+   au plus par message : l'appli redit l'heure de fin toutes les 20 s). Rien n'est envoyé nulle part.
+   Limite connue : écran verrouillé, le téléphone peut s'endormir et l'annonce partir en retard ; elle dit alors depuis combien de temps. */
+let pause = null, pauseDite = null;
+const oublierPause = () => { if (pause) { clearTimeout(pause.t); pause.fini(); pause = null; } };
+const fermerPauses = async garde => { for (const n of await self.registration.getNotifications({ tag: 'pause' })) if (garde((n.data && n.data.id) || '')) n.close(); };
+async function direPause(d) {
+  if (pauseDite === d.id) return;                                      // une seule annonce par repos : l'appli et ce fichier arrivent tous deux au bout du décompte
+  pauseDite = d.id;
+  if ((await self.registration.getNotifications({ tag: 'pause' })).some(n => n.data && n.data.id === d.id)) return;
+  const retard = Date.now() - d.fin, depuis = retard >= 30000 ? 'Depuis ' + (retard < 90000 ? Math.round(retard / 1000) + ' s' : Math.round(retard / 60000) + ' min') + '. ' : '';
+  await montrer('pause', d.titre, depuis + d.texte, { id: d.id, vib: [220, 110, 220, 110, 420] });
+}
+function pauseDemandee(e, d) {
+  const id = typeof d.id === 'string' ? d.id.slice(0, 40) : '';
+  if (d.stop) {                                                        // repos passé, ou retour dans l'appli : plus rien à annoncer
+    if (pause && (!id || pause.id === id)) oublierPause();
+    if (id) pauseDite = id;
+    return e.waitUntil(fermerPauses(x => !id || x === id).catch(() => {}));
+  }
+  const fin = +d.fin; if (!id || !isFinite(fin)) return;
+  const m = { id, fin, titre: String(d.titre || 'Repos terminé').slice(0, 60), texte: String(d.texte || '').slice(0, 200) };
+  oublierPause();
+  const reste = fin - Date.now();
+  if (reste <= 0) return e.waitUntil(direPause(m).catch(() => {}));
+  e.waitUntil(Promise.all([
+    fermerPauses(x => x !== id).catch(() => {}),                       // l'annonce du repos d'avant n'a plus cours
+    new Promise(fini => { pause = { id, fini, t: setTimeout(() => { pause = null; direPause(m).then(fini, fini); }, Math.min(reste, 3600000)) }; }),
+  ]));
+}
 self.addEventListener('notificationclick', e => {
   const n = e.notification, tag = (n.data && n.data.tag) || n.tag; n.close();
   e.waitUntil((async () => {
@@ -108,6 +141,6 @@ self.addEventListener('notificationclick', e => {
       return;
     }
     for (const c of fenetres) if ('focus' in c) { c.postMessage({ rappels: 'ouvrir', tag }); return c.focus(); }
-    return self.clients.openWindow('./#' + (tag === 'sport' ? 'sport' : 'accueil'));
+    return self.clients.openWindow('./#' + (tag === 'sport' || tag === 'pause' ? 'sport' : 'accueil'));
   })());
 });
