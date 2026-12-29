@@ -13,7 +13,8 @@ for (const n of noms) {
   icons[n] = svg.replace(/<!--[\s\S]*?-->/g, '').replace(/^[\s\S]*?<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '').replace(/\s*\n\s*/g, '').trim();
 }
 const ic = '/* Icônes Lucide (licence ISC), tracés repris tels quels. */\nconst ICONS = ' + JSON.stringify(icons, null, 1) + ';\n';
-const core = lire('src/core.js').replace(/\nif \(typeof module !== 'undefined'\)[^\n]*\n?$/, '\n');
+const sansExport = t => t.replace(/\nif \(typeof module !== 'undefined'\)[^\n]*\n?$/, '\n');
+const core = sansExport(lire('src/aliments.js')) + sansExport(lire('src/core.js'));      // les aliments du quotidien d'abord : le cœur les range dans sa table
 const ui = ['src/ui-1.js', 'src/ui-2.js', 'src/ui-3.js'].map(lire).join('\n');
 const brut = ic + core + ui;
 // l'empreinte couvre aussi le fichier de fond (hors ligne, rappels) : une correction qui ne touche que lui change donc la version affichée
