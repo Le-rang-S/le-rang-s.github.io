@@ -14,6 +14,9 @@ def chercher(motif):
     r.sort(key=lambda x: (None in (x['k'], x['p'], x['g'], x['l']), 0 if x['_m'] and x['_m'][0] == oui[0] else 1, len(x['nom'])))
     return r
 lignes, ids, noms, soucis, rayon, notes = [], set(), set(), [], '', []
+RAYONS = {'Œufs': 'fr', 'Pains': 'fe', 'Viennoiseries, gâteaux, biscuits': 'ep', 'Céréales du matin': 'ep', 'Sur les tartines': 'ep', 'Lait, yaourts, crèmes': 'fr', 'Fromages': 'fr',
+          'Viandes, volailles': 'vi', 'Charcuteries': 'vi', 'Poissons et fruits de mer': 'fr', 'Féculents cuits': 'fe', 'Légumineuses': 'ep', 'Légumes': 'fl', 'Fruits': 'fl',
+          'Noix et graines': 'ep', 'Matières grasses, sauces': 'ep', 'Plats': 'ep', 'Sucreries et apéritif': 'ep', 'Boissons': 'ep'}
 for brut in open(sys.argv[2], encoding='utf-8'):
     brut = brut.rstrip('\n')
     if brut.startswith('## '): rayon = brut[3:].strip(); continue
@@ -40,12 +43,13 @@ for brut in open(sys.argv[2], encoding='utf-8'):
     if plat(nom) in noms: soucis.append('nom en double : ' + nom)
     ids.add(ident); noms.add(plat(nom))
     arr = lambda v: round(v, 1) if v < 100 else round(v)
-    lignes.append([ident, nom, arr(k), arr(p), arr(g), arr(l), u1, uN, float(ug) if '.' in ug else int(ug), opts] + ([alias, 1] if est else [alias] if alias else []))
+    if rayon not in RAYONS: soucis.append('rayon inconnu « ' + rayon + ' » pour ' + nom); continue
+    lignes.append([ident, nom, arr(k), arr(p), arr(g), arr(l), u1, uN, float(ug) if '.' in ug else int(ug), opts, RAYONS[rayon]] + ([alias, 1] if est else [alias] if alias else []))
     if revue: print('%-38s %4d kcal/100 g, %s = %d kcal  <- %s' % (nom[:38], round(k), (u1 or 'pièce'), round(k * float(ug) / 100), origine[:95]))
-js = "/* Aliments et plats du quotidien, pour le journal. Fichier produit par tools/aliments/generer.py à partir de tools/aliments/liste.txt :\n   ne pas le modifier à la main.\n   Valeurs pour 100 g : Anses, table de composition nutritionnelle des aliments Ciqual 2025, https://ciqual.anses.fr/ ; les lignes qui se terminent\n   par 1 sont des estimations, hors table. Portions : mesures ménagères courantes, estimées.\n   Une ligne : identifiant, nom, kcal, protéines, glucides, lipides (pour 100 g), unité au singulier, au pluriel, grammes par unité,\n   options (n pièces, d demi-pièces, f fractions, c cuillères, l liquide, s poids affiché), mots pour la recherche. */\nconst BASE = [\n"
+js = "/* Aliments et plats du quotidien, pour le journal. Fichier produit par tools/aliments/generer.py à partir de tools/aliments/liste.txt :\n   ne pas le modifier à la main.\n   Valeurs pour 100 g : Anses, table de composition nutritionnelle des aliments Ciqual 2025, https://ciqual.anses.fr/ ; les lignes qui se terminent\n   par 1 sont des estimations, hors table. Portions : mesures ménagères courantes, estimées.\n   Une ligne : identifiant, nom, kcal, protéines, glucides, lipides (pour 100 g), unité au singulier, au pluriel, grammes par unité,\n   options (n pièces, d demi-pièces, f fractions, c cuillères, l liquide, s poids affiché), rayon du magasin, mots pour la recherche. */\nconst BASE = [\n"
 js += ''.join(' ' + json.dumps(l, ensure_ascii=False, separators=(',', ':')) + ',\n' for l in lignes) + '];\n'
 js += "if (typeof module !== 'undefined') module.exports = BASE;\n"
 open(sys.argv[3], 'w', encoding='utf-8').write(js)
-print('\n%d aliments écrits (%d estimations), %d octets' % (len(lignes), sum(1 for l in lignes if len(l) > 11), len(js.encode('utf-8'))))
+print('\n%d aliments écrits (%d estimations), %d octets' % (len(lignes), sum(1 for l in lignes if len(l) > 12), len(js.encode('utf-8'))))
 for s in notes: print('note : ' + s)
 for s in soucis: print('!! ' + s)
