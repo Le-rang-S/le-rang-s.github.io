@@ -396,6 +396,7 @@ function render() {
   const y = sc.scrollTop;
   v.innerHTML = TG ? VIEWS[UI.tab]() : '<p class="empty">Il manque une pesée pour calculer tes cibles.</p><button class="btn" data-a="mesure">Noter une pesée</button>';
   mount(v);
+  if (!ecVu) { ecVu = true; setTimeout(ecAJour, 0); }
   heureVu = heureSigne();
   sc.scrollTop = UI.top ? 0 : y; UI.top = false;
   renderRest();
@@ -456,6 +457,9 @@ function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add
 const nowMin = () => { const n = new Date(); return n.getHours() * 60 + n.getMinutes(); };
 const etatDuJour = d => (d === TODAY && S.profile ? etatRepas(S.days[d], planJour(d), heuresDe(S.profile), nowMin()) : null);
 const quandLigne = e => { const q = e ? quandRepas(e, nowMin()) : null; return q ? '<span class="quand q-' + q.ton + '" data-s="' + e.s + '">' + ic('clock', 's') + '<span>' + esc(q.t) + '</span></span>' : ''; };
+/* La cible d'eau gardée avec la journée en cours (pour la série, une fois le jour passé) suit le réglage et le type de journée du moment. */
+let ecVu = false;
+function ecAJour() { const j = S.days && S.days[TODAY]; if (S.profile && TG && j && j.eau > 0 && j.ec !== cibleEau(TODAY) && canWrite()) mutate('days/' + TODAY, day => { day.ec = cibleEau(TODAY); }, { quiet: true }); }
 /* Journée décalée par un repas tardif : la suite prévue, en une note. */
 const NOMS_REPAS = { pdj: 'petit-déjeuner', dej: 'déjeuner', col: 'collation', din: 'dîner' };
 const decaleNote = er => { const t = planTexte(er, NOMS_REPAS); return t ? '<p class="decale">' + ic('clock', 's') + '<span>' + esc(t) + '</span></p>' : ''; };
@@ -507,11 +511,13 @@ function apports(tot, cj) {
   h += '<div class="mlist">' + meterRow('Protéines', tot.p, cj.p, 'g', 'var(--s1)') + meterRow('Glucides', tot.g, cj.g, 'g', 'var(--s2)') + meterRow('Lipides', tot.l, cj.l, 'g', 'var(--s3)') + '</div>';
   return h;
 }
+const litres = v => nf(v / 1000, 2).replace(/,?0+$/, '');
+/* Les verres du jour. Avec une fourchette : les verres jusqu'au minimum, puis ceux qui mènent au plafond, en pointillé. Rien au-delà. */
 function eauBloc(d, day, cj) {
-  const ml = (day && day.eau) || 0, n = Math.round(cj.eau / 250);
-  let h = '<div class="water"><div class="mrow-h"><span>Eau</span><span class="num"><b>' + nf(ml / 1000, 2).replace(/,?0+$/, '') + ' L</b> sur ' + nf(cj.eau / 1000, 1) + ' L</span></div><div class="glasses" role="group" aria-label="Verres d’eau de 25 cl">';
-  for (let i = 1; i <= n; i++) h += '<button class="glass" data-a="eau" data-d="' + d + '" data-n="' + i + '" aria-pressed="' + (ml >= i * 250) + '" aria-label="' + i + ' verre' + (i > 1 ? 's' : '') + '"></button>';
-  return h + '</div><span class="hint">Un verre vaut 25 cl. Touche le dernier verre plein pour le retirer.</span></div>';
+  const ml = (day && day.eau) || 0, nMin = Math.round(cj.eau / 250), n = Math.round((cj.eauMax || cj.eau) / 250);
+  let h = '<div class="water"><div class="mrow-h"><span>Eau</span><span class="num"><b>' + litres(ml) + ' L</b> sur ' + (cj.eauMax ? litres(cj.eau) + ' à ' + litres(cj.eauMax) : nf(cj.eau / 1000, 1)) + ' L</span></div><div class="glasses" role="group" aria-label="Verres d’eau de 25 cl">';
+  for (let i = 1; i <= n; i++) h += '<button class="glass' + (i > nMin ? ' plus' : '') + '" data-a="eau" data-d="' + d + '" data-n="' + i + '" aria-pressed="' + (ml >= i * 250) + '" aria-label="' + i + ' verre' + (i > 1 ? 's' : '') + (i > nMin ? ', au-delà du minimum' : '') + '"></button>';
+  return h + '</div><span class="hint">Un verre vaut 25 cl. Touche le dernier verre plein pour le retirer.' + (cj.eauMax ? ' Objectif atteint dès ' + litres(cj.eau) + ' L ; les verres en pointillé mènent à ' + litres(cj.eauMax) + ' L, ton plafond.' + (cj.sport ? ' Jour de séance : vise plutôt le haut de la fourchette.' : '') : '') + '</span></div>';
 }
 function suppBloc(d, day, tot) {
   const sv = S.profile.suivi || {}; if (!sv.whey && !sv.crea) return '';
@@ -706,7 +712,7 @@ FORMS.bienvenue = f => {
   if (SLOTS.some((s, i) => i && heures.h[s] <= heures.h[SLOTS[i - 1]])) return toast('Indique tes heures de repas dans l’ordre de la journée.');
   if (!canWrite()) return toast('Tes données se chargent. Réessaie dans un instant.');
   mutate('body', b => { b.m = b.m || {}; b.m[TODAY] = { p: v.poids }; }, { quiet: true });
-  mutate('profile', p => Object.assign(p, { v: 1, prenom: v.prenom, sexe: v.sexe, naissance: v.naissance, taille: v.taille, activite: 'assis', jours: {}, rythme: 'progressif', adj: 0, adjLog: [], obj: { poids: v.obj || null }, prefs: '', eau: 2500, suivi: { whey: true, crea: true }, famille: 1, marges: {}, repos: 90, depart: TODAY, heures }));
+  mutate('profile', p => Object.assign(p, { v: 1, prenom: v.prenom, sexe: v.sexe, naissance: v.naissance, taille: v.taille, activite: 'assis', jours: {}, rythme: 'progressif', adj: 0, adjLog: [], obj: { poids: v.obj || null }, prefs: '', eau: EAU_DEF.min, eauMax: EAU_DEF.max, suivi: { whey: true, crea: true }, famille: 1, marges: {}, repos: 90, depart: TODAY, heures }));
 };
 
 /* =====================================================================
@@ -846,7 +852,7 @@ SHEETS.serie = sh => {
     + (s.palier ? '<div class="kv"><span>Prochain palier</span><b class="num">' + pl(s.palier, un[0], un[1]) + '</b></div>' : '')
     + (s.dern ? '<div class="kv"><span>Dernière série</span><b class="num">' + pl(s.dern.n, un[0], un[1]) + '</b></div>' : '') + '</div>';
   h += '<h3 style="margin-top:18px">La règle</h3><p style="margin-top:6px;max-width:62ch">' + (k === 'eau'
-    ? 'Un jour compte quand tu atteins ta cible d’eau : ' + nf(TG.eau / 1000, 1).replace(/,0$/, '') + ' L, et ' + nf((TG.eau + 500) / 1000, 1).replace(/,0$/, '') + ' L les jours de séance. Un jour manqué, et la série repart de zéro. La journée en cours reste en jeu jusqu’à minuit.'
+    ? (TG.eauMax ? 'Un jour compte dès que tu bois ' + litres(TG.eau) + ' L, le bas de ta fourchette. Elle s’arrête à ' + litres(TG.eauMax) + ' L : l’appli ne compte pas de verre au-delà.' : 'Un jour compte quand tu atteins ta cible d’eau : ' + nf(TG.eau / 1000, 1).replace(/,0$/, '') + ' L, et ' + nf((TG.eau + 500) / 1000, 1).replace(/,0$/, '') + ' L les jours de séance.') + ' Un jour manqué, et la série repart de zéro. La journée en cours reste en jeu jusqu’à minuit.'
     : 'Une semaine compte quand tu fais tes ' + pl(s.prevues, 'séance prévue', 'séances prévues') + ', du lundi au dimanche. Une semaine manquée, et la série repart de zéro. La semaine en cours reste en jeu jusqu’à dimanche soir.') + '</p>'
     + '<p style="margin-top:8px;max-width:62ch">La flamme grandit à chaque palier : ' + P.slice(0, 4).join(', ') + ' ' + un[1] + ', puis au-delà.</p>';
   return { t: L[2], h, f: '<button class="btn" data-a="close">Fermer</button>' };
@@ -947,4 +953,4 @@ SHEETS.type = s => {
   return { t: 'Quel jour est-ce ?', h: '<p class="sub" style="padding:8px 0">Les jours de séance, la cible monte de 200 kcal et la collation se place autour de l’entraînement.</p>'
     + ['repos', 'push', 'pull'].map(t => '<button class="opt" data-a="type-set" data-t="' + t + '" aria-pressed="' + (cur === t) + '"><span class="row-m"><span class="row-t">' + (t === 'repos' ? 'Jour de repos' : 'Séance ' + TYPES_L[t]) + '</span><span class="sub num">' + nf(cibleJour(TG, t).k) + ' kcal</span></span>' + (cur === t ? ic('check') : '') + '</button>').join('') };
 };
-ACTIONS['type-set'] = el => { const d = SHEET.d, t = el.dataset.t; closeSheet(true); mutate('days/' + d, day => { day.type = t; }); };
+ACTIONS['type-set'] = el => { const d = SHEET.d, t = el.dataset.t; closeSheet(true); mutate('days/' + d, day => { day.type = t; if (day.eau) day.ec = cibleJour(TG, t).eau; }); };      // la cible d'eau du jour suit le type de journée

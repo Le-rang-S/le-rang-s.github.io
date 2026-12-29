@@ -634,12 +634,25 @@ function computeTargets(profile, body, today) {
   return {
     poids, age, imc, lbm, bmrM: Math.round(bmrM), bmrT: (lb && lb.bmr) || null, bmr: Math.round(bmr), src, fact, seances,
     tdee: r10(tdee), rythme, def, plancher, adj, moyenne, repos, sport, prot, lip, glRepos: gl(repos), glSport: gl(sport),
-    deficit, parSemaine: deficit * 7 / 7700, enPause, bas, auPlancher: def > 0 && moyenne <= plancher, eau: p.eau || 2500, plan,
+    deficit, parSemaine: deficit * 7 / 7700, enPause, bas, auPlancher: def > 0 && moyenne <= plancher, eau: eauDe(p).min, eauMax: eauDe(p).max, plan,
   };
 }
+/* Eau du jour. Avec une fourchette, « eau » est le minimum à atteindre et « eauMax » le plafond, les mêmes tous les jours.
+   Avec une cible unique, un demi-litre s'ajoute les jours de séance. */
 function cibleJour(T, type) {
   const sp = !!type && type !== 'repos';
-  return { k: sp ? T.sport : T.repos, p: T.prot, l: T.lip, g: sp ? T.glSport : T.glRepos, eau: T.eau + (sp ? 500 : 0) };
+  return { k: sp ? T.sport : T.repos, p: T.prot, l: T.lip, g: sp ? T.glSport : T.glRepos, eau: T.eauMax ? T.eau : T.eau + (sp ? 500 : 0), eauMax: T.eauMax || null, sport: sp };
+}
+/* L'objectif d'eau du profil : { min, max } en millilitres, par verres de 25 cl. max nul : cible unique.
+   profile.eau : le minimum ; profile.eauMax : le plafond, 0 pour une cible unique. Réglage d'origine : de 1,5 à 2 L.
+   Un profil créé avant la fourchette et resté sur l'ancien réglage d'origine (2,5 L) suit le nouveau. */
+const EAU_DEF = { min: 1500, max: 2000 };
+function eauDe(p) {
+  p = p || {};
+  const v = x => (typeof x === 'number' && isFinite(x) && x >= 1000 && x <= 6000 ? Math.round(x / 250) * 250 : null), min = v(p.eau);
+  if (!('eauMax' in p)) return min == null || min === 2500 ? { min: EAU_DEF.min, max: EAU_DEF.max } : { min, max: null };
+  const m = min == null ? EAU_DEF.min : min, max = v(p.eauMax);
+  return { min: m, max: max != null && max > m ? max : null };
 }
 
 /* Tendance du poids : droite de régression sur les `fen` derniers jours.
@@ -1065,7 +1078,7 @@ function ecartJours(a, b) { return Math.round((dateOf(b) - dateOf(a)) / 864e5); 
    qui prolonge la série quand les jours plus anciens ne sont plus chargés (complet = false). */
 function serieEau(days, today, cible, reg, complet) {
   days = days || {};
-  const ok = d => { const j = days[d]; return !!j && (j.eau || 0) > 0 && (j.eau || 0) >= (j.ec || cible(d)); };
+  const ok = d => { const j = days[d]; return !!j && (j.eau || 0) > 0 && (j.eau || 0) >= (d === today ? cible(d) : j.ec || cible(d)); };
   const hier = addDays(today, -1), auj = ok(today), fin = auj ? today : ok(hier) ? hier : null;
   let n = 0, deb = null;
   if (fin) {
@@ -1082,7 +1095,7 @@ function serieEau(days, today, cible, reg, complet) {
     if (!ok(d)) continue;
     suite = prec && addDays(prec, 1) === d ? suite + 1 : 1; prec = d; if (suite > record) record = suite;
   }
-  const cj = (days[today] && days[today].ec) || cible(today), bu = (days[today] && days[today].eau) || 0;
+  const cj = cible(today), bu = (days[today] && days[today].eau) || 0;
   const dern = !n && reg && reg.n > 0 && reg.d ? { n: reg.n, d: reg.d } : null;          // dernière série, quand il n'y en a plus en cours
   return { n, deb, fin, auj, enJeu: !auj && n > 0, record, cible: cj, bu, verres: Math.max(0, Math.ceil((cj - bu) / 250)), cran: cranSerie(n, PALIERS_EAU), palier: PALIERS_EAU.find(p => p > n) || null, dern };
 }
@@ -1109,4 +1122,4 @@ function serieSport(w, today) {
   return { n, fin, auj, enJeu: !auj && n > 0, record, faites: Math.min(e[1] || 0, prevues), prevues, reste: Math.max(0, prevues - (e[1] || 0)), cran: cranSerie(n, PALIERS_SPORT), palier: PALIERS_SPORT.find(p => p > n) || null, dern };
 }
 
-if (typeof module !== 'undefined') module.exports = { HEURES_DEF, ECARTS, minDe, hhmm, hTexte, dureeTexte, heuresDe, heuresBrutes, etatRepas, quandRepas, planTexte, RAYONS, serieEau, registreEau, serieSport, cranSerie, PALIERS_EAU, PALIERS_SPORT, F, MEALS, MEAL, SEMAINE, JOURS, SLOTS, platTexte, motsCles, noteRecherche, chercherAliments, qtyText, achatText, macros, macrosRepas, macrosItem, nomsSans, nomsPlus, versionTexte, nomIng, qteIng, plusPropre, sansDe, buildDay, alternatives, nouvelleSemaine, courses, computeTargets, cibleJour, tendance, lissage, comparer, totalJour, statsJournal, resumeSeance, forceExo, histoExo, dernierExo, tendancePerf, analyse, appliquerAdj, peutBaisser, fracText, addDays, jourKey, mondayOf, dayNum, nf, sgn, isoOf, dateOf, planObjectif, poidsPlan, resteDuJour, appliquerAj, rangEtat, ptsSemaine, jourNote, RANGS, crans };
+if (typeof module !== 'undefined') module.exports = { HEURES_DEF, ECARTS, minDe, hhmm, hTexte, dureeTexte, heuresDe, heuresBrutes, etatRepas, quandRepas, planTexte, EAU_DEF, eauDe, RAYONS, serieEau, registreEau, serieSport, cranSerie, PALIERS_EAU, PALIERS_SPORT, F, MEALS, MEAL, SEMAINE, JOURS, SLOTS, platTexte, motsCles, noteRecherche, chercherAliments, qtyText, achatText, macros, macrosRepas, macrosItem, nomsSans, nomsPlus, versionTexte, nomIng, qteIng, plusPropre, sansDe, buildDay, alternatives, nouvelleSemaine, courses, computeTargets, cibleJour, tendance, lissage, comparer, totalJour, statsJournal, resumeSeance, forceExo, histoExo, dernierExo, tendancePerf, analyse, appliquerAdj, peutBaisser, fracText, addDays, jourKey, mondayOf, dayNum, nf, sgn, isoOf, dateOf, planObjectif, poidsPlan, resteDuJour, appliquerAj, rangEtat, ptsSemaine, jourNote, RANGS, crans };

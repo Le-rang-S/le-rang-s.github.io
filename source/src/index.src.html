@@ -152,6 +152,9 @@ button.row{cursor:pointer;appearance:none;border-radius:0}
 .glasses{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}
 .glass{appearance:none;width:24px;height:31px;padding:0;border:2.5px solid var(--line);border-top-width:1.5px;border-radius:1px 1px 7px 7px;background:none;cursor:pointer}
 .glass[aria-pressed="true"]{background:var(--blue)}
+.glass.plus{border-style:dashed;border-top-style:solid}
+.glass.plus[aria-pressed="true"]{border-style:solid}
+.glass:not(.plus)+.glass.plus{margin-left:9px}
 /* Séries : deux compteurs en feu, eau en bleu et sport en orange. La flamme (le dessin de l'aura des rangs) monte d'un cran à chaque palier,
    pâlit tant que le jour ou la semaine reste à valider, et s'éteint à zéro. */
 .series{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:0 5px 0 3px}
