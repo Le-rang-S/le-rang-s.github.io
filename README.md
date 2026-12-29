@@ -5,7 +5,7 @@ Elle s'installe sur un téléphone Android depuis Chrome et fonctionne sans rés
 
 - Calories et protéines du jour, avec ce qu'il reste à manger après un écart
 - Menus de la semaine en mesures ménagères, liste de courses ; un ingrédient se retire d'un repas en le décochant, pour un jour ou pour de bon, et les valeurs se recalculent
-- Journal alimentaire : repas prévus, recherche parmi près de 400 aliments et plats courants en portions simples, calories saisies à la main, estimation d'après une photo
+- Journal alimentaire : repas prévus, recherche parmi près de 400 aliments et plats courants en portions simples, tes propres aliments créés une fois pour toutes (« Mes aliments »), calories saisies à la main, estimation d'après une photo
 - Séances Push et Pull : charges, séries, répétitions, historique, et une photo personnelle par exercice
 - Poids, tour de taille, bilans de composition corporelle, objectif daté
 - Rang de régularité, de E à S : à chaque rang le tampon s'équipe (flamme, étoiles, ailes, éclairs, couronne, puis tout en or), avec une scène à chaque passage de rang
