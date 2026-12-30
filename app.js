@@ -26,7 +26,8 @@ const ICONS = {
  "camera": "<path d=\"M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z\" /><circle cx=\"12\" cy=\"13\" r=\"3\" />",
  "droplet": "<path d=\"M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5S5 13 5 15a7 7 0 0 0 7 7\" />",
  "bell": "<path d=\"M10.268 21a2 2 0 0 0 3.464 0\" /><path d=\"M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326\" />",
- "clock": "<circle cx=\"12\" cy=\"12\" r=\"10\" /><path d=\"M12 6v6l4 2\" />"
+ "clock": "<circle cx=\"12\" cy=\"12\" r=\"10\" /><path d=\"M12 6v6l4 2\" />",
+ "image": "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" ry=\"2\" /><circle cx=\"9\" cy=\"9\" r=\"2\" /><path d=\"m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21\" />"
 };
 /* Aliments et plats du quotidien, pour le journal. Fichier produit par tools/aliments/generer.py à partir de tools/aliments/liste.txt :
    ne pas le modifier à la main.
@@ -1292,6 +1293,242 @@ function resumeSeance(w) {
   }
   return { series, reps, vol, exos };
 }
+/* ---------- Planche d'images (avatars de rang) ----------
+   Une image qui réunit n dessins sur un fond uni, rangés en grille. On y retrouve le fond, la grille, les séparations (qui ne tombent
+   pas toujours au tiers ou à la moitié de l'image : chaque ligne a les siennes) et l'étendue de chaque dessin. Chaque dessin reçoit ensuite
+   le même cadre, de proportion 2:3, à la même échelle : centré, posé sur la même ligne de sol.
+   px : octets RGBA d'une image de w × h (comme ImageData.data). Les cases sont rendues dans l'ordre de lecture, en pixels de cette image ;
+   dx et dy disent où poser le coin de la case dans le cadre commun. Sur un fond qui n'est pas uni (une photo), la grille est régulière et
+   chaque case est recadrée au centre. */
+const CADRE_AVATAR = 2 / 3;
+function lirePlanche(px, w, h, n) {
+  n = Math.max(1, n | 0); if (!px || w < 8 * n || h < 8 || px.length < w * h * 4) return null;
+  // fond : couleur médiane du pourtour
+  const t = Math.max(1, Math.round(Math.min(w, h) / 200)), bord = [[], [], []];
+  const prend = (x, y) => { const i = (y * w + x) * 4; bord[0].push(px[i]); bord[1].push(px[i + 1]); bord[2].push(px[i + 2]); };
+  for (let y = 0; y < h; y++) { if (y < t || y >= h - t) for (let x = 0; x < w; x++) prend(x, y); else for (let k = 0; k < t; k++) { prend(k, y); prend(w - 1 - k, y); } }
+  const fond = bord.map(c => { const s = c.slice().sort((a, b) => a - b); return s[s.length >> 1]; });
+  // contenu : tout ce qui s'écarte nettement du fond
+  const occ = new Uint8Array(w * h); let horsFond = 0;
+  for (let i = 0, j = 0; j < occ.length; i += 4, j++) if (Math.max(Math.abs(px[i] - fond[0]), Math.abs(px[i + 1] - fond[1]), Math.abs(px[i + 2] - fond[2])) > 26) occ[j] = 1;
+  for (let k = 0; k < bord[0].length; k++) if (Math.max(Math.abs(bord[0][k] - fond[0]), Math.abs(bord[1][k] - fond[1]), Math.abs(bord[2][k] - fond[2])) > 26) horsFond++;
+  const uni = horsFond / bord[0].length < 0.3;
+  // grille : celle dont les cases sont les plus proches d'un portrait
+  let cols = n, rows = 1, ecart = Infinity;
+  for (let c = 1; c <= n; c++) if (n % c === 0) { const r = n / c, e = Math.abs(Math.log((w / c) / (h / r) / 0.68)); if (e < ecart) { ecart = e; cols = c; rows = r; } }
+  /* Meilleure séparation près d'une position attendue : le milieu de la plus longue plage la plus vide. */
+  const coupe = (profil, attendu, fen) => {
+    const lo = Math.max(1, Math.round(attendu - fen)), hi = Math.min(profil.length - 1, Math.round(attendu + fen)); if (hi <= lo) return Math.round(attendu);
+    let m = Infinity; for (let i = lo; i < hi; i++) if (profil[i] < m) m = profil[i];
+    let mieux = null;
+    for (let i = lo; i < hi; i++) if (profil[i] <= m + 0.004) { let j = i; while (j + 1 < hi && profil[j + 1] <= m + 0.004) j++; const c = (i + j) / 2, cand = [-(j - i + 1), Math.abs(c - attendu), c]; if (!mieux || cand[0] < mieux[0] || (cand[0] === mieux[0] && cand[1] < mieux[1])) mieux = cand; i = j; }
+    return Math.round(mieux[2]);
+  };
+  const ys = [0];
+  if (uni && rows > 1) { const pr = new Float32Array(h); for (let y = 0; y < h; y++) { let s = 0; for (let x = 0; x < w; x++) s += occ[y * w + x]; pr[y] = s / w; } for (let r = 1; r < rows; r++) ys.push(coupe(pr, r * h / rows, 0.18 * h / rows)); }
+  else for (let r = 1; r < rows; r++) ys.push(Math.round(r * h / rows));
+  ys.push(h);
+  const cases = [];
+  for (let r = 0; r < rows; r++) {
+    const y0 = ys[r], y1 = ys[r + 1], xs = [0];
+    if (uni && cols > 1) { const pc = new Float32Array(w); for (let x = 0; x < w; x++) { let s = 0; for (let y = y0; y < y1; y++) s += occ[y * w + x]; pc[x] = s / Math.max(1, y1 - y0); } for (let c = 1; c < cols; c++) xs.push(coupe(pc, c * w / cols, 0.18 * w / cols)); }
+    else for (let c = 1; c < cols; c++) xs.push(Math.round(c * w / cols));
+    xs.push(w);
+    for (let c = 0; c < cols; c++) {
+      const x0 = xs[c], x1 = xs[c + 1], k = { x0, y0, x1, y1, bx0: x0, by0: y0, bx1: x1, by1: y1 };
+      if (uni) {          // étendue du dessin : lignes et colonnes qui portent au moins deux points de contenu
+        let a = -1, b = -1, g = -1, d = -1;
+        for (let y = y0; y < y1; y++) { let s = 0; for (let x = x0; x < x1; x++) s += occ[y * w + x]; if (s >= 2) { if (a < 0) a = y; b = y; } }
+        for (let x = x0; x < x1; x++) { let s = 0; for (let y = y0; y < y1; y++) s += occ[y * w + x]; if (s >= 2) { if (g < 0) g = x; d = x; } }
+        if (a >= 0 && g >= 0) { k.bx0 = g; k.bx1 = d + 1; k.by0 = a; k.by1 = b + 1; }
+      }
+      cases.push(k);
+    }
+  }
+  let cw, ch;
+  if (uni) {
+    const BW = Math.max(...cases.map(k => k.bx1 - k.bx0)), BH = Math.max(...cases.map(k => k.by1 - k.by0));
+    ch = Math.max(BH, BW / CADRE_AVATAR) * 1.03; cw = ch * CADRE_AVATAR;
+    for (const k of cases) { k.dx = cw / 2 - ((k.bx0 + k.bx1) / 2 - k.x0); k.dy = ch - (ch - BH) / 2 - (k.by1 - k.y0); }
+  } else {
+    const mw = Math.min(...cases.map(k => k.x1 - k.x0)), mh = Math.min(...cases.map(k => k.y1 - k.y0));
+    cw = Math.min(mw, mh * CADRE_AVATAR); ch = cw / CADRE_AVATAR;
+    for (const k of cases) { k.dx = (cw - (k.x1 - k.x0)) / 2; k.dy = (ch - (k.y1 - k.y0)) / 2; }
+  }
+  return { fond, uni, cols, rows, cases, cadre: { w: cw, h: ch } };
+}
+
+/* ---------- Détourage d'un dessin sur fond uni ----------
+   Le personnage reste plein ; le fond disparaît ; ce qui l'entoure (aura, lueurs, ombre au sol) devient translucide et s'éteint en ovale
+   avant les bords, pour se fondre dans n'importe quel décor. Une ombre franche du seul personnage est glissée dessous.
+   Principe : les contours sombres du dessin forment un réseau d'un seul tenant. Tout ce que ce réseau enferme est le personnage ;
+   ce qu'on atteint depuis les bords sans le traverser est l'extérieur. À l'extérieur, chaque point est lu comme un mélange du fond et
+   d'une couleur pure, et c'est la part de cette couleur qui donne sa transparence.
+   px : octets RGBA d'une image de w × h, déjà posée sur son fond. Rend de nouveaux octets RGBA, ou null si le dessin ne s'y prête pas
+   (fond sombre, pas de contours, résultat invraisemblable) : l'appelant garde alors l'image entière. */
+function detourer(px, w, h, fond) {
+  const N = w * h; if (!px || px.length < N * 4 || w < 24 || h < 24 || !fond) return null;
+  if (0.299 * fond[0] + 0.587 * fond[1] + 0.114 * fond[2] < 150) return null;                       // il faut un fond clair, sur lequel les traits ressortent
+  const u = h / 683, R = v => Math.max(1, Math.round(v * u));                                       // les rayons suivent la taille de l'image
+  const voisins = (a, n, garde) => {                                                                // n passes en croix : garde = 1 étend, 0 rogne
+    for (let k = 0; k < n; k++) {
+      const b = new Uint8Array(N);
+      for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i++) {
+        const g = x > 0 ? a[i - 1] : 0, d = x < w - 1 ? a[i + 1] : 0, t = y > 0 ? a[i - w] : 0, s = y < h - 1 ? a[i + w] : 0;
+        b[i] = garde ? (a[i] | g | d | t | s) : (a[i] & g & d & t & s);
+      }
+      a = b;
+    }
+    return a;
+  };
+  const etendre = (a, n) => voisins(a, n, 1), rogner = (a, n) => voisins(a, n, 0);
+  /* Remplissage de proche en proche depuis des graines, à travers les points permis (4 voisins). */
+  const gagner = (graines, permis) => {
+    const vu = new Uint8Array(N), pile = new Int32Array(N); let n = 0;
+    for (let i = 0; i < N; i++) if (graines[i] && permis[i]) { vu[i] = 1; pile[n++] = i; }
+    while (n) {
+      const i = pile[--n], x = i % w;
+      if (x > 0 && permis[i - 1] && !vu[i - 1]) { vu[i - 1] = 1; pile[n++] = i - 1; }
+      if (x < w - 1 && permis[i + 1] && !vu[i + 1]) { vu[i + 1] = 1; pile[n++] = i + 1; }
+      if (i >= w && permis[i - w] && !vu[i - w]) { vu[i - w] = 1; pile[n++] = i - w; }
+      if (i < N - w && permis[i + w] && !vu[i + w]) { vu[i + w] = 1; pile[n++] = i + w; }
+    }
+    return vu;
+  };
+  const D = new Float32Array(N), sombre = new Uint8Array(N), grise = new Uint8Array(N);
+  for (let i = 0, j = 0; j < N; i += 4, j++) {
+    const r = px[i], g = px[i + 1], b = px[i + 2], l = 0.299 * r + 0.587 * g + 0.114 * b, qr = r / fond[0], qg = g / fond[1], qb = b / fond[2];
+    D[j] = Math.max(Math.abs(r - fond[0]), Math.abs(g - fond[1]), Math.abs(b - fond[2]));
+    const neutre = Math.max(qr, qg, qb) - Math.min(qr, qg, qb) < 0.09 && l > 85;                    // le fond simplement assombri : une ombre douce
+    grise[j] = l >= 55 && l < 175 && Math.max(r, g, b) - Math.min(r, g, b) <= 60 ? 1 : 0;
+    sombre[j] = l < 135 && !neutre ? 1 : 0;
+  }
+  // l'ombre portée au sol est une tache grise, épaisse : ce n'est pas un contour
+  const tache = etendre(rogner(grise, R(5)), R(8));
+  const encre = new Uint8Array(N); for (let j = 0; j < N; j++) encre[j] = sombre[j] && !(tache[j] && grise[j]) ? 1 : 0;
+  // le plus grand réseau de traits (8 voisins, traits épaissis d'un point)
+  const gras = etendre(encre, 1), marque = new Int32Array(N), pile = new Int32Array(N); let nb = 0, gros = 0, taille = 0;
+  for (let s = 0; s < N; s++) if (gras[s] && !marque[s]) {
+    let n = 0, t = 0; nb++; marque[s] = nb; pile[n++] = s;
+    while (n) {
+      const i = pile[--n], x = i % w; t++;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { if (!dx && !dy) continue; const X = x + dx, k = i + dy * w + dx; if (X < 0 || X >= w || k < 0 || k >= N) continue; if (gras[k] && !marque[k]) { marque[k] = nb; pile[n++] = k; } }
+    }
+    if (t > taille) { taille = t; gros = nb; }
+  }
+  if (!gros) return null;
+  const trait = new Uint8Array(N); for (let j = 0; j < N; j++) trait[j] = marque[j] === gros && encre[j] ? 1 : 0;
+  const mur = etendre(trait, R(2)), libre = new Uint8Array(N), bords = new Uint8Array(N);          // murs épaissis : les petites brèches des contours sont fermées
+  for (let j = 0; j < N; j++) libre[j] = mur[j] ? 0 : 1;
+  for (let x = 0; x < w; x++) { bords[x] = 1; bords[N - w + x] = 1; }
+  for (let y = 0; y < h; y++) { bords[y * w] = 1; bords[y * w + w - 1] = 1; }
+  let dehors = etendre(gagner(bords, libre), R(2));                                                 // on regagne la marge prise par l'épaississement
+  const dedans = new Uint8Array(N); let nDedans = 0;
+  for (let j = 0; j < N; j++) { if (trait[j]) dehors[j] = 0; dedans[j] = dehors[j] ? 0 : 1; nDedans += dedans[j]; }
+  if (nDedans < N * 0.03 || nDedans > N * 0.8) return null;
+  // poches : du fond enfermé (entre les jambes, entre un bras et le corps), avec la lueur qui le teinte
+  const pur = new Uint8Array(N), proche = new Uint8Array(N);
+  for (let j = 0; j < N; j++) { pur[j] = dedans[j] && D[j] <= 10 ? 1 : 0; proche[j] = dedans[j] && D[j] <= 34 ? 1 : 0; }
+  const poche = gagner(etendre(rogner(pur, 1), 1), proche);
+  const plein = new Uint8Array(N), vide = new Uint8Array(N);
+  for (let j = 0; j < N; j++) { plein[j] = dedans[j] && !poche[j] ? 1 : 0; vide[j] = plein[j] ? 0 : 1; }
+  const frange = etendre(vide, 1);                                                                  // le bord extérieur du contour prend sa vraie part de fond : pas de liseré clair
+  for (let j = 0; j < N; j++) if (frange[j]) plein[j] = 0;
+  // ombre franche du personnage, décalée vers le bas à droite, à peine adoucie
+  const ox = R(9), oy = R(10), ombre = new Float32Array(N);
+  for (let y = oy; y < h; y++) for (let x = ox; x < w; x++) if (plein[(y - oy) * w + x - ox]) ombre[y * w + x] = 1;
+  const flou = new Float32Array(N);
+  for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i++) { let s = 0, c = 0; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const X = x + dx, Y = y + dy; if (X >= 0 && X < w && Y >= 0 && Y < h) { s += ombre[Y * w + X]; c++; } } flou[i] = s / c; }
+  const out = new Uint8ClampedArray(N * 4), ENCRE = [14, 16, 36];
+  for (let y = 0, j = 0; y < h; y++) for (let x = 0; x < w; x++, j++) {
+    const i = j * 4;
+    if (plein[j]) { out[i] = px[i]; out[i + 1] = px[i + 1]; out[i + 2] = px[i + 2]; out[i + 3] = 255; continue; }
+    let part = 0; const c = [0, 0, 0];
+    // part de couleur du point ; les tout petits écarts au fond (grain, compression) comptent pour rien
+    for (let k = 0; k < 3; k++) { const e0 = px[i + k] - fond[k], e = e0 > 5 ? e0 - 5 : e0 < -5 ? e0 + 5 : 0, p = e > 0 ? e / Math.max(250 - fond[k], 1) : -e / Math.max(fond[k] - 5, 1); if (p > part) part = p; }
+    const doux = Math.min(1, part / 0.72);                                                          // les couleurs franches restent pleines ; seules les lueurs et les ombres sont translucides
+    for (let k = 0; k < 3; k++) c[k] = Math.min(255, Math.max(0, fond[k] + (px[i + k] - fond[k]) / Math.max(doux, 1e-4)));
+    const rx = (x - (w - 1) / 2) / (w / 2), ry = (y - (h - 1) / 2) / (h / 2), t = Math.min(1, Math.max(0, (1 - Math.sqrt(rx * rx + ry * ry)) / 0.24));
+    const a = doux * t * t * (3 - 2 * t), o = flou[j] * 0.5, tout = a + o * (1 - a);                // l'aura passe devant l'ombre
+    if (tout <= 0.002) { out[i + 3] = 0; continue; }
+    for (let k = 0; k < 3; k++) out[i + k] = (c[k] * a + ENCRE[k] * o * (1 - a)) / tout;
+    out[i + 3] = Math.round(tout * 255);
+  }
+  return out;
+}
+/* Sans détourage possible : l'image entière, fondue en ovale vers ses bords (jamais de rectangle posé sur le décor). */
+function fondreBords(px, w, h) {
+  const out = new Uint8ClampedArray(px.length);
+  for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i += 4) {
+    const rx = (x - (w - 1) / 2) / (w / 2), ry = (y - (h - 1) / 2) / (h / 2), t = Math.min(1, Math.max(0, (1 - Math.sqrt(rx * rx + ry * ry)) / 0.3));
+    out[i] = px[i]; out[i + 1] = px[i + 1]; out[i + 2] = px[i + 2]; out[i + 3] = Math.round(px[i + 3] * t * t * (3 - 2 * t));
+  }
+  return out;
+}
+
+/* ---------- Le mot du jour de l'avatar ----------
+   Une phrase d'encouragement par jour, la même du matin au soir. Elle suit le jour (séance ou repos) et, de temps en temps, un fait du
+   moment : un rang tout proche, une série en cours. Jamais de reproche, jamais d'appel à manger moins : la régularité d'abord. */
+const MOTS = {
+  jour: [
+    'Pas besoin d’être parfait. Juste d’être là aujourd’hui.',
+    'Un repas noté, un verre d’eau : c’est comme ça qu’on monte de rang.',
+    'Chaque jour noté compte, même les jours moyens.',
+    'On avance pas à pas, et on ne s’arrête pas.',
+    'Le plus dur, c’est de commencer. Tu as déjà ouvert l’appli.',
+    'La régularité bat la motivation. Aujourd’hui encore.',
+    'Un écart, ça se note et on continue. Rien n’est perdu.',
+    'Petit effort, tous les jours : c’est ça, la vraie force.',
+    'Tu n’es pas en retard. Tu es en route.',
+    'Bois un verre d’eau, et on y va.',
+    'Aujourd’hui, on fait simple et on le fait bien.',
+    'La constance, c’est ta force cachée.',
+    'Même une petite journée fait avancer le compteur.',
+    'Un jour après l’autre. Celui-ci est à toi.',
+    'Tu construis une habitude, pas un exploit.',
+    'Mange à ta faim, note ce que tu manges, et laisse le temps faire.',
+    'Fier de toi : tu es encore là.',
+    'On ne lâche rien, et on ne se punit jamais.',
+    'Le rang suivant se gagne aujourd’hui, pas demain.',
+    'Dors bien ce soir : récupérer fait partie du plan.',
+    'Ta meilleure série, c’est celle que tu continues.',
+    'Un repas, un verre, une séance : dans l’ordre, sans se presser.',
+    'Tu as déjà traversé plus dur que cette journée.',
+    'Chaque pesée est une information, jamais une note.',
+    'Ce n’est pas une course. C’est ton rythme.',
+    'Le progrès se voit sur des semaines. Fais ta part d’aujourd’hui.',
+    'Dans trois mois, tu te diras merci pour aujourd’hui.',
+    'Reste dans ta cible sans te priver : c’est tout le plan.',
+  ],
+  seance: [
+    'Jour de séance : on y va, même pour une séance courte.',
+    'Aujourd’hui, on soulève. Ce soir, tu seras content de l’avoir fait.',
+    'Séance au programme : une série après l’autre.',
+    'Pas besoin de battre un record. Il suffit d’y aller.',
+    'Échauffe-toi bien, et donne ce que tu as aujourd’hui.',
+    'La salle t’attend. Moi aussi.',
+  ],
+  repos: [
+    'Jour de repos : c’est là que le muscle se construit.',
+    'Aujourd’hui, on récupère. Ça fait partie de l’entraînement.',
+    'Repos mérité. Garde juste tes repas et ton eau.',
+    'Pas de séance aujourd’hui : marche un peu, bois, dors.',
+  ],
+};
+function motDuJour(d, c) {
+  c = c || {}; const q = String(d || '').split('-').map(Number), n = Math.round(Date.UTC(q[0] || 2026, (q[1] || 1) - 1, q[2] || 1) / 86400000) - 20454;          // jours depuis le 1er janvier 2026
+  const tour = (t, k) => t[((Math.floor(k) % t.length) + t.length) % t.length], seance = !!c.type && c.type !== 'repos', faits = [];
+  if (c.manque > 0 && c.manque <= 40 && c.suivant) faits.push('Plus que ' + c.manque + ' points avant le rang ' + c.suivant + '. On y est presque.');
+  if (c.eau >= 3) faits.push(c.eau + ' jours d’eau de suite. On garde la série.');
+  if (c.sport >= 2) faits.push(c.sport + ' semaines de sport de suite : continue comme ça.');
+  let m;
+  if (faits.length && n % 3 === 0) m = tour(faits, n / 3);
+  else if (seance && n % 2 === 0) m = tour(MOTS.seance, n / 2);
+  else if (!seance && n % 5 === 0) m = tour(MOTS.repos, n / 5);
+  else m = tour(MOTS.jour, n);
+  return c.prenom && ((n % 4) + 4) % 4 === 1 ? c.prenom + ', ' + m.charAt(0).toLowerCase() + m.slice(1) : m;
+}
+
 /* Ce qui attend après un repos : la prochaine série à valider, d'abord dans l'exercice qu'on vient de travailler, sinon dans les suivants
    (puis ceux d'avant, s'il en reste). null quand toutes les séries sont validées. */
 function suiteSeance(w, ei) {
@@ -1532,6 +1769,17 @@ function serieSport(w, today) {
 /* =====================================================================
    INTERFACE (1/3) : état, sauvegarde, rendu, graphiques, accueil
    ===================================================================== */
+/* Apparence : automatique (comme le téléphone), claire ou sombre. Le choix est gardé sur cet appareil, et posé avant le premier affichage. */
+const THEME = {
+  lire() { try { const t = localStorage.getItem('fj1:theme'); return t === 'dark' || t === 'light' ? t : ''; } catch (e) { return ''; } },
+  appliquer(t) { const r = document.documentElement; if (t === 'dark' || t === 'light') r.setAttribute('data-theme', t); else r.removeAttribute('data-theme'); },
+  choisir(t) {
+    t = t === 'dark' || t === 'light' ? t : '';
+    try { if (t) localStorage.setItem('fj1:theme', t); else localStorage.removeItem('fj1:theme'); } catch (e) { /* stockage indisponible : le choix vaut jusqu'à la fermeture */ }
+    THEME.appliquer(t);
+  },
+};
+THEME.appliquer(THEME.lire());
 const $ = (s, r) => (r || document).querySelector(s);
 const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -1545,7 +1793,7 @@ const fmtLong = iso => dateOf(iso).toLocaleDateString('fr-FR', { weekday: 'long'
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 const pl = (n, un, des) => n + ' ' + (n > 1 ? des : un);
 const VIEWS = {}, ACTIONS = {}, CHANGES = {}, INPUTS = {}, FORMS = {}, SHEETS = {};
-const VERSION = '30 décembre 2026 (3942b6db)';
+const VERSION = '30 décembre 2026 (253a73fa)';
 
 /* ---------- État ---------- */
 const S = { profile: null, plan: null, program: null, body: null, foods: null, coach: null, rang: null, days: {}, workouts: {} };
@@ -2257,12 +2505,23 @@ function deltaTxt(d, dec, unite, bonSens, marge) {
 const liste = a => (a.length > 1 ? a.slice(0, -1).join(', ') + ' et ' + a[a.length - 1] : a[0] || '');
 
 /* La case du jour : ce qu'il reste à manger, en grand, puis les trois jauges. */
+/* L'avatar du rang, debout dans la case du jour, là d'où partent les rayons : détouré, sans cadre. Il ouvre la fiche du rang. */
+function avatarCase() {
+  const i = RANG ? AVATARS.pour(RANG.idx) : -1; if (i < 0) return '';
+  return '<button class="ava" data-a="rang" aria-label="Ton avatar du rang ' + RANGS[i][0] + '. Voir ton rang"><img src="' + AVATARS.url(i) + '" alt=""></button>';
+}
+/* Son mot du jour, dans une bulle sous la case : la pointe remonte vers lui. */
+function avatarMot(d, type) {
+  if (!RANG || S.profile.avatarMot === false) return '';
+  const m = motDuJour(d, { type, prenom: S.profile.prenom, manque: RANG.suivant ? RANG.suivant.manque : 0, suivant: RANG.suivant ? RANG.suivant.lettre : '', eau: SERIES ? SERIES.eau.n : 0, sport: SERIES ? SERIES.sport.n : 0 });
+  return '<div class="today-m"><p class="bulle haut"><span>' + esc(m) + '</span></p></div>';
+}
 function caseDuJour(d, type, tot, cj) {
-  const reste = Math.round(cj.k - tot.k), pct = clamp(tot.k / cj.k * 100, 0, 100);
-  return '<section class="today"><div class="today-a"><i class="today-fx" aria-hidden="true"></i><div class="today-h"><span class="plate">' + (type === 'repos' ? 'Jour de repos' : 'Jour de séance ' + TYPES_L[type]) + '</span><button class="chip" data-a="type" data-d="' + d + '">Changer' + ic('chevron-down', 's') + '</button></div>'
+  const reste = Math.round(cj.k - tot.k), pct = clamp(tot.k / cj.k * 100, 0, 100), av = avatarCase();
+  return '<section class="today"><div class="today-a' + (av ? ' av' : '') + '"><i class="today-fx" aria-hidden="true"></i>' + av + '<div class="today-h"><span class="plate">' + (type === 'repos' ? 'Jour de repos' : 'Jour de séance ' + TYPES_L[type]) + '</span><button class="chip" data-a="type" data-d="' + d + '">Changer' + ic('chevron-down', 's') + '</button></div>'
     + '<p class="today-n"><b class="fig num">' + nf(Math.abs(reste)) + '</b><span class="plate">' + (reste >= 0 ? 'kcal restantes' : 'kcal au-dessus de la cible') + '</span></p>'
     + '<span class="meter thick" style="--c:var(--yellow);--v:' + pct.toFixed(1) + '" role="img" aria-label="Énergie : ' + nf(Math.round(tot.k)) + ' sur ' + nf(cj.k) + ' kcal"><i></i></span>'
-    + '<p class="today-s"><span class="plate num" style="font-size:13px;font-weight:700">' + nf(Math.round(tot.k)) + ' mangées sur ' + nf(cj.k) + '</span></p></div>'
+    + '<p class="today-s"><span class="plate num" style="font-size:13px;font-weight:700">' + nf(Math.round(tot.k)) + ' mangées sur ' + nf(cj.k) + '</span></p></div>' + (av ? avatarMot(d, type) : '')
     + '<div class="today-b">' + meterRow('Protéines', tot.p, cj.p, 'g', 'var(--s1)') + meterRow('Glucides', tot.g, cj.g, 'g', 'var(--s2)') + meterRow('Lipides', tot.l, cj.l, 'g', 'var(--s3)') + '</div>' + resteBloc(d) + '</section>';
 }
 
@@ -2405,7 +2664,8 @@ SHEETS.niveau = sh => {
     : sh.a <= r.idx ? 'Rang atteint, à ' + nf(a[1]) + ' points. Tu y as gagné ' + GAIN[a[0]][1] + '.'
     : 'À ' + nf(a[1]) + ' points, tu gagnes ' + GAIN[a[0]][1] + '. Il t’en manque ' + nf(a[1] - r.total) + '.';
   const h = '<div class="lvl r-' + a[0] + ' n' + sh.a + '"><i class="lvl-r"></i><div class="scn">' + (de ? tampon(de[0], { xl: true, aura: true, avant: true }) : '') + tampon(a[0], { xl: true, pop: true, aura: true, eveil: true }) + '</div>'
-    + '<p class="lvl-k">' + (sh.apercu ? 'Aperçu' : 'Niveau supérieur') + '</p><p class="lvl-t">Rang ' + a[0] + '</p><p class="lvl-p num">' + texte + '</p></div>';
+    + '<p class="lvl-k">' + (sh.apercu ? 'Aperçu' : 'Niveau supérieur') + '</p><p class="lvl-t">Rang ' + a[0] + '</p>'
+    + (AVATARS.url(sh.a) ? '<p class="lvl-a"><img src="' + AVATARS.url(sh.a) + '" alt="Ton avatar du rang ' + a[0] + '"></p>' : '') + '<p class="lvl-p num">' + texte + '</p></div>';
   return { t: sh.apercu ? 'Aperçu du rang ' + a[0] : 'Nouveau rang', back: sh.apercu ? 'rang' : null, h,
     f: '<button class="btn line" data-a="niveau-rejoue">Revoir</button><button class="btn" data-a="' + (sh.apercu ? 'rang' : 'close') + '">' + (sh.apercu ? 'Retour aux rangs' : 'Continuer') + '</button>' };
 };
@@ -2415,8 +2675,9 @@ SHEETS.rang = sh => {
   const r = RANG || rangEtat(S, TODAY), s = r.semaine;
   let h = '<div class="scn r-' + r.lettre + '">' + tampon(r.lettre, { xl: true, pop: true, aura: true }) + '</div><p style="text-align:center"><b class="big num">' + nf(r.total) + '</b> points</p>'
     + '<p class="sub num" style="text-align:center;margin-top:2px">' + (r.suivant ? 'Encore ' + nf(r.suivant.manque) + ' points avant le rang ' + r.suivant.lettre + ' et ' + GAIN[r.suivant.lettre][0] : 'Le plus haut rang') + '</p>';
+  if (AVATARS.nb()) h += '<div class="ava-rangs" aria-hidden="true">' + RANGS.map((x, i) => '<span class="r-' + x[0] + (AVATARS.url(i) ? '' : ' vide') + (i <= r.idx ? ' fait' : '') + (i === r.idx ? ' ici' : '') + '">' + (AVATARS.url(i) ? '<img src="' + AVATARS.url(i) + '" alt="">' : '') + '</span>').join('') + '</div>';
   h += '<div class="ladder" role="group" aria-label="Échelle des rangs">' + RANGS.map((x, i) => '<button class="r-' + x[0] + (i <= r.idx ? ' fait' : '') + (i === r.idx ? ' ici' : '') + '" data-a="rang-apercu" data-i="' + i + '" aria-label="Rang ' + x[0] + ', ' + nf(x[1]) + ' points' + (i === r.idx ? ', ton rang actuel' : i < r.idx ? ', atteint' : '') + '. Voir son passage">'
-    + (x[0] === 'S' ? '<i class="stamp mini r-S"><b>S</b></i>' : '<b>' + x[0] + '</b>') + nf(x[1]) + '</button>').join('') + '</div><p class="hint" style="text-align:center;margin-top:10px">Touche un rang pour voir son passage.</p>';
+    + (x[0] === 'S' ? '<i class="stamp mini r-S"><b>S</b></i>' : '<b>' + x[0] + '</b>') + nf(x[1]) + '</button>').join('') + '</div><p class="hint" style="text-align:center;margin-top:10px">Touche un rang pour voir son passage.' + (PHOTOS.ok ? ' <button class="link" data-a="avatars" data-de="rang">' + (AVATARS.nb() ? 'Mes avatars' : 'Ajouter un avatar par rang') + '</button>' : '') + '</p>';
   h += '<h3 style="margin-top:20px">Cette semaine</h3><div class="mlist" style="margin-top:10px">' + semaineRangHtml(s) + '</div><p class="hint num" style="margin-top:10px">' + s.pts + ' points sur 100 pour l’instant.</p>';
   h += '<h3 style="margin-top:20px">Les règles</h3><p style="margin-top:6px;max-width:62ch">Chaque semaine rapporte jusqu’à 100 points : 6 par jour où tu notes au moins deux repas, 38 pour tes séances prévues, 20 pour une pesée. Les points s’additionnent d’une semaine à l’autre.</p>'
     + '<p style="margin-top:8px;max-width:62ch">Le rang récompense la régularité, jamais la vitesse. Un écart noté compte autant qu’un repas du plan, et manger moins ou perdre plus vite ne rapporte rien.</p>';
@@ -3156,6 +3417,7 @@ function reglagesRepos(p) {
       : perm === 'granted' ? 'Sans notification, le téléphone vibre seulement, à la fin du décompte, quand l’appli est à l’écran.'
       : 'Coche la case pour être prévenu à la fin du décompte : ton téléphone te demandera d’autoriser les notifications.') + '</p>';
 }
+CHANGES.theme = el => { THEME.choisir(el.value); scheduleRender(); };
 CHANGES['repos-notif'] = async el => {
   const veut = el.checked; let perm = Notification.permission;
   if (veut && perm === 'default') { try { perm = await Notification.requestPermission(); } catch (e) { perm = 'default'; } }
@@ -3223,6 +3485,103 @@ CHANGES['exo-photo-f'] = async el => {
   toast('Photo enregistrée'); if (SHEET) renderSheet(); scheduleRender();
 };
 ACTIONS['exo-photo-suppr'] = el => { const nom = el.dataset.n; confirmer('Retirer la photo ?', 'Elle sera effacée de cet appareil.', 'Retirer', async () => { await PHOTOS.oter(nom); toast('Photo retirée'); scheduleRender(); }); };
+
+/* ---------- Avatars de rang ----------
+   Un avatar par rang, de E à S : celui du rang atteint s'affiche dans la case du jour, et il change quand le rang monte.
+   Les images sont celles de la personne. Elles sont rangées avec les photos d'exercice, dans le navigateur de cet appareil :
+   jamais envoyées, ni dans la sauvegarde, ni dans le dépôt. Une planche qui réunit les six dessins est découpée d'un coup
+   (lirePlanche), dans l'ordre de lecture ; chaque rang peut aussi recevoir sa propre image. */
+const AVATARS = {
+  cle: i => '\u0001avatar/' + i,                                       // une clé qu'aucun nom d'exercice ne peut prendre
+  url: i => PHOTOS.urls[AVATARS.cle(i)] || '',
+  nb: () => RANGS.reduce((a, x, i) => a + (AVATARS.url(i) ? 1 : 0), 0),
+  /* L'avatar à montrer à un rang donné : le sien, sinon celui du rang le plus proche en dessous. */
+  pour(idx) { for (let i = Math.min(idx, RANGS.length - 1); i >= 0; i--) if (AVATARS.url(i)) return i; return -1; },
+  mettre: (i, blob) => PHOTOS.mettre(AVATARS.cle(i), blob),
+  oter: i => PHOTOS.oter(AVATARS.cle(i)),
+  async echanger(i, j) {
+    const a = await PHOTOS.lire(AVATARS.cle(i)), b = await PHOTOS.lire(AVATARS.cle(j));
+    const un = b ? await AVATARS.mettre(i, b) : await AVATARS.oter(i), deux = a ? await AVATARS.mettre(j, a) : await AVATARS.oter(j);
+    return !!(un && deux);
+  },
+};
+async function ouvrirImage(blob) { try { return await createImageBitmap(blob, { imageOrientation: 'from-image' }); } catch (e) { try { return await createImageBitmap(blob); } catch (e2) { throw { code: 'image_rejected' }; } } }
+/* Découpe une image en n avatars de même cadre, détourés. La lecture se fait sur une copie réduite. La découpe et le détourage se font
+   dans l'image d'origine, point pour point : un trait fin adouci par un changement de taille ne fermerait plus son contour. L'image
+   n'est réduite qu'ensuite, une fois le personnage séparé de son fond. */
+async function cadrerAvatars(fichier, n) {
+  const bmp = await ouvrirImage(fichier), W = bmp.width, H = bmp.height;
+  try {
+    const k = Math.min(1, 900 / Math.max(W, H)), w = Math.max(1, Math.round(W * k)), h = Math.max(1, Math.round(H * k));
+    const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+    const cx = cv.getContext('2d', { willReadFrequently: true }); cx.fillStyle = '#fff'; cx.fillRect(0, 0, w, h); cx.drawImage(bmp, 0, 0, w, h);
+    const P = lirePlanche(cx.getImageData(0, 0, w, h).data, w, h, n), kx = W / w, ky = H / h;
+    if (!P || P.cadre.h * ky < 96) throw { code: 'petite' };
+    // cadre de travail : à la taille de l'image d'origine (1400 px de haut au plus, pour les très grandes images)
+    const q = Math.min(1, 1400 / (P.cadre.h * ky)), tw = Math.max(1, Math.round(P.cadre.w * kx * q)), th = Math.max(1, Math.round(P.cadre.h * ky * q));
+    const f = Math.min(1, 720 / th), ow = Math.max(1, Math.round(tw * f)), oh = Math.max(1, Math.round(th * f)), out = [];
+    for (const c of P.cases) {
+      const o = document.createElement('canvas'); o.width = tw; o.height = th;
+      const ox = o.getContext('2d', { willReadFrequently: true }); ox.fillStyle = 'rgb(' + P.fond.join(',') + ')'; ox.fillRect(0, 0, tw, th); ox.imageSmoothingQuality = 'high';
+      const sx = Math.round(c.x0 * kx), sy = Math.round(c.y0 * ky), sw = Math.round(c.x1 * kx) - sx, sh = Math.round(c.y1 * ky) - sy;
+      ox.drawImage(bmp, sx, sy, sw, sh, Math.round(c.dx * kx * q), Math.round(c.dy * ky * q), q === 1 ? sw : sw * q, q === 1 ? sh : sh * q);
+      // le personnage est détouré pour tenir dans n'importe quel décor ; si le dessin ne s'y prête pas, l'image est fondue vers ses bords
+      const im = ox.getImageData(0, 0, tw, th); im.data.set((P.uni && detourer(im.data, tw, th, P.fond)) || fondreBords(im.data, tw, th)); ox.putImageData(im, 0, 0);
+      let fin = o;
+      if (f < 1) { fin = document.createElement('canvas'); fin.width = ow; fin.height = oh; const fx = fin.getContext('2d'); fx.imageSmoothingQuality = 'high'; fx.drawImage(o, 0, 0, ow, oh); }
+      out.push(await new Promise((ok, ko) => fin.toBlob(b => (b ? ok(b) : ko({ code: 'image_rejected' })), 'image/webp', 0.92)));          // WebP garde la transparence ; un navigateur qui ne sait pas l'écrire rend un PNG
+    }
+    return out;
+  } finally { if (bmp.close) bmp.close(); }
+}
+const avatarErreur = e => toast(e && e.code === 'petite' ? 'Cette image est trop petite. Essaie un fichier plus grand.' : 'Cette image n’est pas lisible. Essaie un autre fichier.');
+ACTIONS.avatars = el => openSheet('avatars', { de: (el && el.dataset && el.dataset.de) || (SHEET && SHEET.de) || '' });
+SHEETS.avatars = s => {
+  const n = AVATARS.nb();
+  const h = '<p style="margin-top:10px;max-width:62ch">Un avatar par rang, de E à S. Celui de ton rang s’affiche sur l’accueil, et il change quand tu montes.</p>'
+    + '<div class="ava-grille">' + RANGS.map((x, i) => { const u = AVATARS.url(i); return '<button class="ava-c r-' + x[0] + (u ? '' : ' vide') + '" data-a="avatar" data-i="' + i + '" aria-label="Avatar du rang ' + x[0] + (u ? '' : ', pas encore d’image') + '"><span>' + (u ? '<img src="' + u + '" alt="">' : ic('plus')) + '</span><b>Rang ' + x[0] + '</b></button>'; }).join('') + '</div>'
+    + '<label class="check"><input type="checkbox" id="ava-mot" data-c="avatar-mot"' + (S.profile.avatarMot === false ? '' : ' checked') + '><span>Mon avatar me dit un mot chaque jour</span></label>'
+    + '<p class="hint" style="max-width:62ch">Une planche est une seule image qui réunit les six avatars, sur un fond uni et clair. L’appli la découpe, détoure chaque personnage et les range dans l’ordre de lecture, de gauche à droite puis ligne après ligne : le premier va au rang E, le dernier au rang S. Touche un rang pour choisir, changer ou déplacer son image.</p>'
+    + '<p class="hint" style="max-width:62ch">Tes images restent sur cet appareil : elles ne sont ni envoyées, ni comprises dans la sauvegarde.</p>';
+  return { t: 'Avatars de rang', back: s.de === 'rang' ? 'rang' : 'reglages', h,
+    f: '<label class="btn filebtn">' + ic('image', 's') + (n ? 'Autre planche' : 'Choisir une planche de 6') + '<input type="file" accept="image/*" data-c="avatars-planche"></label>' + (n ? '<button class="btn quiet" data-a="avatars-vider">Tout retirer</button>' : '') };
+};
+CHANGES['avatars-planche'] = async el => {
+  const f = el.files && el.files[0], de = SHEET && SHEET.de; el.value = ''; if (!f) return;
+  const ranger = async () => {
+    toast('Découpe de la planche…'); await new Promise(r => setTimeout(r, 60));          // le temps d'afficher le message : découper et détourer occupe le téléphone quelques secondes
+    let imgs; try { imgs = await cadrerAvatars(f, RANGS.length); } catch (e) { openSheet('avatars', { de }); return avatarErreur(e); }
+    let n = 0; for (let i = 0; i < imgs.length; i++) if (await AVATARS.mettre(i, imgs[i])) n++;
+    toast(n === RANGS.length ? 'Six avatars rangés, du rang E au rang S' : 'Les avatars n’ont pas pu être enregistrés sur cet appareil.');
+    openSheet('avatars', { de }); scheduleRender();
+  };
+  if (AVATARS.nb()) confirmer('Remplacer tes avatars ?', 'Les images déjà rangées seront remplacées par celles de la planche.', 'Remplacer', ranger); else ranger();
+};
+ACTIONS['avatars-vider'] = () => { const de = SHEET && SHEET.de; confirmer('Retirer tous les avatars ?', 'Les images seront effacées de cet appareil.', 'Tout retirer', async () => { for (let i = 0; i < RANGS.length; i++) await AVATARS.oter(i); toast('Avatars retirés'); openSheet('avatars', { de }); scheduleRender(); }); };
+ACTIONS.avatar = el => openSheet('avatar', { i: +el.dataset.i, de: (SHEET && SHEET.de) || '' });
+SHEETS.avatar = s => {
+  const i = clamp(s.i | 0, 0, RANGS.length - 1), L = RANGS[i][0], u = AVATARS.url(i), repli = AVATARS.pour(i);
+  const voisin = j => (j >= 0 && j < RANGS.length && (u || AVATARS.url(j)) ? '<button class="btn line sm" data-a="avatar-echange" data-i="' + i + '" data-j="' + j + '">' + ic('arrow-left-right', 's') + 'Échanger avec le rang ' + RANGS[j][0] + '</button>' : '');
+  const h = (u ? '<p class="ava-grand"><img src="' + u + '" alt="Avatar du rang ' + L + '"></p>' : '<p class="empty">Pas encore d’image pour le rang ' + L + '.' + (repli >= 0 ? ' En attendant, c’est celle du rang ' + RANGS[repli][0] + ' qui s’affiche.' : '') + '</p>')
+    + (voisin(i - 1) || voisin(i + 1) ? '<div class="acts" style="justify-content:center">' + voisin(i - 1) + voisin(i + 1) + '</div>' : '');
+  return { t: 'Avatar du rang ' + L, back: 'avatars', h,
+    f: '<label class="btn filebtn">' + ic('image', 's') + (u ? 'Changer l’image' : 'Choisir une image') + '<input type="file" accept="image/*" data-c="avatar-f" data-i="' + i + '"></label>' + (u ? '<button class="btn quiet" data-a="avatar-suppr" data-i="' + i + '">Retirer</button>' : '') };
+};
+CHANGES['avatar-mot'] = el => { mutate('profile', p => { if (el.checked) delete p.avatarMot; else p.avatarMot = false; }); };
+CHANGES['avatar-f'] = async el => {
+  const f = el.files && el.files[0], i = +el.dataset.i; el.value = ''; if (!f) return;
+  toast('Détourage de l’image…'); await new Promise(r => setTimeout(r, 60));
+  let img; try { img = (await cadrerAvatars(f, 1))[0]; } catch (e) { return avatarErreur(e); }
+  if (!(await AVATARS.mettre(i, img))) return toast('L’image n’a pas pu être enregistrée sur cet appareil.');
+  toast('Avatar du rang ' + RANGS[i][0] + ' enregistré'); if (SHEET) renderSheet(); scheduleRender();
+};
+ACTIONS['avatar-suppr'] = el => { const i = +el.dataset.i, de = SHEET && SHEET.de; confirmer('Retirer cet avatar ?', 'L’image du rang ' + RANGS[i][0] + ' sera effacée de cet appareil.', 'Retirer', async () => { await AVATARS.oter(i); toast('Avatar retiré'); openSheet('avatars', { de }); scheduleRender(); }); };
+/* L'image passe au rang voisin, et la feuille la suit : on peut la déplacer de proche en proche. */
+ACTIONS['avatar-echange'] = async el => {
+  const i = +el.dataset.i, j = +el.dataset.j, de = SHEET && SHEET.de;
+  if (!(await AVATARS.echanger(i, j))) return toast('L’échange n’a pas pu être enregistré sur cet appareil.');
+  toast('Rangs ' + RANGS[Math.min(i, j)][0] + ' et ' + RANGS[Math.max(i, j)][0] + ' échangés'); openSheet('avatar', { i: j, de }); scheduleRender();
+};
 
 /* Exercice : dans la séance en cours (ctx « seance ») ou dans le programme (ctx « prog ») */
 ACTIONS['exo-add'] = () => openSheet('exo', { ctx: 'seance' });
@@ -3684,6 +4043,8 @@ SHEETS.reglages = sh => {
   const p = S.profile, T = TG, M = Object.assign({}, MARGES, p.marges || {}), sv = p.suivi || {};
   const etat = Sync.mode === 'cloud' ? (Sync.synced ? (Sync.dirty.size ? 'Sauvegarde en cours…' : 'Tes données sont sauvegardées en ligne, dans un espace que toi seul peux lire.') : 'Connexion à la sauvegarde en cours…') : Sync.mode === 'miroir' ? 'Lecture seule : sauvegarde en ligne injoignable.' : 'Tes données sont gardées sur cet appareil uniquement.';
   let h = '<h3 style="margin-top:14px">Profil</h3>' + fld('r-prenom', 'Prénom', p.prenom || '', { c: 'reg' }) + '<div class="grid2">' + sel('r-sexe', 'Sexe', p.sexe, [['h', 'Homme'], ['f', 'Femme']], 'reg') + fld('r-naissance', 'Année de naissance', p.naissance, { mode: 'numeric', c: 'reg' }) + '</div>' + fld('r-taille', 'Taille (cm)', p.taille, { mode: 'numeric', c: 'reg' });
+  h += '<h3 style="margin-top:18px">Apparence</h3>' + sel('r-theme', 'Thème', THEME.lire(), [['', 'Automatique, comme le téléphone'], ['light', 'Clair'], ['dark', 'Sombre']], 'theme')
+    + (PHOTOS.ok ? '<div class="kv" style="align-items:center;margin-top:12px"><span>Avatars de rang<br><small class="sub">' + (AVATARS.nb() ? AVATARS.nb() + ' sur ' + RANGS.length + ', gardés sur cet appareil' : 'Une image par rang, affichée sur l’accueil') + '</small></span><button class="btn line sm" data-a="avatars">' + (AVATARS.nb() ? 'Gérer' : 'Ajouter') + '</button></div>' : '');
   h += '<h3 style="margin-top:18px">Rythme et activité</h3>' + sel('r-rythme', 'Rythme de perte', p.rythme || 'progressif', Object.keys(RYTHMES).filter(k => k !== 'date' || (p.obj && p.obj.date)).map(k => [k, RYTHMES[k][1] + (RYTHMES[k][0] ? ' (−' + Math.round(RYTHMES[k][0] * 100) + ' %)' : '')]), 'reg') + sel('r-activite', 'Au quotidien, hors sport', p.activite || 'assis', Object.keys(ACTIVITES).map(k => [k, ACTIVITES[k][1]]), 'reg');
   h += '<p class="hint" id="r-cibles">' + ciblesTxt(T) + '</p>';
   h += '<span class="flabel" style="display:block;margin-top:14px">Jours de séance habituels</span><div class="grid3">' + JOURS.map(j => sel('r-j-' + j, JOURS_L[j].slice(0, 3) + '.', (p.jours || {})[j] || 'repos', [['repos', 'Repos'], ['push', 'Push'], ['pull', 'Pull']], 'reg')).join('') + '</div>';
@@ -3823,7 +4184,7 @@ function nettoyerImport(r) {
     rythme: RYTHMES[p0.rythme] && (p0.rythme !== 'date' || obj.date) ? p0.rythme : 'progressif', adj: nb(p0.adj, -300, 400) || 0,
     adjLog: (Array.isArray(p0.adjLog) ? p0.adjLog : []).filter(a => a && ISO.test(a.d || '') && nb(a.delta, -300, 400) != null).slice(-30).map(a => ({ d: a.d, delta: nb(a.delta, -300, 400), why: tx(a.why, 80) })),
     obj, prefs: tx(p0.prefs, 600), eau: nb(p0.eau, 1000, 6000) || 2500, ...('eauMax' in p0 ? { eauMax: nb(p0.eauMax, 1000, 6000) || 0 } : {}), suivi: { whey: !!(p0.suivi && p0.suivi.whey), crea: !!(p0.suivi && p0.suivi.crea) }, famille: Math.round(nb(p0.famille, 1, 10) || 1), marges: {},
-    repos: nb(p0.repos, 0, 600) == null ? 90 : Math.round(nb(p0.repos, 0, 600)), ...(p0.reposNotif === false ? { reposNotif: false } : {}), depart: ISO.test(p0.depart || '') ? p0.depart : TODAY,
+    repos: nb(p0.repos, 0, 600) == null ? 90 : Math.round(nb(p0.repos, 0, 600)), ...(p0.reposNotif === false ? { reposNotif: false } : {}), ...(p0.avatarMot === false ? { avatarMot: false } : {}), depart: ISO.test(p0.depart || '') ? p0.depart : TODAY,
   };
   if (p0.marges && typeof p0.marges === 'object') for (const k of ['mg', 'mm']) { const v = nb(p0.marges[k], 0.1, 5); if (v != null) profile.marges[k] = v; }
   if (p0.heures && typeof p0.heures === 'object') profile.heures = heuresBrutes({ heures: p0.heures });          // horaires des repas, remis d'aplomb

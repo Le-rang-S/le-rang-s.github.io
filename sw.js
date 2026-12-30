@@ -1,7 +1,7 @@
 /* Rang S : fonctionnement hors ligne.
    Le socle de l'appli est gardé en cache à l'installation ; le reste des fichiers du site l'est à la première utilisation.
    Les appels à l'API de Claude ne passent jamais par ici : ils vont directement du téléphone à Anthropic. */
-const CACHE = 'rang-s-3942b6db';
+const CACHE = 'rang-s-253a73fa';
 const SOCLE = ["./","index.html","app.js","manifest.webmanifest","icons/icone-192.png","icons/badge-96.png","fonts/archivo.woff2","fonts/archivo-italique.woff2","fonts/kanji.woff2"];
 
 self.addEventListener('install', e => {

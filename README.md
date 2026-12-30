@@ -11,6 +11,8 @@ Elle s'installe sur un téléphone Android depuis Chrome et fonctionne sans rés
 - Repos entre deux séries : décompte, puis notification « Repos terminé » avec la série suivante (ou vibration si les notifications ne sont pas autorisées)
 - Poids, tour de taille, bilans de composition corporelle, objectif daté
 - Rang de régularité, de E à S : à chaque rang le tampon s'équipe (flamme, étoiles, ailes, éclairs, couronne, puis tout en or), avec une scène à chaque passage de rang
+- Avatar de rang (facultatif) : une image personnelle par rang, affichée sans cadre dans la case du jour et changée à chaque passage de rang ; une planche de six images se découpe d'un coup, dans l'ordre de lecture, et chaque personnage est détouré sur le téléphone ; l'avatar dit un mot d'encouragement différent chaque jour (à couper dans « Avatars de rang »)
+- Apparence : automatique (comme le téléphone), claire ou sombre, au choix dans les réglages
 - Eau : une fourchette par jour, de 1,5 à 2 L d'origine (objectif atteint au minimum, aucun verre compté au-delà du plafond), ou une cible unique, au choix dans les réglages
 - Séries : jours d'eau de suite et semaines de sport de suite, remises à zéro au premier jour ou à la première semaine manqués
 - Rappels sur le téléphone (voir plus bas) : eau qu'il reste à boire, série du jour en jeu le soir, série de sport le vendredi
@@ -23,7 +25,9 @@ Elle s'installe sur un téléphone Android depuis Chrome et fonctionne sans rés
 
 ## Où sont les données
 
-Les données restent dans le stockage du navigateur, sur le téléphone. Ce dépôt ne contient que le code : aucune donnée personnelle, aucune clé.
+Les données restent dans le stockage du navigateur, sur le téléphone. Ce dépôt ne contient que le code : aucune donnée personnelle, aucune clé, aucune image.
+
+Les photos d'exercice et les avatars de rang sont des images que chacun choisit sur son propre téléphone. Elles sont rangées dans le stockage du navigateur de cet appareil et n'en sortent pas : elles ne sont ni envoyées, ni mises dans la sauvegarde exportée, ni présentes dans ce dépôt. Sur un nouveau téléphone, il faut donc les choisir de nouveau.
 
 Pense à exporter une sauvegarde de temps en temps (Réglages, « Exporter mes données »). Si tu vides les données du navigateur ou changes de téléphone, elle seule permet de tout retrouver. Ne range jamais ces fichiers d'export dans ce dépôt : il est public.
 
