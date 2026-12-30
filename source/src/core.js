@@ -895,6 +895,242 @@ function resumeSeance(w) {
   }
   return { series, reps, vol, exos };
 }
+/* ---------- Planche d'images (avatars de rang) ----------
+   Une image qui réunit n dessins sur un fond uni, rangés en grille. On y retrouve le fond, la grille, les séparations (qui ne tombent
+   pas toujours au tiers ou à la moitié de l'image : chaque ligne a les siennes) et l'étendue de chaque dessin. Chaque dessin reçoit ensuite
+   le même cadre, de proportion 2:3, à la même échelle : centré, posé sur la même ligne de sol.
+   px : octets RGBA d'une image de w × h (comme ImageData.data). Les cases sont rendues dans l'ordre de lecture, en pixels de cette image ;
+   dx et dy disent où poser le coin de la case dans le cadre commun. Sur un fond qui n'est pas uni (une photo), la grille est régulière et
+   chaque case est recadrée au centre. */
+const CADRE_AVATAR = 2 / 3;
+function lirePlanche(px, w, h, n) {
+  n = Math.max(1, n | 0); if (!px || w < 8 * n || h < 8 || px.length < w * h * 4) return null;
+  // fond : couleur médiane du pourtour
+  const t = Math.max(1, Math.round(Math.min(w, h) / 200)), bord = [[], [], []];
+  const prend = (x, y) => { const i = (y * w + x) * 4; bord[0].push(px[i]); bord[1].push(px[i + 1]); bord[2].push(px[i + 2]); };
+  for (let y = 0; y < h; y++) { if (y < t || y >= h - t) for (let x = 0; x < w; x++) prend(x, y); else for (let k = 0; k < t; k++) { prend(k, y); prend(w - 1 - k, y); } }
+  const fond = bord.map(c => { const s = c.slice().sort((a, b) => a - b); return s[s.length >> 1]; });
+  // contenu : tout ce qui s'écarte nettement du fond
+  const occ = new Uint8Array(w * h); let horsFond = 0;
+  for (let i = 0, j = 0; j < occ.length; i += 4, j++) if (Math.max(Math.abs(px[i] - fond[0]), Math.abs(px[i + 1] - fond[1]), Math.abs(px[i + 2] - fond[2])) > 26) occ[j] = 1;
+  for (let k = 0; k < bord[0].length; k++) if (Math.max(Math.abs(bord[0][k] - fond[0]), Math.abs(bord[1][k] - fond[1]), Math.abs(bord[2][k] - fond[2])) > 26) horsFond++;
+  const uni = horsFond / bord[0].length < 0.3;
+  // grille : celle dont les cases sont les plus proches d'un portrait
+  let cols = n, rows = 1, ecart = Infinity;
+  for (let c = 1; c <= n; c++) if (n % c === 0) { const r = n / c, e = Math.abs(Math.log((w / c) / (h / r) / 0.68)); if (e < ecart) { ecart = e; cols = c; rows = r; } }
+  /* Meilleure séparation près d'une position attendue : le milieu de la plus longue plage la plus vide. */
+  const coupe = (profil, attendu, fen) => {
+    const lo = Math.max(1, Math.round(attendu - fen)), hi = Math.min(profil.length - 1, Math.round(attendu + fen)); if (hi <= lo) return Math.round(attendu);
+    let m = Infinity; for (let i = lo; i < hi; i++) if (profil[i] < m) m = profil[i];
+    let mieux = null;
+    for (let i = lo; i < hi; i++) if (profil[i] <= m + 0.004) { let j = i; while (j + 1 < hi && profil[j + 1] <= m + 0.004) j++; const c = (i + j) / 2, cand = [-(j - i + 1), Math.abs(c - attendu), c]; if (!mieux || cand[0] < mieux[0] || (cand[0] === mieux[0] && cand[1] < mieux[1])) mieux = cand; i = j; }
+    return Math.round(mieux[2]);
+  };
+  const ys = [0];
+  if (uni && rows > 1) { const pr = new Float32Array(h); for (let y = 0; y < h; y++) { let s = 0; for (let x = 0; x < w; x++) s += occ[y * w + x]; pr[y] = s / w; } for (let r = 1; r < rows; r++) ys.push(coupe(pr, r * h / rows, 0.18 * h / rows)); }
+  else for (let r = 1; r < rows; r++) ys.push(Math.round(r * h / rows));
+  ys.push(h);
+  const cases = [];
+  for (let r = 0; r < rows; r++) {
+    const y0 = ys[r], y1 = ys[r + 1], xs = [0];
+    if (uni && cols > 1) { const pc = new Float32Array(w); for (let x = 0; x < w; x++) { let s = 0; for (let y = y0; y < y1; y++) s += occ[y * w + x]; pc[x] = s / Math.max(1, y1 - y0); } for (let c = 1; c < cols; c++) xs.push(coupe(pc, c * w / cols, 0.18 * w / cols)); }
+    else for (let c = 1; c < cols; c++) xs.push(Math.round(c * w / cols));
+    xs.push(w);
+    for (let c = 0; c < cols; c++) {
+      const x0 = xs[c], x1 = xs[c + 1], k = { x0, y0, x1, y1, bx0: x0, by0: y0, bx1: x1, by1: y1 };
+      if (uni) {          // étendue du dessin : lignes et colonnes qui portent au moins deux points de contenu
+        let a = -1, b = -1, g = -1, d = -1;
+        for (let y = y0; y < y1; y++) { let s = 0; for (let x = x0; x < x1; x++) s += occ[y * w + x]; if (s >= 2) { if (a < 0) a = y; b = y; } }
+        for (let x = x0; x < x1; x++) { let s = 0; for (let y = y0; y < y1; y++) s += occ[y * w + x]; if (s >= 2) { if (g < 0) g = x; d = x; } }
+        if (a >= 0 && g >= 0) { k.bx0 = g; k.bx1 = d + 1; k.by0 = a; k.by1 = b + 1; }
+      }
+      cases.push(k);
+    }
+  }
+  let cw, ch;
+  if (uni) {
+    const BW = Math.max(...cases.map(k => k.bx1 - k.bx0)), BH = Math.max(...cases.map(k => k.by1 - k.by0));
+    ch = Math.max(BH, BW / CADRE_AVATAR) * 1.03; cw = ch * CADRE_AVATAR;
+    for (const k of cases) { k.dx = cw / 2 - ((k.bx0 + k.bx1) / 2 - k.x0); k.dy = ch - (ch - BH) / 2 - (k.by1 - k.y0); }
+  } else {
+    const mw = Math.min(...cases.map(k => k.x1 - k.x0)), mh = Math.min(...cases.map(k => k.y1 - k.y0));
+    cw = Math.min(mw, mh * CADRE_AVATAR); ch = cw / CADRE_AVATAR;
+    for (const k of cases) { k.dx = (cw - (k.x1 - k.x0)) / 2; k.dy = (ch - (k.y1 - k.y0)) / 2; }
+  }
+  return { fond, uni, cols, rows, cases, cadre: { w: cw, h: ch } };
+}
+
+/* ---------- Détourage d'un dessin sur fond uni ----------
+   Le personnage reste plein ; le fond disparaît ; ce qui l'entoure (aura, lueurs, ombre au sol) devient translucide et s'éteint en ovale
+   avant les bords, pour se fondre dans n'importe quel décor. Une ombre franche du seul personnage est glissée dessous.
+   Principe : les contours sombres du dessin forment un réseau d'un seul tenant. Tout ce que ce réseau enferme est le personnage ;
+   ce qu'on atteint depuis les bords sans le traverser est l'extérieur. À l'extérieur, chaque point est lu comme un mélange du fond et
+   d'une couleur pure, et c'est la part de cette couleur qui donne sa transparence.
+   px : octets RGBA d'une image de w × h, déjà posée sur son fond. Rend de nouveaux octets RGBA, ou null si le dessin ne s'y prête pas
+   (fond sombre, pas de contours, résultat invraisemblable) : l'appelant garde alors l'image entière. */
+function detourer(px, w, h, fond) {
+  const N = w * h; if (!px || px.length < N * 4 || w < 24 || h < 24 || !fond) return null;
+  if (0.299 * fond[0] + 0.587 * fond[1] + 0.114 * fond[2] < 150) return null;                       // il faut un fond clair, sur lequel les traits ressortent
+  const u = h / 683, R = v => Math.max(1, Math.round(v * u));                                       // les rayons suivent la taille de l'image
+  const voisins = (a, n, garde) => {                                                                // n passes en croix : garde = 1 étend, 0 rogne
+    for (let k = 0; k < n; k++) {
+      const b = new Uint8Array(N);
+      for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i++) {
+        const g = x > 0 ? a[i - 1] : 0, d = x < w - 1 ? a[i + 1] : 0, t = y > 0 ? a[i - w] : 0, s = y < h - 1 ? a[i + w] : 0;
+        b[i] = garde ? (a[i] | g | d | t | s) : (a[i] & g & d & t & s);
+      }
+      a = b;
+    }
+    return a;
+  };
+  const etendre = (a, n) => voisins(a, n, 1), rogner = (a, n) => voisins(a, n, 0);
+  /* Remplissage de proche en proche depuis des graines, à travers les points permis (4 voisins). */
+  const gagner = (graines, permis) => {
+    const vu = new Uint8Array(N), pile = new Int32Array(N); let n = 0;
+    for (let i = 0; i < N; i++) if (graines[i] && permis[i]) { vu[i] = 1; pile[n++] = i; }
+    while (n) {
+      const i = pile[--n], x = i % w;
+      if (x > 0 && permis[i - 1] && !vu[i - 1]) { vu[i - 1] = 1; pile[n++] = i - 1; }
+      if (x < w - 1 && permis[i + 1] && !vu[i + 1]) { vu[i + 1] = 1; pile[n++] = i + 1; }
+      if (i >= w && permis[i - w] && !vu[i - w]) { vu[i - w] = 1; pile[n++] = i - w; }
+      if (i < N - w && permis[i + w] && !vu[i + w]) { vu[i + w] = 1; pile[n++] = i + w; }
+    }
+    return vu;
+  };
+  const D = new Float32Array(N), sombre = new Uint8Array(N), grise = new Uint8Array(N);
+  for (let i = 0, j = 0; j < N; i += 4, j++) {
+    const r = px[i], g = px[i + 1], b = px[i + 2], l = 0.299 * r + 0.587 * g + 0.114 * b, qr = r / fond[0], qg = g / fond[1], qb = b / fond[2];
+    D[j] = Math.max(Math.abs(r - fond[0]), Math.abs(g - fond[1]), Math.abs(b - fond[2]));
+    const neutre = Math.max(qr, qg, qb) - Math.min(qr, qg, qb) < 0.09 && l > 85;                    // le fond simplement assombri : une ombre douce
+    grise[j] = l >= 55 && l < 175 && Math.max(r, g, b) - Math.min(r, g, b) <= 60 ? 1 : 0;
+    sombre[j] = l < 135 && !neutre ? 1 : 0;
+  }
+  // l'ombre portée au sol est une tache grise, épaisse : ce n'est pas un contour
+  const tache = etendre(rogner(grise, R(5)), R(8));
+  const encre = new Uint8Array(N); for (let j = 0; j < N; j++) encre[j] = sombre[j] && !(tache[j] && grise[j]) ? 1 : 0;
+  // le plus grand réseau de traits (8 voisins, traits épaissis d'un point)
+  const gras = etendre(encre, 1), marque = new Int32Array(N), pile = new Int32Array(N); let nb = 0, gros = 0, taille = 0;
+  for (let s = 0; s < N; s++) if (gras[s] && !marque[s]) {
+    let n = 0, t = 0; nb++; marque[s] = nb; pile[n++] = s;
+    while (n) {
+      const i = pile[--n], x = i % w; t++;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { if (!dx && !dy) continue; const X = x + dx, k = i + dy * w + dx; if (X < 0 || X >= w || k < 0 || k >= N) continue; if (gras[k] && !marque[k]) { marque[k] = nb; pile[n++] = k; } }
+    }
+    if (t > taille) { taille = t; gros = nb; }
+  }
+  if (!gros) return null;
+  const trait = new Uint8Array(N); for (let j = 0; j < N; j++) trait[j] = marque[j] === gros && encre[j] ? 1 : 0;
+  const mur = etendre(trait, R(2)), libre = new Uint8Array(N), bords = new Uint8Array(N);          // murs épaissis : les petites brèches des contours sont fermées
+  for (let j = 0; j < N; j++) libre[j] = mur[j] ? 0 : 1;
+  for (let x = 0; x < w; x++) { bords[x] = 1; bords[N - w + x] = 1; }
+  for (let y = 0; y < h; y++) { bords[y * w] = 1; bords[y * w + w - 1] = 1; }
+  let dehors = etendre(gagner(bords, libre), R(2));                                                 // on regagne la marge prise par l'épaississement
+  const dedans = new Uint8Array(N); let nDedans = 0;
+  for (let j = 0; j < N; j++) { if (trait[j]) dehors[j] = 0; dedans[j] = dehors[j] ? 0 : 1; nDedans += dedans[j]; }
+  if (nDedans < N * 0.03 || nDedans > N * 0.8) return null;
+  // poches : du fond enfermé (entre les jambes, entre un bras et le corps), avec la lueur qui le teinte
+  const pur = new Uint8Array(N), proche = new Uint8Array(N);
+  for (let j = 0; j < N; j++) { pur[j] = dedans[j] && D[j] <= 10 ? 1 : 0; proche[j] = dedans[j] && D[j] <= 34 ? 1 : 0; }
+  const poche = gagner(etendre(rogner(pur, 1), 1), proche);
+  const plein = new Uint8Array(N), vide = new Uint8Array(N);
+  for (let j = 0; j < N; j++) { plein[j] = dedans[j] && !poche[j] ? 1 : 0; vide[j] = plein[j] ? 0 : 1; }
+  const frange = etendre(vide, 1);                                                                  // le bord extérieur du contour prend sa vraie part de fond : pas de liseré clair
+  for (let j = 0; j < N; j++) if (frange[j]) plein[j] = 0;
+  // ombre franche du personnage, décalée vers le bas à droite, à peine adoucie
+  const ox = R(9), oy = R(10), ombre = new Float32Array(N);
+  for (let y = oy; y < h; y++) for (let x = ox; x < w; x++) if (plein[(y - oy) * w + x - ox]) ombre[y * w + x] = 1;
+  const flou = new Float32Array(N);
+  for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i++) { let s = 0, c = 0; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const X = x + dx, Y = y + dy; if (X >= 0 && X < w && Y >= 0 && Y < h) { s += ombre[Y * w + X]; c++; } } flou[i] = s / c; }
+  const out = new Uint8ClampedArray(N * 4), ENCRE = [14, 16, 36];
+  for (let y = 0, j = 0; y < h; y++) for (let x = 0; x < w; x++, j++) {
+    const i = j * 4;
+    if (plein[j]) { out[i] = px[i]; out[i + 1] = px[i + 1]; out[i + 2] = px[i + 2]; out[i + 3] = 255; continue; }
+    let part = 0; const c = [0, 0, 0];
+    // part de couleur du point ; les tout petits écarts au fond (grain, compression) comptent pour rien
+    for (let k = 0; k < 3; k++) { const e0 = px[i + k] - fond[k], e = e0 > 5 ? e0 - 5 : e0 < -5 ? e0 + 5 : 0, p = e > 0 ? e / Math.max(250 - fond[k], 1) : -e / Math.max(fond[k] - 5, 1); if (p > part) part = p; }
+    const doux = Math.min(1, part / 0.72);                                                          // les couleurs franches restent pleines ; seules les lueurs et les ombres sont translucides
+    for (let k = 0; k < 3; k++) c[k] = Math.min(255, Math.max(0, fond[k] + (px[i + k] - fond[k]) / Math.max(doux, 1e-4)));
+    const rx = (x - (w - 1) / 2) / (w / 2), ry = (y - (h - 1) / 2) / (h / 2), t = Math.min(1, Math.max(0, (1 - Math.sqrt(rx * rx + ry * ry)) / 0.24));
+    const a = doux * t * t * (3 - 2 * t), o = flou[j] * 0.5, tout = a + o * (1 - a);                // l'aura passe devant l'ombre
+    if (tout <= 0.002) { out[i + 3] = 0; continue; }
+    for (let k = 0; k < 3; k++) out[i + k] = (c[k] * a + ENCRE[k] * o * (1 - a)) / tout;
+    out[i + 3] = Math.round(tout * 255);
+  }
+  return out;
+}
+/* Sans détourage possible : l'image entière, fondue en ovale vers ses bords (jamais de rectangle posé sur le décor). */
+function fondreBords(px, w, h) {
+  const out = new Uint8ClampedArray(px.length);
+  for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i += 4) {
+    const rx = (x - (w - 1) / 2) / (w / 2), ry = (y - (h - 1) / 2) / (h / 2), t = Math.min(1, Math.max(0, (1 - Math.sqrt(rx * rx + ry * ry)) / 0.3));
+    out[i] = px[i]; out[i + 1] = px[i + 1]; out[i + 2] = px[i + 2]; out[i + 3] = Math.round(px[i + 3] * t * t * (3 - 2 * t));
+  }
+  return out;
+}
+
+/* ---------- Le mot du jour de l'avatar ----------
+   Une phrase d'encouragement par jour, la même du matin au soir. Elle suit le jour (séance ou repos) et, de temps en temps, un fait du
+   moment : un rang tout proche, une série en cours. Jamais de reproche, jamais d'appel à manger moins : la régularité d'abord. */
+const MOTS = {
+  jour: [
+    'Pas besoin d’être parfait. Juste d’être là aujourd’hui.',
+    'Un repas noté, un verre d’eau : c’est comme ça qu’on monte de rang.',
+    'Chaque jour noté compte, même les jours moyens.',
+    'On avance pas à pas, et on ne s’arrête pas.',
+    'Le plus dur, c’est de commencer. Tu as déjà ouvert l’appli.',
+    'La régularité bat la motivation. Aujourd’hui encore.',
+    'Un écart, ça se note et on continue. Rien n’est perdu.',
+    'Petit effort, tous les jours : c’est ça, la vraie force.',
+    'Tu n’es pas en retard. Tu es en route.',
+    'Bois un verre d’eau, et on y va.',
+    'Aujourd’hui, on fait simple et on le fait bien.',
+    'La constance, c’est ta force cachée.',
+    'Même une petite journée fait avancer le compteur.',
+    'Un jour après l’autre. Celui-ci est à toi.',
+    'Tu construis une habitude, pas un exploit.',
+    'Mange à ta faim, note ce que tu manges, et laisse le temps faire.',
+    'Fier de toi : tu es encore là.',
+    'On ne lâche rien, et on ne se punit jamais.',
+    'Le rang suivant se gagne aujourd’hui, pas demain.',
+    'Dors bien ce soir : récupérer fait partie du plan.',
+    'Ta meilleure série, c’est celle que tu continues.',
+    'Un repas, un verre, une séance : dans l’ordre, sans se presser.',
+    'Tu as déjà traversé plus dur que cette journée.',
+    'Chaque pesée est une information, jamais une note.',
+    'Ce n’est pas une course. C’est ton rythme.',
+    'Le progrès se voit sur des semaines. Fais ta part d’aujourd’hui.',
+    'Dans trois mois, tu te diras merci pour aujourd’hui.',
+    'Reste dans ta cible sans te priver : c’est tout le plan.',
+  ],
+  seance: [
+    'Jour de séance : on y va, même pour une séance courte.',
+    'Aujourd’hui, on soulève. Ce soir, tu seras content de l’avoir fait.',
+    'Séance au programme : une série après l’autre.',
+    'Pas besoin de battre un record. Il suffit d’y aller.',
+    'Échauffe-toi bien, et donne ce que tu as aujourd’hui.',
+    'La salle t’attend. Moi aussi.',
+  ],
+  repos: [
+    'Jour de repos : c’est là que le muscle se construit.',
+    'Aujourd’hui, on récupère. Ça fait partie de l’entraînement.',
+    'Repos mérité. Garde juste tes repas et ton eau.',
+    'Pas de séance aujourd’hui : marche un peu, bois, dors.',
+  ],
+};
+function motDuJour(d, c) {
+  c = c || {}; const q = String(d || '').split('-').map(Number), n = Math.round(Date.UTC(q[0] || 2026, (q[1] || 1) - 1, q[2] || 1) / 86400000) - 20454;          // jours depuis le 1er janvier 2026
+  const tour = (t, k) => t[((Math.floor(k) % t.length) + t.length) % t.length], seance = !!c.type && c.type !== 'repos', faits = [];
+  if (c.manque > 0 && c.manque <= 40 && c.suivant) faits.push('Plus que ' + c.manque + ' points avant le rang ' + c.suivant + '. On y est presque.');
+  if (c.eau >= 3) faits.push(c.eau + ' jours d’eau de suite. On garde la série.');
+  if (c.sport >= 2) faits.push(c.sport + ' semaines de sport de suite : continue comme ça.');
+  let m;
+  if (faits.length && n % 3 === 0) m = tour(faits, n / 3);
+  else if (seance && n % 2 === 0) m = tour(MOTS.seance, n / 2);
+  else if (!seance && n % 5 === 0) m = tour(MOTS.repos, n / 5);
+  else m = tour(MOTS.jour, n);
+  return c.prenom && ((n % 4) + 4) % 4 === 1 ? c.prenom + ', ' + m.charAt(0).toLowerCase() + m.slice(1) : m;
+}
+
 /* Ce qui attend après un repos : la prochaine série à valider, d'abord dans l'exercice qu'on vient de travailler, sinon dans les suivants
    (puis ceux d'avant, s'il en reste). null quand toutes les séries sont validées. */
 function suiteSeance(w, ei) {
@@ -1132,4 +1368,4 @@ function serieSport(w, today) {
   return { n, fin, auj, enJeu: !auj && n > 0, record, faites: Math.min(e[1] || 0, prevues), prevues, reste: Math.max(0, prevues - (e[1] || 0)), cran: cranSerie(n, PALIERS_SPORT), palier: PALIERS_SPORT.find(p => p > n) || null, dern };
 }
 
-if (typeof module !== 'undefined') module.exports = { HEURES_DEF, ECARTS, minDe, hhmm, hTexte, dureeTexte, heuresDe, heuresBrutes, etatRepas, quandRepas, planTexte, EAU_DEF, eauDe, RAYONS, serieEau, registreEau, serieSport, cranSerie, PALIERS_EAU, PALIERS_SPORT, F, MEALS, MEAL, SEMAINE, JOURS, SLOTS, platTexte, motsCles, noteRecherche, chercherAliments, qtyText, achatText, macros, macrosRepas, macrosItem, nomsSans, nomsPlus, versionTexte, nomIng, qteIng, plusPropre, sansDe, buildDay, alternatives, nouvelleSemaine, courses, computeTargets, cibleJour, tendance, lissage, comparer, totalJour, statsJournal, resumeSeance, suiteSeance, forceExo, histoExo, dernierExo, tendancePerf, analyse, appliquerAdj, peutBaisser, fracText, addDays, jourKey, mondayOf, dayNum, nf, sgn, isoOf, dateOf, planObjectif, poidsPlan, resteDuJour, appliquerAj, rangEtat, ptsSemaine, jourNote, RANGS, crans };
+if (typeof module !== 'undefined') module.exports = { HEURES_DEF, ECARTS, minDe, hhmm, hTexte, dureeTexte, heuresDe, heuresBrutes, etatRepas, quandRepas, planTexte, EAU_DEF, eauDe, RAYONS, serieEau, registreEau, serieSport, cranSerie, PALIERS_EAU, PALIERS_SPORT, F, MEALS, MEAL, SEMAINE, JOURS, SLOTS, platTexte, motsCles, noteRecherche, chercherAliments, qtyText, achatText, macros, macrosRepas, macrosItem, nomsSans, nomsPlus, versionTexte, nomIng, qteIng, plusPropre, sansDe, buildDay, alternatives, nouvelleSemaine, courses, computeTargets, cibleJour, tendance, lissage, comparer, totalJour, statsJournal, resumeSeance, suiteSeance, lirePlanche, CADRE_AVATAR, detourer, fondreBords, MOTS, motDuJour, forceExo, histoExo, dernierExo, tendancePerf, analyse, appliquerAdj, peutBaisser, fracText, addDays, jourKey, mondayOf, dayNum, nf, sgn, isoOf, dateOf, planObjectif, poidsPlan, resteDuJour, appliquerAj, rangEtat, ptsSemaine, jourNote, RANGS, crans };

@@ -1,6 +1,17 @@
 /* =====================================================================
    INTERFACE (1/3) : état, sauvegarde, rendu, graphiques, accueil
    ===================================================================== */
+/* Apparence : automatique (comme le téléphone), claire ou sombre. Le choix est gardé sur cet appareil, et posé avant le premier affichage. */
+const THEME = {
+  lire() { try { const t = localStorage.getItem('fj1:theme'); return t === 'dark' || t === 'light' ? t : ''; } catch (e) { return ''; } },
+  appliquer(t) { const r = document.documentElement; if (t === 'dark' || t === 'light') r.setAttribute('data-theme', t); else r.removeAttribute('data-theme'); },
+  choisir(t) {
+    t = t === 'dark' || t === 'light' ? t : '';
+    try { if (t) localStorage.setItem('fj1:theme', t); else localStorage.removeItem('fj1:theme'); } catch (e) { /* stockage indisponible : le choix vaut jusqu'à la fermeture */ }
+    THEME.appliquer(t);
+  },
+};
+THEME.appliquer(THEME.lire());
 const $ = (s, r) => (r || document).querySelector(s);
 const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -726,12 +737,23 @@ function deltaTxt(d, dec, unite, bonSens, marge) {
 const liste = a => (a.length > 1 ? a.slice(0, -1).join(', ') + ' et ' + a[a.length - 1] : a[0] || '');
 
 /* La case du jour : ce qu'il reste à manger, en grand, puis les trois jauges. */
+/* L'avatar du rang, debout dans la case du jour, là d'où partent les rayons : détouré, sans cadre. Il ouvre la fiche du rang. */
+function avatarCase() {
+  const i = RANG ? AVATARS.pour(RANG.idx) : -1; if (i < 0) return '';
+  return '<button class="ava" data-a="rang" aria-label="Ton avatar du rang ' + RANGS[i][0] + '. Voir ton rang"><img src="' + AVATARS.url(i) + '" alt=""></button>';
+}
+/* Son mot du jour, dans une bulle sous la case : la pointe remonte vers lui. */
+function avatarMot(d, type) {
+  if (!RANG || S.profile.avatarMot === false) return '';
+  const m = motDuJour(d, { type, prenom: S.profile.prenom, manque: RANG.suivant ? RANG.suivant.manque : 0, suivant: RANG.suivant ? RANG.suivant.lettre : '', eau: SERIES ? SERIES.eau.n : 0, sport: SERIES ? SERIES.sport.n : 0 });
+  return '<div class="today-m"><p class="bulle haut"><span>' + esc(m) + '</span></p></div>';
+}
 function caseDuJour(d, type, tot, cj) {
-  const reste = Math.round(cj.k - tot.k), pct = clamp(tot.k / cj.k * 100, 0, 100);
-  return '<section class="today"><div class="today-a"><i class="today-fx" aria-hidden="true"></i><div class="today-h"><span class="plate">' + (type === 'repos' ? 'Jour de repos' : 'Jour de séance ' + TYPES_L[type]) + '</span><button class="chip" data-a="type" data-d="' + d + '">Changer' + ic('chevron-down', 's') + '</button></div>'
+  const reste = Math.round(cj.k - tot.k), pct = clamp(tot.k / cj.k * 100, 0, 100), av = avatarCase();
+  return '<section class="today"><div class="today-a' + (av ? ' av' : '') + '"><i class="today-fx" aria-hidden="true"></i>' + av + '<div class="today-h"><span class="plate">' + (type === 'repos' ? 'Jour de repos' : 'Jour de séance ' + TYPES_L[type]) + '</span><button class="chip" data-a="type" data-d="' + d + '">Changer' + ic('chevron-down', 's') + '</button></div>'
     + '<p class="today-n"><b class="fig num">' + nf(Math.abs(reste)) + '</b><span class="plate">' + (reste >= 0 ? 'kcal restantes' : 'kcal au-dessus de la cible') + '</span></p>'
     + '<span class="meter thick" style="--c:var(--yellow);--v:' + pct.toFixed(1) + '" role="img" aria-label="Énergie : ' + nf(Math.round(tot.k)) + ' sur ' + nf(cj.k) + ' kcal"><i></i></span>'
-    + '<p class="today-s"><span class="plate num" style="font-size:13px;font-weight:700">' + nf(Math.round(tot.k)) + ' mangées sur ' + nf(cj.k) + '</span></p></div>'
+    + '<p class="today-s"><span class="plate num" style="font-size:13px;font-weight:700">' + nf(Math.round(tot.k)) + ' mangées sur ' + nf(cj.k) + '</span></p></div>' + (av ? avatarMot(d, type) : '')
     + '<div class="today-b">' + meterRow('Protéines', tot.p, cj.p, 'g', 'var(--s1)') + meterRow('Glucides', tot.g, cj.g, 'g', 'var(--s2)') + meterRow('Lipides', tot.l, cj.l, 'g', 'var(--s3)') + '</div>' + resteBloc(d) + '</section>';
 }
 
@@ -874,7 +896,8 @@ SHEETS.niveau = sh => {
     : sh.a <= r.idx ? 'Rang atteint, à ' + nf(a[1]) + ' points. Tu y as gagné ' + GAIN[a[0]][1] + '.'
     : 'À ' + nf(a[1]) + ' points, tu gagnes ' + GAIN[a[0]][1] + '. Il t’en manque ' + nf(a[1] - r.total) + '.';
   const h = '<div class="lvl r-' + a[0] + ' n' + sh.a + '"><i class="lvl-r"></i><div class="scn">' + (de ? tampon(de[0], { xl: true, aura: true, avant: true }) : '') + tampon(a[0], { xl: true, pop: true, aura: true, eveil: true }) + '</div>'
-    + '<p class="lvl-k">' + (sh.apercu ? 'Aperçu' : 'Niveau supérieur') + '</p><p class="lvl-t">Rang ' + a[0] + '</p><p class="lvl-p num">' + texte + '</p></div>';
+    + '<p class="lvl-k">' + (sh.apercu ? 'Aperçu' : 'Niveau supérieur') + '</p><p class="lvl-t">Rang ' + a[0] + '</p>'
+    + (AVATARS.url(sh.a) ? '<p class="lvl-a"><img src="' + AVATARS.url(sh.a) + '" alt="Ton avatar du rang ' + a[0] + '"></p>' : '') + '<p class="lvl-p num">' + texte + '</p></div>';
   return { t: sh.apercu ? 'Aperçu du rang ' + a[0] : 'Nouveau rang', back: sh.apercu ? 'rang' : null, h,
     f: '<button class="btn line" data-a="niveau-rejoue">Revoir</button><button class="btn" data-a="' + (sh.apercu ? 'rang' : 'close') + '">' + (sh.apercu ? 'Retour aux rangs' : 'Continuer') + '</button>' };
 };
@@ -884,8 +907,9 @@ SHEETS.rang = sh => {
   const r = RANG || rangEtat(S, TODAY), s = r.semaine;
   let h = '<div class="scn r-' + r.lettre + '">' + tampon(r.lettre, { xl: true, pop: true, aura: true }) + '</div><p style="text-align:center"><b class="big num">' + nf(r.total) + '</b> points</p>'
     + '<p class="sub num" style="text-align:center;margin-top:2px">' + (r.suivant ? 'Encore ' + nf(r.suivant.manque) + ' points avant le rang ' + r.suivant.lettre + ' et ' + GAIN[r.suivant.lettre][0] : 'Le plus haut rang') + '</p>';
+  if (AVATARS.nb()) h += '<div class="ava-rangs" aria-hidden="true">' + RANGS.map((x, i) => '<span class="r-' + x[0] + (AVATARS.url(i) ? '' : ' vide') + (i <= r.idx ? ' fait' : '') + (i === r.idx ? ' ici' : '') + '">' + (AVATARS.url(i) ? '<img src="' + AVATARS.url(i) + '" alt="">' : '') + '</span>').join('') + '</div>';
   h += '<div class="ladder" role="group" aria-label="Échelle des rangs">' + RANGS.map((x, i) => '<button class="r-' + x[0] + (i <= r.idx ? ' fait' : '') + (i === r.idx ? ' ici' : '') + '" data-a="rang-apercu" data-i="' + i + '" aria-label="Rang ' + x[0] + ', ' + nf(x[1]) + ' points' + (i === r.idx ? ', ton rang actuel' : i < r.idx ? ', atteint' : '') + '. Voir son passage">'
-    + (x[0] === 'S' ? '<i class="stamp mini r-S"><b>S</b></i>' : '<b>' + x[0] + '</b>') + nf(x[1]) + '</button>').join('') + '</div><p class="hint" style="text-align:center;margin-top:10px">Touche un rang pour voir son passage.</p>';
+    + (x[0] === 'S' ? '<i class="stamp mini r-S"><b>S</b></i>' : '<b>' + x[0] + '</b>') + nf(x[1]) + '</button>').join('') + '</div><p class="hint" style="text-align:center;margin-top:10px">Touche un rang pour voir son passage.' + (PHOTOS.ok ? ' <button class="link" data-a="avatars" data-de="rang">' + (AVATARS.nb() ? 'Mes avatars' : 'Ajouter un avatar par rang') + '</button>' : '') + '</p>';
   h += '<h3 style="margin-top:20px">Cette semaine</h3><div class="mlist" style="margin-top:10px">' + semaineRangHtml(s) + '</div><p class="hint num" style="margin-top:10px">' + s.pts + ' points sur 100 pour l’instant.</p>';
   h += '<h3 style="margin-top:20px">Les règles</h3><p style="margin-top:6px;max-width:62ch">Chaque semaine rapporte jusqu’à 100 points : 6 par jour où tu notes au moins deux repas, 38 pour tes séances prévues, 20 pour une pesée. Les points s’additionnent d’une semaine à l’autre.</p>'
     + '<p style="margin-top:8px;max-width:62ch">Le rang récompense la régularité, jamais la vitesse. Un écart noté compte autant qu’un repas du plan, et manger moins ou perdre plus vite ne rapporte rien.</p>';
