@@ -966,6 +966,9 @@ function lirePlanche(px, w, h, n) {
    Principe : les contours sombres du dessin forment un réseau d'un seul tenant. Tout ce que ce réseau enferme est le personnage ;
    ce qu'on atteint depuis les bords sans le traverser est l'extérieur. À l'extérieur, chaque point est lu comme un mélange du fond et
    d'une couleur pure, et c'est la part de cette couleur qui donne sa transparence.
+   Un contour n'est pas toujours noir : des cheveux blancs ou argentés peuvent être cernés d'un trait fin, coloré, trop pâle pour compter
+   comme de l'encre. Les traits fins qui se rattachent au réseau en font donc partie, quelle que soit leur teinte. Sans eux, ces parties
+   claires, proches du fond, seraient prises pour de l'extérieur et deviendraient translucides.
    px : octets RGBA d'une image de w × h, déjà posée sur son fond. Rend de nouveaux octets RGBA, ou null si le dessin ne s'y prête pas
    (fond sombre, pas de contours, résultat invraisemblable) : l'appelant garde alors l'image entière. */
 function detourer(px, w, h, fond) {
@@ -997,13 +1000,13 @@ function detourer(px, w, h, fond) {
     }
     return vu;
   };
-  const D = new Float32Array(N), sombre = new Uint8Array(N), grise = new Uint8Array(N);
+  const D = new Float32Array(N), sombre = new Uint8Array(N), grise = new Uint8Array(N), lum = new Float32Array(N);
   for (let i = 0, j = 0; j < N; i += 4, j++) {
     const r = px[i], g = px[i + 1], b = px[i + 2], l = 0.299 * r + 0.587 * g + 0.114 * b, qr = r / fond[0], qg = g / fond[1], qb = b / fond[2];
     D[j] = Math.max(Math.abs(r - fond[0]), Math.abs(g - fond[1]), Math.abs(b - fond[2]));
     const neutre = Math.max(qr, qg, qb) - Math.min(qr, qg, qb) < 0.09 && l > 85;                    // le fond simplement assombri : une ombre douce
     grise[j] = l >= 55 && l < 175 && Math.max(r, g, b) - Math.min(r, g, b) <= 60 ? 1 : 0;
-    sombre[j] = l < 135 && !neutre ? 1 : 0;
+    sombre[j] = l < 135 && !neutre ? 1 : 0; lum[j] = l;
   }
   // l'ombre portée au sol est une tache grise, épaisse : ce n'est pas un contour
   const tache = etendre(rogner(grise, R(5)), R(8));
@@ -1020,6 +1023,16 @@ function detourer(px, w, h, fond) {
   }
   if (!gros) return null;
   const trait = new Uint8Array(N); for (let j = 0; j < N; j++) trait[j] = marque[j] === gros && encre[j] ? 1 : 0;
+  // traits fins, clairs ou colorés : un point nettement plus sombre que ce qui se trouve de part et d'autre de lui, dans une direction au moins
+  const dv = R(3), pas = dv * w, fin = new Uint8Array(N);
+  for (let y = dv; y < h - dv; y++) for (let x = dv, j = y * w + dv; x < w - dv; x++, j++) {
+    if (trait[j]) continue;
+    const l = lum[j] + 40;
+    if ((lum[j - dv] >= l && lum[j + dv] >= l) || (lum[j - pas] >= l && lum[j + pas] >= l) || (lum[j - pas - dv] >= l && lum[j + pas + dv] >= l) || (lum[j - pas + dv] >= l && lum[j + pas - dv] >= l)) fin[j] = 1;
+  }
+  // seuls comptent ceux qu'on rejoint depuis le réseau en suivant des traits fins : les filets d'une aura, plus loin, restent dehors
+  const rattache = gagner(etendre(trait, 1), etendre(fin, 1));
+  for (let j = 0; j < N; j++) if (rattache[j] && fin[j]) trait[j] = 1;
   const mur = etendre(trait, R(2)), libre = new Uint8Array(N), bords = new Uint8Array(N);          // murs épaissis : les petites brèches des contours sont fermées
   for (let j = 0; j < N; j++) libre[j] = mur[j] ? 0 : 1;
   for (let x = 0; x < w; x++) { bords[x] = 1; bords[N - w + x] = 1; }
