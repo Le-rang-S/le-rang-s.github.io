@@ -1545,7 +1545,7 @@ const fmtLong = iso => dateOf(iso).toLocaleDateString('fr-FR', { weekday: 'long'
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 const pl = (n, un, des) => n + ' ' + (n > 1 ? des : un);
 const VIEWS = {}, ACTIONS = {}, CHANGES = {}, INPUTS = {}, FORMS = {}, SHEETS = {};
-const VERSION = '29 décembre 2026 (b98488a0)';
+const VERSION = '30 décembre 2026 (3942b6db)';
 
 /* ---------- État ---------- */
 const S = { profile: null, plan: null, program: null, body: null, foods: null, coach: null, rang: null, days: {}, workouts: {} };
@@ -2505,7 +2505,7 @@ function slotBloc(d, s, items, sl, e) {
     const x = it.x || 1, fr = fracText(x, 0.02);
     h += '<button class="item" data-a="item" data-d="' + d + '" data-s="' + s + '" data-i="' + esc(it.id) + '">' + ic('check', 's') + '<span>' + esc(it.n) + (it.ing && versionTexte(it.sans, it.ing) ? ' <small class="sub">' + esc(versionTexte(it.sans, it.ing)) + '</small>' : '') + (x !== 1 ? ' <small class="sub">× ' + (fr ? fr.t : fv(x)) + '</small>' : '') + '</span><span class="num sub">' + nf(Math.round((it.p || 0) * x)) + ' g prot.</span><span class="num">' + nf(Math.round((it.k || 0) * x)) + ' kcal</span></button>';
   }
-  if (!items.length && sl && saute) h += '<div class="plan"><div class="row-m"><span class="row-t barre">' + esc(sl.meal.n) + '</span><span class="sub">Repas sauté</span></div><button class="btn sm line" data-a="sauter-non" data-d="' + d + '" data-s="' + s + '">Annuler</button></div>';
+  if (!items.length && sl && saute) h += '<div class="plan"><div class="row-m"><span class="row-t saute">' + esc(sl.meal.n) + '</span><span class="sub">Repas sauté</span></div><button class="btn sm line" data-a="sauter-non" data-d="' + d + '" data-s="' + s + '">Annuler</button></div>';
   else if (!items.length && sl) h += '<div class="plan"><button class="plan-n" data-a="recette" data-j="' + jourKey(d) + '" data-s="' + s + '" data-d="' + d + '"><span class="row-t">' + esc(sl.meal.n) + '</span><span class="sub num">' + (sl.aj ? 'Portions adaptées : ' : 'Prévu : ') + nf(Math.round(sl.tot.k)) + ' kcal, ' + nf(Math.round(sl.tot.p)) + ' g de protéines' + (versionTexte(sl.sans, sl.tous) ? ', ' + esc(versionTexte(sl.sans, sl.tous)) : '') + '</span>' + quandLigne(e) + '</button><button class="btn sm" data-a="mange" data-d="' + d + '" data-s="' + s + '">Mangé</button></div>';
   h += '<div class="liens"><button class="link" data-a="ajout" data-d="' + d + '" data-s="' + s + '">' + (s === 'extra' ? 'Ajouter un extra' : items.length ? 'Ajouter autre chose' : 'J’ai mangé autre chose') + '</button>'
     + (!items.length && sl && e && ((e.etat === 'retard' && !e.din) || e.etat === 'trop') ? '<button class="link" data-a="sauter" data-d="' + d + '" data-s="' + s + '">Sauter ce repas</button>' : '') + '</div></article>';
