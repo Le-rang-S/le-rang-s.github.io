@@ -7,7 +7,8 @@ Elle s'installe sur un téléphone Android depuis Chrome et fonctionne sans rés
 - Menus de la semaine en mesures ménagères, liste de courses ; un ingrédient se retire d'un repas en le décochant, un autre s'y ajoute (une tranche de gouda, une cuillère de mayonnaise), pour un jour ou pour de bon, et les valeurs se recalculent
 - Horaires des repas : heure habituelle et heure à ne pas dépasser pour chaque repas, délai avant le suivant, dîner conseillé deux heures et demie avant le coucher ; après un repas pris tard, la suite de la journée se décale sans pousser le dîner trop loin ; un repas en retard reste notable, rien n'est bloqué
 - Journal alimentaire : repas prévus, recherche parmi près de 400 aliments et plats courants en portions simples, tes propres aliments créés une fois pour toutes (« Mes aliments »), calories saisies à la main, estimation d'après une photo
-- Séances Push et Pull : charges, séries, répétitions, historique, et une photo personnelle par exercice
+- Séances Push et Pull : charges, séries, répétitions, historique, et une photo personnelle par exercice ; les deux séances se lancent depuis deux grandes cases, et une séance enregistrée se termine par une scène « Terminée ! » avec ses chiffres en tuiles
+- Petits effets : un éclat d'impact quand on valide un repas, une série, le cardio ou un verre d'eau (aucun avec « réduire les animations ») ; jauges cernées d'encre ; verres qui montrent leur eau
 - Repos entre deux séries : décompte, puis notification « Repos terminé » avec la série suivante (ou vibration si les notifications ne sont pas autorisées)
 - Poids, tour de taille, bilans de composition corporelle, objectif daté
 - Rang de régularité, de E à S : à chaque rang le tampon s'équipe (flamme, étoiles, ailes, éclairs, couronne, puis tout en or), avec une scène à chaque passage de rang
@@ -23,7 +24,7 @@ Elle s'installe sur un téléphone Android depuis Chrome et fonctionne sans rés
 
 1. Ouvre l'adresse du site (GitHub Pages) dans Chrome, sur le téléphone.
 2. Menu ⋮, puis « Ajouter à l'écran d'accueil » ou « Installer l'application ».
-3. Lance Rang S depuis son icône, l'étoile jaune marquée d'un S. Pour reprendre des données existantes : Réglages, puis « Importer ».
+3. Lance Rang S depuis son icône, l'étoile jaune marquée d'un S, portée par sa flamme. Pour reprendre des données existantes : Réglages, puis « Importer ».
 
 ## Où sont les données
 

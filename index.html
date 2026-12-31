@@ -157,7 +157,7 @@ button.row{cursor:pointer;appearance:none;border-radius:0}
 
 /* ---------- Jauges ---------- */
 .energy-n{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
-.meter{display:block;position:relative;height:10px;background:var(--hair);overflow:hidden;transform:skewX(-24deg);border-radius:1px;margin:0 3px}
+.meter{display:block;position:relative;height:14px;border:2px solid var(--line);background:var(--paper);overflow:hidden;transform:skewX(-24deg);border-radius:1px;margin:0 4px}
 .meter>i{display:block;height:100%;background:var(--c,var(--ink));width:calc(var(--v,0)*1%);min-width:0;transition:width .5s cubic-bezier(.2,.7,.2,1)}
 .meter.thick{height:20px;border:2.5px solid var(--line);background:var(--paper);margin:10px 5px 0}
 .meter.thick::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 2px),var(--line) calc(10% - 2px) 10%)}
@@ -175,7 +175,9 @@ button.row{cursor:pointer;appearance:none;border-radius:0}
 .water{margin-top:18px;border-top:1px solid var(--hair);padding-top:12px}
 .glasses{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}
 .glass{appearance:none;width:24px;height:31px;padding:0;border:2.5px solid var(--line);border-top-width:1.5px;border-radius:1px 1px 7px 7px;background:none;cursor:pointer}
-.glass[aria-pressed="true"]{background:var(--blue)}
+.glass{position:relative}
+.glass[aria-pressed="true"]{background:linear-gradient(var(--paper) 0 16%,color-mix(in srgb,var(--blue) 55%,#fff) 16% 30%,var(--blue) 30%)}
+.glass[aria-pressed="true"]::after{content:"";position:absolute;left:3px;top:44%;width:3px;height:34%;border-radius:2px;background:rgb(255 255 255/.75)}
 .glass.plus{border-style:dashed;border-top-style:solid}
 .glass.plus[aria-pressed="true"]{border-style:solid}
 .glass:not(.plus)+.glass.plus{margin-left:9px}
@@ -398,6 +400,45 @@ button.row{cursor:pointer;appearance:none;border-radius:0}
 .ladder .stamp.mini b,.ladder .fait .stamp.mini b{font-size:17px;color:#0e1024;padding:0;transform:rotate(8deg)}
 .ladder .fait.r-S{background:linear-gradient(112deg,var(--blue) 0 56%,#0e1024 56% 61%,var(--orange) 61%);color:#fff}
 .ladder .fait.r-B,.ladder .fait.r-A{color:#fff}
+
+/* Éclat d'impact : quelques traits d'encre qui jaillissent du bouton qu'on vient de valider (repas mangé, série faite, verre bu).
+   Posé par-dessus la page, il ne déplace rien et disparaît seul. */
+.eclat{position:fixed;z-index:300;width:0;height:0;pointer-events:none}
+.eclat::before,.eclat::after{content:"";position:absolute;border-radius:50%;animation:eclat .46s cubic-bezier(.15,.8,.3,1) both}
+.eclat::before{left:-54px;top:-54px;width:108px;height:108px;background:repeating-conic-gradient(from 4deg,var(--line) 0 5deg,transparent 5deg 30deg);-webkit-mask:radial-gradient(closest-side,transparent 52%,#000 56%,#000 96%,transparent 100%);mask:radial-gradient(closest-side,transparent 52%,#000 56%,#000 96%,transparent 100%)}
+.eclat::after{left:-41px;top:-41px;width:82px;height:82px;background:repeating-conic-gradient(from 19deg,var(--ec,var(--orange)) 0 9deg,transparent 9deg 30deg);-webkit-mask:radial-gradient(closest-side,transparent 48%,#000 52%,#000 92%,transparent 100%);mask:radial-gradient(closest-side,transparent 48%,#000 52%,#000 92%,transparent 100%);animation-delay:.05s}
+@keyframes eclat{0%{transform:scale(.3);opacity:0}18%{opacity:1}62%{opacity:1}100%{transform:scale(1.18);opacity:0}}
+@media (prefers-reduced-motion:reduce){.eclat{display:none}}
+
+/* Onglet Sport : les deux séances en cases de manga. La prochaine est la grande case, bleue et orange, avec ses rayons ; l'autre attend, en blanc. */
+.duel{display:grid;gap:14px;margin:12px 2px 6px}
+.combat{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:1fr auto;align-items:end;gap:2px 12px;padding:12px 14px 14px;border:3px solid var(--line);border-radius:2px;background:var(--paper);box-shadow:5px 5px 0 var(--drop)}
+.combat h3{grid-column:1;margin:0;font-size:32px;font-weight:900;font-style:italic;font-stretch:112%;line-height:1.05}
+.combat-d{grid-column:1;margin:0;color:var(--ink2);font-size:14px;line-height:1.35}
+.combat .btn{grid-column:2;grid-row:1/3;align-self:center}
+.combat.go{background:var(--blue);min-height:168px;padding-top:12px;grid-template-rows:auto 1fr auto auto}
+.combat.go::before{content:"";position:absolute;inset:0;z-index:-2;background:linear-gradient(112deg,transparent 0 64%,var(--on) 64% 65.2%,var(--orange) 65.2%)}
+.combat.go::after{content:"";position:absolute;inset:0;z-index:-1;background:repeating-conic-gradient(from 6deg at 86% 44%,transparent 0 5.2deg,rgb(255 255 255/.32) 5.2deg 6.6deg);-webkit-mask-image:radial-gradient(circle at 86% 44%,transparent 0 26px,#000 130px);mask-image:radial-gradient(circle at 86% 44%,transparent 0 26px,#000 130px)}
+.combat.go .plate{grid-column:1/-1;grid-row:1;justify-self:start}
+.combat.go h3{grid-row:3;font-size:58px;font-stretch:96%;line-height:.96;color:#fff;-webkit-text-stroke:7px var(--on);paint-order:stroke fill;text-shadow:5px 5px 0 var(--on);margin:0 0 6px 2px}
+.combat.go .combat-d{grid-row:4;color:#fff;font-weight:600;text-shadow:1px 1px 0 var(--on)}
+.combat.go .btn{grid-row:3/5;align-self:end;background:var(--yellow);color:#0e1024}
+/* Les chiffres d'une séance, en tuiles */
+.tuiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 2px 4px}
+.tuile{display:grid;gap:2px;align-content:start;padding:9px 8px 8px;border:2.5px solid var(--line);border-radius:2px;background:var(--paper);box-shadow:3px 3px 0 var(--drop);text-align:center;min-width:0}
+.tuile b{font-size:25px;font-weight:900;font-style:italic;font-stretch:84%;line-height:1;white-space:nowrap}
+.tuile b small{font-size:13px;font-weight:800;font-style:normal;margin-left:2px}
+.tuile span{font-size:12px;line-height:1.25;color:var(--ink2);font-weight:600}
+.tuile.fort{background:var(--yellow);color:#0e1024}
+.tuile.fort span{color:#0e1024}
+/* Fin de séance : la scène de victoire */
+.vic{position:relative;isolation:isolate;overflow:hidden;margin:-6px -16px -22px;padding:20px 16px 26px;display:grid;justify-items:center;text-align:center}
+.vic::before{content:"";position:absolute;left:50%;top:-40px;width:560px;height:560px;margin-left:-280px;z-index:-1;border-radius:50%;background:repeating-conic-gradient(color-mix(in srgb,var(--yellow) 70%,var(--paper)) 0 5deg,transparent 5deg 15deg);-webkit-mask:radial-gradient(closest-side,transparent 20%,#000 34%,transparent 100%);mask:radial-gradient(closest-side,transparent 20%,#000 34%,transparent 100%);opacity:.7;animation:tourne 40s linear infinite}
+.vic-k{margin:4px 0 0;font-weight:800;font-style:italic;font-size:16px;color:var(--ink2);animation:arrive .4s cubic-bezier(.2,1.3,.4,1) .05s both}
+.vic-t{margin:6px 0 16px;font-size:44px;font-weight:900;font-style:italic;font-stretch:108%;line-height:1;background:var(--orange);color:#0e1024;border:2.5px solid var(--line);box-shadow:5px 5px 0 var(--drop);padding:8px 22px 9px;transform:skewX(var(--slant));animation:tampon .5s cubic-bezier(.2,1.5,.4,1) .15s both}
+.vic .lvl-a{animation-delay:.35s}
+.vic .tuiles{width:100%;margin-top:6px;animation:arrive .4s cubic-bezier(.2,1.3,.4,1) .5s both}
+.vic-p{max-width:36ch;margin:14px 0 0;animation:arrive .4s cubic-bezier(.2,1.3,.4,1) .62s both}
 
 /* ---------- Notes du coach ---------- */
 .note{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;padding:12px 0;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--hair);border-radius:0}

@@ -1844,7 +1844,7 @@ const fmtLong = iso => dateOf(iso).toLocaleDateString('fr-FR', { weekday: 'long'
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 const pl = (n, un, des) => n + ' ' + (n > 1 ? des : un);
 const VIEWS = {}, ACTIONS = {}, CHANGES = {}, INPUTS = {}, FORMS = {}, SHEETS = {};
-const VERSION = '31 décembre 2026 (3c949dbf)';
+const VERSION = '31 décembre 2026 (c4fed12e)';
 
 /* ---------- État ---------- */
 const S = { profile: null, plan: null, program: null, body: null, foods: null, coach: null, rang: null, days: {}, workouts: {} };
@@ -2282,6 +2282,16 @@ function renderSheet() {
 }
 ACTIONS.close = () => closeSheet();
 let toastT = 0;
+/* Éclat d'impact au centre d'un bouton qu'on vient de valider. La position est lue tout de suite : le bouton peut être redessiné ensuite. */
+function eclat(el, couleur) {
+  try {
+    if (!el || !el.getBoundingClientRect) return;
+    const r = el.getBoundingClientRect(); if (!r.width) return;
+    const e = document.createElement('i'); e.className = 'eclat'; e.setAttribute('aria-hidden', 'true');
+    e.style.left = (r.left + r.width / 2) + 'px'; e.style.top = (r.top + r.height / 2) + 'px'; if (couleur) e.style.setProperty('--ec', couleur);
+    document.body.appendChild(e); setTimeout(() => e.remove(), 700);
+  } catch (e) { /* décor seulement */ }
+}
 function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), clamp(1200 + String(t).length * 50, 2600, 6000)); }      // un message plus long reste plus longtemps
 /* Horaires des repas : l'heure qu'il est, où en sont les repas d'aujourd'hui, et la ligne à afficher sous un repas prévu. */
 const nowMin = () => { const n = new Date(); return n.getHours() * 60 + n.getMinutes(); };
@@ -2356,7 +2366,7 @@ function suppBloc(d, day, tot) {
   if (sv.whey) h += '<button class="chip" data-a="whey" data-d="' + d + '">' + ic('plus', 's') + 'Whey' + (tot.whey ? ' (' + nf(tot.whey, tot.whey % 1 ? 1 : 0) + ' aujourd’hui)' : '') + '</button>';
   return h + '</div>';
 }
-ACTIONS.eau = el => { const d = el.dataset.d, n = +el.dataset.n; mutate('days/' + d, day => { const cur = day.eau || 0; day.eau = cur === n * 250 ? (n - 1) * 250 : n * 250; day.ec = cibleEau(d); }); };      // ec : la cible de ce jour-là, gardée pour la série
+ACTIONS.eau = el => { const d = el.dataset.d, n = +el.dataset.n; let plus = false; mutate('days/' + d, day => { const cur = day.eau || 0; day.eau = cur === n * 250 ? (n - 1) * 250 : n * 250; plus = day.eau > cur; day.ec = cibleEau(d); }); if (plus) eclat(el, 'var(--blue)'); };      // ec : la cible de ce jour-là, gardée pour la série
 ACTIONS.crea = el => mutate('days/' + el.dataset.d, day => { day.crea = !day.crea; });
 ACTIONS.whey = el => { const f = F.whey; mutate('days/' + el.dataset.d, day => { day.meals = day.meals || {}; (day.meals.extra = day.meals.extra || []).push({ id: newId(), n: 'Whey (1 dose)', k: Math.round(f.k * 0.3), p: +(f.p * 0.3).toFixed(1), g: +(f.g * 0.3).toFixed(1), l: +(f.l * 0.3).toFixed(1), x: 1, w: 1 }); }); toast('Dose de whey ajoutée au journal'); };
 
@@ -2863,6 +2873,7 @@ function itemDuCreneau(sl) {
 }
 ACTIONS.mange = el => {
   const d = el.dataset.d, s = el.dataset.s, sl = planJour(d).slots[s]; if (!sl) return;
+  eclat(el, 'var(--orange)');
   if (SHEET) closeSheet(true);
   if (mutate('days/' + d, day => { day.meals = day.meals || {}; (day.meals[s] = day.meals[s] || []).push(Object.assign(itemDuCreneau(sl), heureDeSaisie(d, s))); plusSaute(day, s); })) toast(SLOTS_L[s] + ' noté' + suiteRepas(d));
 };
@@ -3298,6 +3309,12 @@ function ficheSeance(w) {
     + '<div class="kv"><span>Poids déplacés</span><b class="num">' + kgTxt(r.vol) + ' kg</b></div><div class="kv"><span>Exercices de musculation</span><b class="num">' + r.exos + '</b></div>'
     + '<div class="kv"><span>Séries</span><b class="num">' + r.series + '</b></div><div class="kv"><span>Répétitions</span><b class="num">' + r.reps + '</b></div></div>';
 }
+/* Les chiffres d'une séance en tuiles : le poids déplacé d'abord, en jaune. */
+function tuilesSeance(w) {
+  const r = resumeSeance(w), t = (v, u, l, fort) => '<div class="tuile' + (fort ? ' fort' : '') + '"><b class="num">' + v + (u ? '<small>' + u + '</small>' : '') + '</b><span>' + l + '</span></div>';
+  return '<div class="tuiles">' + t(nf(Math.round(r.vol)), 'kg', 'déplacés', true) + t(r.series, '', r.series > 1 ? 'séries' : 'série') + t(nf(r.reps), '', r.reps > 1 ? 'répétitions' : 'répétition')
+    + (w.dur ? t(w.dur, 'min', 'en tout') : '') + t(r.exos, '', r.exos > 1 ? 'exercices' : 'exercice') + (w.cardio ? t(w.cardio.min || 0, 'min', esc((w.cardio.type || 'Cardio').toLowerCase())) : '') + '</div>';
+}
 function vSeance() {
   const br = brouillon(); if (br) return vEnCours(br);
   const prog = S.program || DEFAUT.program(), done = seancesFaites(S.workouts), last = done[done.length - 1];
@@ -3306,13 +3323,13 @@ function vSeance() {
       + (aiImg() ? '<button class="btn" data-a="prog-import">Importer une capture d’écran</button>' : '') + '<button class="btn line" data-a="prog-modele">Partir d’un modèle</button><button class="btn line" data-a="sub" data-k="sport" data-v="programme">Créer à la main</button></div></section>';
   }
   const tj = typeOf(TODAY), suiv = tj !== 'repos' ? tj : last && last.type === 'push' ? 'pull' : 'push';
-  let h = serieLigne('sport') + '<section class="sec" style="margin-top:16px"><div class="sec-h"><h2>Démarrer une séance</h2></div><div class="rows">';
+  let h = serieLigne('sport') + '<section class="sec" style="margin-top:16px"><div class="sec-h"><h2>Démarrer une séance</h2></div><div class="duel">';
   for (const t of [suiv, suiv === 'push' ? 'pull' : 'push']) {
-    const l = done.filter(w => w.type === t).pop();
-    h += '<div class="row"><div class="row-m"><span class="row-t">' + TYPES_L[t] + (t === suiv ? ' <small class="sub">la prochaine</small>' : '') + '</span><span class="sub">' + pl((prog[t] || []).length, 'exercice', 'exercices') + (l ? ', dernière fois le ' + fmtJ(l.date) : '') + '</span></div><button class="btn sm' + (t === suiv ? '' : ' line') + '" data-a="seance-go" data-t="' + t + '">Démarrer</button></div>';
+    const l = done.filter(w => w.type === t).pop(), go = t === suiv;
+    h += '<article class="combat' + (go ? ' go' : '') + '">' + (go ? '<span class="plate">La prochaine</span>' : '') + '<h3>' + TYPES_L[t] + '</h3><p class="combat-d">' + pl((prog[t] || []).length, 'exercice', 'exercices') + (l ? ', dernière fois le ' + fmtJ(l.date) : '') + '</p><button class="btn' + (go ? '' : ' line sm') + '" data-a="seance-go" data-t="' + t + '">Démarrer</button></article>';
   }
   h += '</div><p class="hint" style="max-width:62ch">Les charges et répétitions de ta dernière séance sont déjà remplies : tu valides chaque série, ou tu corriges ce qui change. Une charge modifiée se reporte sur les séries suivantes.</p></section>';
-  if (last) h += '<section class="sec"><div class="sec-h"><h2>Dernière séance</h2><span class="sub">' + TYPES_L[last.type] + ', ' + fmtJ(last.date, { weekday: 'short', day: 'numeric', month: 'short' }) + '</span></div>' + ficheSeance(last) + '</section>';
+  if (last) h += '<section class="sec"><div class="sec-h"><h2>Dernière séance</h2><span class="sub">' + TYPES_L[last.type] + ', ' + fmtJ(last.date, { weekday: 'short', day: 'numeric', month: 'short' }) + '</span></div>' + tuilesSeance(last) + '</section>';
   return h;
 }
 ACTIONS['seance-go'] = el => {
@@ -3355,8 +3372,8 @@ CHANGES.set = el => {
   for (const j of suivies) { const i = $('#s' + ei + '-' + j + '-' + (k === 'kg' ? 'k' : 'r')); if (i) i.value = fv(v); }
 };
 CHANGES.cardio = el => majSeance(w => { w.cardio = w.cardio || {}; w.cardio[el.dataset.k] = el.dataset.k === 'min' ? clamp(Math.round(num(el.value) || 0), 0, 300) : el.value; }, { quiet: true });
-ACTIONS['set-ok'] = el => { let on = false; if (majSeance(w => { const s = w.ex[+el.dataset.e].sets[+el.dataset.s]; s.ok = !s.ok; on = s.ok; }) && on) lancerRepos(suiteTexte(brouillon(), +el.dataset.e)); };
-ACTIONS['cardio-ok'] = () => majSeance(w => { w.cardio = w.cardio || {}; w.cardio.ok = !w.cardio.ok; });
+ACTIONS['set-ok'] = el => { let on = false; if (majSeance(w => { const s = w.ex[+el.dataset.e].sets[+el.dataset.s]; s.ok = !s.ok; on = s.ok; }) && on) { eclat(el, 'var(--yellow)'); lancerRepos(suiteTexte(brouillon(), +el.dataset.e)); } };
+ACTIONS['cardio-ok'] = el => { let on = false; if (majSeance(w => { w.cardio = w.cardio || {}; w.cardio.ok = !w.cardio.ok; on = w.cardio.ok; }) && on) eclat(el, 'var(--yellow)'); };
 ACTIONS['set-add'] = el => majSeance(w => { const e = w.ex[+el.dataset.e], l = e.sets[e.sets.length - 1] || { kg: 0, reps: 10 }; e.sets.push({ kg: l.kg, reps: l.reps, ok: false }); });
 ACTIONS['set-del'] = el => majSeance(w => { const e = w.ex[+el.dataset.e]; if (e.sets.length > 1) e.sets.pop(); });
 ACTIONS['seance-abandon'] = () => confirmer('Abandonner la séance ?', 'Les séries déjà validées ne seront pas gardées.', 'Abandonner', () => { const w = brouillon(); if (w) mutate('workouts/' + w.id, () => null); stopRepos(); });
@@ -3385,7 +3402,17 @@ FORMS.fin = f => {
   }, { quiet: true });
   const faits = (S.workouts[w.id] || {}).ex || [];
   mutate('program', p => { for (const e of faits) { const pe = (p[w.type] || []).find(x => norm(x.n) === norm(e.n)); if (pe) pe.sets = e.sets.map(s => ({ kg: s.kg, reps: s.reps })); } }, { quiet: true });
-  stopRepos(); toast('Séance enregistrée'); UI.sport = 'historique'; UI.top = true; render();
+  stopRepos(); UI.sport = 'historique'; UI.top = true; render();
+  openSheet('victoire', { id: w.id });
+};
+/* Fin de séance : une scène, avec l'avatar du rang sur sa carte, les chiffres en tuiles et où en est la semaine. */
+SHEETS.victoire = s => {
+  const w = S.workouts[s.id]; if (!w) return { t: 'Séance enregistrée', h: '', f: '<button class="btn" data-a="close">Continuer</button>' };
+  const sem = RANG && RANG.semaine, a = RANG ? AVATARS.pour(RANG.idx) : -1, reste = sem ? Math.max(0, sem.n - sem.s) : 0;
+  const mot = !sem ? 'Séance enregistrée dans ton historique.' : reste ? 'Séance ' + sem.s + ' sur ' + sem.n + ' cette semaine. Encore ' + pl(reste, 'séance', 'séances') + ' pour valider la semaine.' : sem.s > sem.n ? 'Semaine déjà validée : cette séance, c’est du bonus.' : 'Semaine validée : ' + sem.s + ' séances sur ' + sem.n + '. Ta série de sport tient.';
+  return { t: 'Séance enregistrée', h: '<div class="vic' + (RANG ? ' r-' + RANG.lettre : '') + '"><p class="vic-k">Séance ' + TYPES_L[w.type] + '</p><p class="vic-t">Terminée !</p>'
+    + (a >= 0 ? '<p class="lvl-a"><img src="' + AVATARS.url(a) + '" alt="Ton avatar"></p>' : '') + tuilesSeance(w) + '<p class="vic-p num">' + mot + '</p></div>',
+    f: '<button class="btn" data-a="close">Continuer</button>' };
 };
 
 /* Minuteur de repos entre deux séries.
