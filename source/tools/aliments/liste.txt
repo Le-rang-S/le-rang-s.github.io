@@ -1,7 +1,9 @@
 # Aliments et plats du quotidien pour le journal de Rang S.
 # Une ligne : source | nom affiché | unité (singulier) | unité (pluriel) | grammes par unité | options | mots pour la recherche
-#   source : =code Ciqual, ou motif de recherche dans la table (mots présents, !mot exclu, g:groupe), ou e:kcal/prot/gluc/lip pour 100 g (estimation, hors table)
-#   options : n pièces entières, d demi-pièces admises, f fractions (¼, ½…), c cuillères ; l liquide (ml) ; s afficher aussi le poids
+#   source : =code Ciqual, ou motif de recherche dans la table (mots présents, !mot exclu, g:groupe), ou e:kcal/prot/gluc/lip pour 100 g (estimation, hors table),
+#            ou, pour un produit d’enseigne, enseigne:identifiant:kcal/prot/gluc/lip pour UNE unité (voir la section Fast-food)
+#   options : n pièces entières, d demi-pièces admises, f fractions (¼, ½…), c cuillères ; l liquide (ml) ; s afficher aussi le poids ;
+#             un nombre après n : quantité proposée à l’ouverture (n6 = six pièces)
 # Les valeurs pour 100 g viennent de la table Ciqual 2025 (Anses). Les portions sont des mesures ménagères courantes, estimées.
 
 ## Œufs
@@ -343,7 +345,7 @@ moussaka | Moussaka | portion | portions | 250 | fs |
 tomate farcie | Tomates farcies | tomate | tomates | 150 | n | 
 nem | Nem | nem | nems | 40 | n | loempia rouleau de printemps
 =25428 | Kebab, dürüm | pièce | pièces | 300 | ds | durum pita grec
-hamburger !pain | Hamburger | burger | burgers | 110 | ns | fast-food mcdo
+hamburger !pain | Hamburger | burger | burgers | 110 | ns | fast-food burger
 cheeseburger | Cheeseburger | burger | burgers | 120 | ns | fast-food
 =25521 | Sandwich jambon fromage | demi-baguette | demi-baguettes | 200 | ds | club dagobert
 =25543 | Sandwich garni | demi-baguette | demi-baguettes | 200 | ds | baguette
@@ -400,3 +402,63 @@ cidre | Cidre | verre | verres | 200 | fl |
 chocolat chaud | Chocolat chaud | tasse | tasses | 200 | fl | cacao
 =18071 | Café noir | tasse | tasses | 100 | fl | expresso
 =18151 | Cappuccino | tasse | tasses | 200 | fl | cafe au lait latte
+
+## Fast-food
+# Produits d’enseigne. source : enseigne:identifiant:valeurs, avec kcal/prot/gluc/lip pour UNE unité, tels que l’enseigne les publie.
+#   m = McDonald’s Belgique (mcdonalds.be, fiche de chaque produit), q = Quick Belgique (quick.be, fiche de chaque produit) : relevés fin 2026 (Quick le 31 décembre).
+#   o = O’Tacos : l’enseigne ne publie pas les valeurs de ses tacos. « ~ » devant les valeurs : elles sont pour 100 g et la ligne est une estimation.
+#       Source : CLCV, dossier de presse sur les french tacos du 25 mai 2023 (analyse en laboratoire d’un tacos avec frites et sauce fromagère, poids relevés par taille).
+# Nuggets et dips : une pièce comme unité, d’après la plus grande boîte de la fiche ; les autres boîtes retombent sur les chiffres publiés.
+# L’identifiant ne change plus une fois en ligne : un plat complété avec un de ces produits le désigne par lui.
+# Le poids par unité est déduit des valeurs pour 100 g de la même fiche ; il sert seulement à compter une quantité donnée en grammes.
+m:hamburger:249/13/29/8.7 | Hamburger (McDonald’s) | burger | burgers | 103 | n | mcdo macdo macdonald mc do burger
+m:cheeseburger:298/16/30/13 | Cheeseburger (McDonald’s) | burger | burgers | 117 | n | mcdo macdo macdonald mc do cheese burger
+m:double_cheese:439/26/31/23 | Double Cheese (McDonald’s) | burger | burgers | 168 | n | mcdo macdo macdonald mc do cheeseburger burger
+m:big_mac:524/27/43/27 | Big Mac (McDonald’s) | burger | burgers | 229 | n | mcdo macdo macdonald mc do bigmac burger
+m:royal_cheese:525/31/38/27 | Royal Cheese (McDonald’s) | burger | burgers | 207 | n | mcdo macdo macdonald mc do burger
+m:royal_crispy_bacon:608/34/34/37 | Royal Crispy Bacon (McDonald’s) | burger | burgers | 194 | n | mcdo macdo macdonald mc do burger
+m:mcchicken:432/19/49/17 | McChicken (McDonald’s) | burger | burgers | 195 | n | mcdo macdo macdonald mc do chicken poulet burger
+m:mccrispy:559/25/60/23 | McCrispy (McDonald’s) | burger | burgers | 231 | n | mcdo macdo macdonald mc do crispy poulet burger
+m:maestro_jack:583/34/35/33 | Maestro Generous Jack (McDonald’s) | burger | burgers | 237 | n | mcdo macdo macdonald mc do burger
+m:chicken_bacon:381/14/37/19 | Chicken Bacon Burger (McDonald’s) | burger | burgers | 122 | n | mcdo macdo macdonald mc do poulet burger
+m:frites_p:229/2.9/29/11 | Frites petites (McDonald’s) | portion | portions | 80 | d | mcdo macdo macdonald mc do petite frite
+m:frites_m:327/4.1/41/15 | Frites moyennes (McDonald’s) | portion | portions | 114 | d | mcdo macdo macdonald mc do moyenne frite
+m:frites_g:430/5.4/54/20 | Frites grandes (McDonald’s) | portion | portions | 150 | d | mcdo macdo macdonald mc do grande frite
+m:nuggets:44.65/2.8/3.1/2.3 | Chicken McNuggets (McDonald’s) | nugget | nuggets | 18 | n6 | mcdo macdo macdonald mc do nuggets poulet
+m:mayonnaise:258/0.4/0.8/28 | Mayonnaise (McDonald’s) | pot | pots | 35 | d | mcdo macdo macdonald mc do mayo sauce
+m:ketchup:40/0.6/9.1/0.1 | Ketchup (McDonald’s) | pot | pots | 35 | d | mcdo macdo macdonald mc do sauce
+m:barbecue:48/0.2/11/0.3 | Sauce barbecue (McDonald’s) | pot | pots | 29 | d | mcdo macdo macdonald mc do bbq
+m:curry:41/0.2/9/0.3 | Sauce curry (McDonald’s) | pot | pots | 25 | d | mcdo macdo macdonald mc do
+m:aigre_douce:43/0/10/0 | Sauce aigre-douce (McDonald’s) | pot | pots | 25 | d | mcdo macdo macdonald mc do chinoise sweet sour
+m:sundae_caramel:288/4.8/53/6.1 | Sundae caramel (McDonald’s) | pot | pots | 154 | n | mcdo macdo macdonald mc do glace dessert
+m:sundae_chocolat:283/5/45/9 | Sundae chocolat (McDonald’s) | pot | pots | 244 | n | mcdo macdo macdonald mc do glace dessert
+m:mcflurry_mms:338/7.5/49/12 | McFlurry M&M’s (McDonald’s) | pot | pots | 170 | n | mcdo macdo macdonald mc do glace dessert flurry
+m:mcflurry_oreo:292/6.3/48/8.2 | McFlurry Oreo (McDonald’s) | pot | pots | 165 | n | mcdo macdo macdonald mc do glace dessert flurry
+m:milkshake_vanille:319/8.4/58/5.9 | Milkshake vanille moyen (McDonald’s) | gobelet | gobelets | 275 | n | mcdo macdo macdonald mc do shake
+m:cola_p:105/0/25/0 | Cola petit (McDonald’s) | gobelet | gobelets | 250 | nl | mcdo macdo macdonald mc do coca soda
+m:cola_m:168/0/40/0 | Cola moyen (McDonald’s) | gobelet | gobelets | 400 | nl | mcdo macdo macdonald mc do coca soda
+m:cola_g:210/0/50/0 | Cola grand (McDonald’s) | gobelet | gobelets | 500 | nl | mcdo macdo macdonald mc do coca soda
+q:giant:523/23/27.3/35.4 | Giant (Quick) | burger | burgers | 171 | n | burger
+q:junior_giant:368/15.7/26.8/21.7 | Junior Giant (Quick) | burger | burgers | 122 | n | burger
+q:big_giant:771/35/47/49 | Big Giant (Quick) | burger | burgers | 249 | n | burger
+q:mega_giant:1037/56.6/47.6/68 | Mega Giant (Quick) | burger | burgers | 343 | n | burger
+q:giant_chicken:504/19.8/37.2/30.2 | Giant Chicken (Quick) | burger | burgers | 175 | n | poulet burger
+q:quick_n_toast:777/38.4/44.8/48.8 | Quick’N Toast (Quick) | burger | burgers | 289 | n | quickntoast burger
+q:supreme_cheese:805/42.8/51.6/46.6 | Suprême Cheese (Quick) | burger | burgers | 322 | n | burger
+q:supreme_bacon:866/43.5/48.8/54.4 | Suprême Bacon (Quick) | burger | burgers | 278 | n | burger
+q:supreme_chicken_bacon:817/32.4/72.9/42.8 | Suprême Chicken & Bacon (Quick) | burger | burgers | 314 | n | poulet burger
+q:hamburger:253/12.1/28/9.9 | Hamburger (Quick) | burger | burgers | 100 | n | burger
+q:cheeseburger:311/15.8/28.6/14.5 | Cheeseburger (Quick) | burger | burgers | 117 | n | cheese burger
+q:double_cheeseburger:458/26.9/29.3/25.6 | Double Cheeseburger (Quick) | burger | burgers | 169 | n | cheese burger
+q:chicken_filet:515/20/36.4/31.7 | Chicken Filet (Quick) | burger | burgers | 170 | n | fillet poulet burger
+q:wrap_giant_chicken:548/21.1/44.5/31.1 | Wrap Giant Chicken (Quick) | wrap | wraps | 189 | n | poulet
+q:frites_m:355/4.8/43.7/16.9 | Frites medium (Quick) | portion | portions | 120 | d | moyenne frite
+q:frites_g:474/6.4/58.2/22.6 | Frites maxi (Quick) | portion | portions | 160 | d | grande frite
+q:chicken_dips:40/2.65/3.05/1.8 | Chicken Dips (Quick) | dip | dips | 18 | n7 | nuggets poulet
+q:mayonnaise:245/0.4/0.5/26.8 | Mayonnaise (Quick) | pot | pots | 33 | d | mayo sauce
+q:ketchup:23/0.4/5.3/0.1 | Ketchup (Quick) | pot | pots | 20 | d | sauce
+q:andalouse:197/0.6/3.3/20.2 | Sauce andalouse (Quick) | pot | pots | 35 | d | 
+q:samourai:235/0.5/1.1/25.4 | Sauce samouraï (Quick) | pot | pots | 34 | d | samurai
+o:tacos_m:~267/8.5/23.4/15.1 | Tacos M, 1 viande (O’Tacos) | tacos | tacos | 442 | d | otacos french tacos
+o:tacos_l:~267/8.5/23.4/15.1 | Tacos L, 2 viandes (O’Tacos) | tacos | tacos | 454 | d | otacos french tacos
+o:tacos_xl:~267/8.5/23.4/15.1 | Tacos XL, 3 viandes (O’Tacos) | tacos | tacos | 784 | d | otacos french tacos
