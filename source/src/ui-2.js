@@ -63,6 +63,7 @@ function itemDuCreneau(sl) {
 }
 ACTIONS.mange = el => {
   const d = el.dataset.d, s = el.dataset.s, sl = planJour(d).slots[s]; if (!sl) return;
+  eclat(el, 'var(--orange)');
   if (SHEET) closeSheet(true);
   if (mutate('days/' + d, day => { day.meals = day.meals || {}; (day.meals[s] = day.meals[s] || []).push(Object.assign(itemDuCreneau(sl), heureDeSaisie(d, s))); plusSaute(day, s); })) toast(SLOTS_L[s] + ' noté' + suiteRepas(d));
 };

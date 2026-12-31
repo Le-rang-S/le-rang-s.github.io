@@ -463,6 +463,16 @@ function renderSheet() {
 }
 ACTIONS.close = () => closeSheet();
 let toastT = 0;
+/* Éclat d'impact au centre d'un bouton qu'on vient de valider. La position est lue tout de suite : le bouton peut être redessiné ensuite. */
+function eclat(el, couleur) {
+  try {
+    if (!el || !el.getBoundingClientRect) return;
+    const r = el.getBoundingClientRect(); if (!r.width) return;
+    const e = document.createElement('i'); e.className = 'eclat'; e.setAttribute('aria-hidden', 'true');
+    e.style.left = (r.left + r.width / 2) + 'px'; e.style.top = (r.top + r.height / 2) + 'px'; if (couleur) e.style.setProperty('--ec', couleur);
+    document.body.appendChild(e); setTimeout(() => e.remove(), 700);
+  } catch (e) { /* décor seulement */ }
+}
 function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), clamp(1200 + String(t).length * 50, 2600, 6000)); }      // un message plus long reste plus longtemps
 /* Horaires des repas : l'heure qu'il est, où en sont les repas d'aujourd'hui, et la ligne à afficher sous un repas prévu. */
 const nowMin = () => { const n = new Date(); return n.getHours() * 60 + n.getMinutes(); };
@@ -537,7 +547,7 @@ function suppBloc(d, day, tot) {
   if (sv.whey) h += '<button class="chip" data-a="whey" data-d="' + d + '">' + ic('plus', 's') + 'Whey' + (tot.whey ? ' (' + nf(tot.whey, tot.whey % 1 ? 1 : 0) + ' aujourd’hui)' : '') + '</button>';
   return h + '</div>';
 }
-ACTIONS.eau = el => { const d = el.dataset.d, n = +el.dataset.n; mutate('days/' + d, day => { const cur = day.eau || 0; day.eau = cur === n * 250 ? (n - 1) * 250 : n * 250; day.ec = cibleEau(d); }); };      // ec : la cible de ce jour-là, gardée pour la série
+ACTIONS.eau = el => { const d = el.dataset.d, n = +el.dataset.n; let plus = false; mutate('days/' + d, day => { const cur = day.eau || 0; day.eau = cur === n * 250 ? (n - 1) * 250 : n * 250; plus = day.eau > cur; day.ec = cibleEau(d); }); if (plus) eclat(el, 'var(--blue)'); };      // ec : la cible de ce jour-là, gardée pour la série
 ACTIONS.crea = el => mutate('days/' + el.dataset.d, day => { day.crea = !day.crea; });
 ACTIONS.whey = el => { const f = F.whey; mutate('days/' + el.dataset.d, day => { day.meals = day.meals || {}; (day.meals.extra = day.meals.extra || []).push({ id: newId(), n: 'Whey (1 dose)', k: Math.round(f.k * 0.3), p: +(f.p * 0.3).toFixed(1), g: +(f.g * 0.3).toFixed(1), l: +(f.l * 0.3).toFixed(1), x: 1, w: 1 }); }); toast('Dose de whey ajoutée au journal'); };
 

@@ -20,6 +20,12 @@ function ficheSeance(w) {
     + '<div class="kv"><span>Poids déplacés</span><b class="num">' + kgTxt(r.vol) + ' kg</b></div><div class="kv"><span>Exercices de musculation</span><b class="num">' + r.exos + '</b></div>'
     + '<div class="kv"><span>Séries</span><b class="num">' + r.series + '</b></div><div class="kv"><span>Répétitions</span><b class="num">' + r.reps + '</b></div></div>';
 }
+/* Les chiffres d'une séance en tuiles : le poids déplacé d'abord, en jaune. */
+function tuilesSeance(w) {
+  const r = resumeSeance(w), t = (v, u, l, fort) => '<div class="tuile' + (fort ? ' fort' : '') + '"><b class="num">' + v + (u ? '<small>' + u + '</small>' : '') + '</b><span>' + l + '</span></div>';
+  return '<div class="tuiles">' + t(nf(Math.round(r.vol)), 'kg', 'déplacés', true) + t(r.series, '', r.series > 1 ? 'séries' : 'série') + t(nf(r.reps), '', r.reps > 1 ? 'répétitions' : 'répétition')
+    + (w.dur ? t(w.dur, 'min', 'en tout') : '') + t(r.exos, '', r.exos > 1 ? 'exercices' : 'exercice') + (w.cardio ? t(w.cardio.min || 0, 'min', esc((w.cardio.type || 'Cardio').toLowerCase())) : '') + '</div>';
+}
 function vSeance() {
   const br = brouillon(); if (br) return vEnCours(br);
   const prog = S.program || DEFAUT.program(), done = seancesFaites(S.workouts), last = done[done.length - 1];
@@ -28,13 +34,13 @@ function vSeance() {
       + (aiImg() ? '<button class="btn" data-a="prog-import">Importer une capture d’écran</button>' : '') + '<button class="btn line" data-a="prog-modele">Partir d’un modèle</button><button class="btn line" data-a="sub" data-k="sport" data-v="programme">Créer à la main</button></div></section>';
   }
   const tj = typeOf(TODAY), suiv = tj !== 'repos' ? tj : last && last.type === 'push' ? 'pull' : 'push';
-  let h = serieLigne('sport') + '<section class="sec" style="margin-top:16px"><div class="sec-h"><h2>Démarrer une séance</h2></div><div class="rows">';
+  let h = serieLigne('sport') + '<section class="sec" style="margin-top:16px"><div class="sec-h"><h2>Démarrer une séance</h2></div><div class="duel">';
   for (const t of [suiv, suiv === 'push' ? 'pull' : 'push']) {
-    const l = done.filter(w => w.type === t).pop();
-    h += '<div class="row"><div class="row-m"><span class="row-t">' + TYPES_L[t] + (t === suiv ? ' <small class="sub">la prochaine</small>' : '') + '</span><span class="sub">' + pl((prog[t] || []).length, 'exercice', 'exercices') + (l ? ', dernière fois le ' + fmtJ(l.date) : '') + '</span></div><button class="btn sm' + (t === suiv ? '' : ' line') + '" data-a="seance-go" data-t="' + t + '">Démarrer</button></div>';
+    const l = done.filter(w => w.type === t).pop(), go = t === suiv;
+    h += '<article class="combat' + (go ? ' go' : '') + '">' + (go ? '<span class="plate">La prochaine</span>' : '') + '<h3>' + TYPES_L[t] + '</h3><p class="combat-d">' + pl((prog[t] || []).length, 'exercice', 'exercices') + (l ? ', dernière fois le ' + fmtJ(l.date) : '') + '</p><button class="btn' + (go ? '' : ' line sm') + '" data-a="seance-go" data-t="' + t + '">Démarrer</button></article>';
   }
   h += '</div><p class="hint" style="max-width:62ch">Les charges et répétitions de ta dernière séance sont déjà remplies : tu valides chaque série, ou tu corriges ce qui change. Une charge modifiée se reporte sur les séries suivantes.</p></section>';
-  if (last) h += '<section class="sec"><div class="sec-h"><h2>Dernière séance</h2><span class="sub">' + TYPES_L[last.type] + ', ' + fmtJ(last.date, { weekday: 'short', day: 'numeric', month: 'short' }) + '</span></div>' + ficheSeance(last) + '</section>';
+  if (last) h += '<section class="sec"><div class="sec-h"><h2>Dernière séance</h2><span class="sub">' + TYPES_L[last.type] + ', ' + fmtJ(last.date, { weekday: 'short', day: 'numeric', month: 'short' }) + '</span></div>' + tuilesSeance(last) + '</section>';
   return h;
 }
 ACTIONS['seance-go'] = el => {
@@ -77,8 +83,8 @@ CHANGES.set = el => {
   for (const j of suivies) { const i = $('#s' + ei + '-' + j + '-' + (k === 'kg' ? 'k' : 'r')); if (i) i.value = fv(v); }
 };
 CHANGES.cardio = el => majSeance(w => { w.cardio = w.cardio || {}; w.cardio[el.dataset.k] = el.dataset.k === 'min' ? clamp(Math.round(num(el.value) || 0), 0, 300) : el.value; }, { quiet: true });
-ACTIONS['set-ok'] = el => { let on = false; if (majSeance(w => { const s = w.ex[+el.dataset.e].sets[+el.dataset.s]; s.ok = !s.ok; on = s.ok; }) && on) lancerRepos(suiteTexte(brouillon(), +el.dataset.e)); };
-ACTIONS['cardio-ok'] = () => majSeance(w => { w.cardio = w.cardio || {}; w.cardio.ok = !w.cardio.ok; });
+ACTIONS['set-ok'] = el => { let on = false; if (majSeance(w => { const s = w.ex[+el.dataset.e].sets[+el.dataset.s]; s.ok = !s.ok; on = s.ok; }) && on) { eclat(el, 'var(--yellow)'); lancerRepos(suiteTexte(brouillon(), +el.dataset.e)); } };
+ACTIONS['cardio-ok'] = el => { let on = false; if (majSeance(w => { w.cardio = w.cardio || {}; w.cardio.ok = !w.cardio.ok; on = w.cardio.ok; }) && on) eclat(el, 'var(--yellow)'); };
 ACTIONS['set-add'] = el => majSeance(w => { const e = w.ex[+el.dataset.e], l = e.sets[e.sets.length - 1] || { kg: 0, reps: 10 }; e.sets.push({ kg: l.kg, reps: l.reps, ok: false }); });
 ACTIONS['set-del'] = el => majSeance(w => { const e = w.ex[+el.dataset.e]; if (e.sets.length > 1) e.sets.pop(); });
 ACTIONS['seance-abandon'] = () => confirmer('Abandonner la séance ?', 'Les séries déjà validées ne seront pas gardées.', 'Abandonner', () => { const w = brouillon(); if (w) mutate('workouts/' + w.id, () => null); stopRepos(); });
@@ -107,7 +113,17 @@ FORMS.fin = f => {
   }, { quiet: true });
   const faits = (S.workouts[w.id] || {}).ex || [];
   mutate('program', p => { for (const e of faits) { const pe = (p[w.type] || []).find(x => norm(x.n) === norm(e.n)); if (pe) pe.sets = e.sets.map(s => ({ kg: s.kg, reps: s.reps })); } }, { quiet: true });
-  stopRepos(); toast('Séance enregistrée'); UI.sport = 'historique'; UI.top = true; render();
+  stopRepos(); UI.sport = 'historique'; UI.top = true; render();
+  openSheet('victoire', { id: w.id });
+};
+/* Fin de séance : une scène, avec l'avatar du rang sur sa carte, les chiffres en tuiles et où en est la semaine. */
+SHEETS.victoire = s => {
+  const w = S.workouts[s.id]; if (!w) return { t: 'Séance enregistrée', h: '', f: '<button class="btn" data-a="close">Continuer</button>' };
+  const sem = RANG && RANG.semaine, a = RANG ? AVATARS.pour(RANG.idx) : -1, reste = sem ? Math.max(0, sem.n - sem.s) : 0;
+  const mot = !sem ? 'Séance enregistrée dans ton historique.' : reste ? 'Séance ' + sem.s + ' sur ' + sem.n + ' cette semaine. Encore ' + pl(reste, 'séance', 'séances') + ' pour valider la semaine.' : sem.s > sem.n ? 'Semaine déjà validée : cette séance, c’est du bonus.' : 'Semaine validée : ' + sem.s + ' séances sur ' + sem.n + '. Ta série de sport tient.';
+  return { t: 'Séance enregistrée', h: '<div class="vic' + (RANG ? ' r-' + RANG.lettre : '') + '"><p class="vic-k">Séance ' + TYPES_L[w.type] + '</p><p class="vic-t">Terminée !</p>'
+    + (a >= 0 ? '<p class="lvl-a"><img src="' + AVATARS.url(a) + '" alt="Ton avatar"></p>' : '') + tuilesSeance(w) + '<p class="vic-p num">' + mot + '</p></div>',
+    f: '<button class="btn" data-a="close">Continuer</button>' };
 };
 
 /* Minuteur de repos entre deux séries.
