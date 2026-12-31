@@ -162,30 +162,36 @@ ACTIONS.ajout = el => openSheet('ajout', { d: el.dataset.d, s: el.dataset.s, eta
 const IDEES_PLAT = ['Gouda', 'Emmental', 'Fromage râpé', 'Mayonnaise', 'Ketchup', 'Beurre', 'Avocat', 'Jambon blanc', 'Œuf au plat', 'Huile d’olive'];
 const IDEES = ['Œuf dur', 'Pain blanc', 'Banane', 'Yaourt nature', 'Pâtes cuites', 'Riz blanc cuit', 'Blanc de poulet cuit', 'Frites', 'Pizza', 'Sandwich garni', 'Hamburger', 'Cola'];
 const kcalProt = (k, p) => nf(Math.round(k)) + ' kcal, ' + nf(Math.round(p)) + ' g de protéines';
-const ligneAliment = f => ['f:' + f.id, f.n, (f.u1 ? qtyText(f.id, f.ug) : 'la pièce (' + grText(f.ug) + ')') + ' : ' + kcalProt(f.k * f.ug / 100, f.p * f.ug / 100) + (f.est ? ', estimation' : '')];
+/* Produits d'enseigne : d'où viennent les chiffres, en une phrase sous la liste, et plus en détail au moment de choisir la quantité. */
+const SRC_LISTE = { m: 'McDonald’s : valeurs publiées par l’enseigne en Belgique.', q: 'Quick : valeurs publiées par l’enseigne en Belgique.', o: 'O’Tacos : estimations, l’enseigne ne publie pas les valeurs de ses tacos.' };
+const SRC_FICHE = { m: 'Valeurs publiées par McDonald’s Belgique, relevées fin 2026.', q: 'Valeurs publiées par Quick Belgique, relevées fin 2026.',
+  o: 'Estimation : O’Tacos ne publie pas les valeurs de ses tacos. Chiffres tirés de l’analyse de l’association CLCV (2023), pour un tacos avec frites et sauce fromagère. Les viandes et les sauces choisies changent le total.' };
+const ligneAliment = f => { const q = f.ug * (f.n0 || 1); return ['f:' + f.id, f.n, (f.u1 ? qtyText(f.id, q) : 'la pièce (' + grText(f.ug) + ')') + ' : ' + kcalProt(f.k * q / 100, f.p * q / 100) + (f.est ? ', estimation' : '')]; };
 function resultats(q) {
   const mots = motsCles(q), k = mots.length > 0, out = [], plat1 = !!(SHEET && SHEET.dest);          // plat1 : on complète un plat, on ne note pas un repas
   const tri = (liste, nom, max) => (k ? liste.map(x => [noteRecherche(mots, nom(x)), x]).filter(x => x[0] > 0).sort((a, b) => b[0] - a[0]).map(x => x[1]) : liste).slice(0, max);
   const mes = tri((S.foods && S.foods.list) || [], f => f.n, k ? 12 : 6);
   if (mes.length) out.push(['Mes aliments', mes.map(f => ['c:' + f.id, f.n, (f.u ? f.u + ' : ' : '') + kcalProt(f.k, f.p)])]);
-  let quotidien = false;
+  let quotidien = false, vus = [];
   const creer = '<p style="margin-top:14px"><button class="link" data-a="aliment" data-nom="' + esc(q.trim().slice(0, 80)) + '">' + (k ? 'Créer « ' + esc(q.trim().slice(0, 40)) + ' » dans mes aliments' : 'Créer un aliment à moi') + '</button></p>';
   if (k) {
-    const pl = plat1 ? [] : tri(MEALS, m => m.n, 5), fo = chercherAliments(q, pl.length ? 14 : 30);
-    if (fo.length) { out.push(['Aliments et plats', fo.map(ligneAliment)]); quotidien = fo.some(f => f.b); }
+    const pl = plat1 ? [] : tri(MEALS, m => m.n, 5), fo = chercherAliments(q, pl.length ? 14 : 30, plat1);
+    if (fo.length) { out.push(['Aliments et plats', fo.map(ligneAliment)]); quotidien = fo.some(f => f.b); vus = fo; }
     if (pl.length) out.push(['Plats du carnet', pl.map(m => { const t = macrosRepas(m.id); return ['m:' + m.id, m.n, kcalProt(t.k, t.p)]; })]);
   } else {
     const idees = (plat1 ? IDEES_PLAT : IDEES).map(n => Object.values(F).find(f => f.b && f.n === n)).filter(Boolean);
-    if (idees.length) { out.push(['Quelques idées', idees.map(ligneAliment)]); quotidien = true; }
+    if (idees.length) { out.push(['Quelques idées', idees.map(ligneAliment)]); quotidien = true; vus = idees; }
   }
   if (plat1 && !out.length) return '<p class="empty">Rien ne correspond. Essaie un mot plus simple. Un aliment absent de la liste se crée dans « Mes aliments », depuis le journal.</p>';
   if (!out.length) return '<p class="empty">Rien ne correspond. Essaie un mot plus simple, ou note les calories toi-même' + (aiOk() ? ', ou fais estimer ton repas' : '') + '.</p>' + creer;
   return out.map(g => '<h3 style="margin-top:14px">' + g[0] + '</h3>' + g[1].map(r => '<button class="opt" data-a="ajout-sel" data-k="' + esc(r[0]) + '"><span class="row-m"><span class="row-t">' + esc(r[1]) + '</span><span class="sub num">' + esc(r[2]) + '</span></span>' + ic('plus') + '</button>').join('')).join('')
-    + (plat1 ? '' : creer) + (quotidien ? '<p class="hint" style="margin-top:12px">' + (k ? '' : 'Tape quelques lettres : la liste compte ' + nf(Object.values(F).filter(f => !f.dbl).length) + ' aliments et plats. ') + 'Valeurs pour 100 g : table Ciqual 2025 de l’Anses. Les portions sont des repères : indique les grammes si tu connais le poids.</p>' : '');
+    + (plat1 ? '' : creer) + (quotidien ? '<p class="hint" style="margin-top:12px">' + [k ? '' : 'Tape quelques lettres : la liste compte ' + nf(Object.values(F).filter(f => !f.dbl && !(plat1 && f.src)).length) + ' aliments et plats' + (plat1 ? '.' : ', dont les classiques de McDonald’s, Quick et O’Tacos.'),
+      vus.some(f => f.b && !f.src) ? 'Valeurs pour 100 g : table Ciqual 2025 de l’Anses. Les portions sont des repères : indique les grammes si tu connais le poids.' : '']
+      .concat(['m', 'q', 'o'].filter(e => vus.some(f => f.src === e)).map(e => SRC_LISTE[e])).filter(Boolean).join(' ') + '</p>' : '');
 }
 function selection(k) {
   const t = k.slice(0, 1), id = k.slice(2);
-  if (t === 'f') { const f = F[id]; return { type: 'f', id, n: f.n, pas: f.m === 'f' ? 0.25 : f.half ? 0.5 : 1 }; }
+  if (t === 'f') { const f = F[id]; return { type: 'f', id, n: f.n, pas: f.m === 'f' ? 0.25 : f.half ? 0.5 : 1, n0: f.n0 || 1 }; }
   if (t === 'm') { const m = MEAL[id], x = macrosRepas(id); return { type: 'x', n: m.n, k: x.k, p: x.p, g: x.g, l: x.l, mid: id, w: m.ing.filter(i => i[0] === 'whey').reduce((a, i) => a + i[1] / 30, 0) }; }
   const c = ((S.foods && S.foods.list) || []).find(f => f.id === id); return c ? { type: 'x', n: c.n, k: c.k, p: c.p, g: c.g, l: c.l, cid: c.id, u: c.u || '' } : null;
 }
@@ -197,7 +203,8 @@ SHEETS.ajout = s => {
     if (c.type === 'f') {
       const f = F[c.id], q = s.g != null ? s.g : s.n * f.ug; t = { k: f.k * q / 100, p: f.p * q / 100, g: f.g * q / 100, l: f.l * q / 100 };
       corps = '<div class="kv"><span>Quantité</span><span class="step"><button class="ibtn" data-a="ajout-n" data-n="-1" aria-label="Moins">' + ic('minus') + '</button><b class="num" id="ajout-qte" style="min-width:150px">' + esc(s.g != null ? (f.liq ? clText(q) : grText(q)) : qtyText(c.id, q)) + '</b><button class="ibtn" data-a="ajout-n" data-n="1" aria-label="Plus">' + ic('plus') + '</button></span></div>'
-        + fld('ajout-g', f.liq ? 'Ou une quantité précise (ml)' : 'Ou une quantité précise (g)', s.g != null ? fv(s.g) : '', { mode: 'decimal', i: 'ajout-g' });
+        + fld('ajout-g', f.liq ? 'Ou une quantité précise (ml)' : 'Ou une quantité précise (g)', s.g != null ? fv(s.g) : '', { mode: 'decimal', i: 'ajout-g' })
+        + (f.src ? '<p class="hint" id="ajout-src">' + SRC_FICHE[f.src] + '</p>' : '');
     } else {
       const x = s.n; t = { k: c.k * x, p: c.p * x, g: c.g * x, l: c.l * x };
       corps = '<div class="f"><span class="flabel">Portion' + (c.u ? ' <small class="sub">1 = ' + esc(c.u) + '</small>' : '') + '</span><div class="chips">' + [0.5, 0.75, 1, 1.25, 1.5, 2].map(v => '<button class="chip" data-a="ajout-x" data-x="' + v + '" aria-pressed="' + (x === v) + '">' + fracText(v, 0.02).t + '</button>').join('') + '</div></div>';
@@ -235,11 +242,11 @@ SHEETS.ajout = s => {
   rapide += '<button class="btn line" data-a="ajout-etape" data-e="libre">' + ic('pencil') + 'Noter les calories</button></div>';
   if (aiImg()) rapide += '<p class="hint" style="margin-top:8px">En photo : ton plat, ou l’étiquette de l’emballage.</p>';
   if (AUTONOME && !aiOk()) rapide += '<p class="hint" style="margin-top:8px">Pour estimer un repas d’après une photo du plat ou de l’étiquette, <button class="link" data-a="reglages" style="padding:0">ajoute ta clé API dans les réglages</button>.</p>';
-  return { t: titre, h: rapide + '<div class="f" style="margin-top:16px"><label for="ajout-q">Ou cherche un aliment, un plat</label><input class="in" id="ajout-q" data-i="ajout-q" value="' + esc(s.q) + '" placeholder="œuf, pain, frites, pizza" autocomplete="off" autocapitalize="off" enterkeyhint="search"></div><div id="ajout-res">' + resultats(s.q) + '</div>' };
+  return { t: titre, h: rapide + '<div class="f" style="margin-top:16px"><label for="ajout-q">Ou cherche un aliment, un plat</label><input class="in" id="ajout-q" data-i="ajout-q" value="' + esc(s.q) + '" placeholder="œuf, pain, pizza, big mac" autocomplete="off" autocapitalize="off" enterkeyhint="search"></div><div id="ajout-res">' + resultats(s.q) + '</div>' };
 };
 INPUTS['ajout-q'] = el => { SHEET.q = el.value; $('#ajout-res').innerHTML = resultats(el.value); };
 INPUTS['ajout-desc'] = el => { SHEET.desc = el.value; };
-ACTIONS['ajout-sel'] = el => { const c = selection(el.dataset.k); if (!c) return; SHEET.sel = c; SHEET.n = 1; SHEET.g = null; SHEET.etape = 'portion'; renderSheet(); };
+ACTIONS['ajout-sel'] = el => { const c = selection(el.dataset.k); if (!c) return; SHEET.sel = c; SHEET.n = c.n0 || 1; SHEET.g = null; SHEET.etape = 'portion'; renderSheet(); };
 ACTIONS['ajout-retour'] = () => { if (SHEET.ctl) { try { SHEET.ctl.abort(); } catch (e) { /* rien */ } } if (SHEET.url) { try { URL.revokeObjectURL(SHEET.url); } catch (e) { /* rien */ } } Object.assign(SHEET, { etape: 'liste', msg: '', busy: false, img: null, url: null, res: null }); renderSheet(); };
 ACTIONS['ajout-est-retour'] = () => { SHEET.etape = 'ia'; SHEET.msg = ''; renderSheet(); };
 ACTIONS['ajout-etape'] = el => { SHEET.etape = el.dataset.e; SHEET.val = null; SHEET.msg = ''; renderSheet(); };

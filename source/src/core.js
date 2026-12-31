@@ -135,24 +135,31 @@ function noteRecherche(mots, nom, alias) {
 }
 
 /* Aliments et plats du quotidien (src/aliments.js, d'après la table Ciqual de l'Anses) : ils rejoignent la même table, marqués b.
-   Ils servent au journal ; les recettes et les courses n'utilisent que les aliments ci-dessus, qui gardent la priorité à nom égal. */
+   Ils servent au journal ; les recettes et les courses n'utilisent que les aliments ci-dessus, qui gardent la priorité à nom égal.
+   src : produit d'une enseigne (m McDonald's, q Quick, o O'Tacos), aux valeurs publiées pour une unité, ou estimées (est) quand l'enseigne
+   ne publie rien ; n0 : nombre de pièces proposé d'abord, pour ce qui se vend par boîte. */
 if (typeof BASE !== 'undefined') {
   const cle = n => motsCles(n, true).join(' '), quotidien = new Set(BASE.map(b => cle(b[1])));
   for (const id of Object.keys(F)) if (quotidien.has(cle(F[id].n))) F[id].dbl = 1;      // même aliment des deux côtés : le journal montre celui du quotidien
-  for (const b of BASE) {
-    const o = b[9], f = { id: b[0], n: b[1], r: b[10], k: b[2], p: b[3], g: b[4], l: b[5], u1: b[6], uN: b[7], ug: b[8], m: o.includes('c') ? 'c' : o.includes('f') ? 'f' : 'n', b: 1, al: b[11] || '' };
+  for (const [ord, b] of BASE.entries()) {
+    const o = b[9], f = { ord, id: b[0], n: b[1], r: b[10], k: b[2], p: b[3], g: b[4], l: b[5], u1: b[6], uN: b[7], ug: b[8], m: o.includes('c') ? 'c' : o.includes('f') ? 'f' : 'n', b: 1, al: b[11] || '' };
     if (o.includes('d')) f.half = 1; if (o.includes('s')) f.sg = 1; if (o.includes('l')) f.liq = 1; if (b[12]) f.est = 1;
+    if (b[13]) f.src = b[13]; const n0 = +(o.match(/\d+/) || [0])[0]; if (n0 > 1) f.n0 = n0;
     F[f.id] = f;
   }
 }
-/* Aliments correspondant à une recherche, du meilleur au moins bon. */
-function chercherAliments(q, max) {
+/* Aliments correspondant à une recherche, du meilleur au moins bon. À note égale : les aliments courants par ordre alphabétique, puis les produits
+   d'enseigne dans l'ordre de leur carte (petite, moyenne, grande). Quand tout vient d'une même enseigne, c'est l'ordre de sa carte qui est suivi. */
+const rangAliment = (a, b) => ((a.src || '') === (b.src || '') ? (a.src ? a.ord - b.ord : a.n.localeCompare(b.n, 'fr')) : (a.src || '') < (b.src || '') ? -1 : 1);
+function chercherAliments(q, max, sansEnseigne) {            // sansEnseigne : pour compléter un plat, où un produit de fast-food n'a pas sa place (ni dans les courses)
   const mots = motsCles(q); if (!mots.length) return [];
   const out = [];
-  for (const id of Object.keys(F)) { const f = F[id]; if (f.dbl) continue; const s = noteRecherche(mots, f.n, f.al); if (s > 0) out.push([s + (f.b ? 1.5 : 0), f]); }
-  out.sort((x, y) => y[0] - x[0] || x[1].n.localeCompare(y[1].n, 'fr'));
+  for (const id of Object.keys(F)) { const f = F[id]; if (f.dbl || (sansEnseigne && f.src)) continue; const s = noteRecherche(mots, f.n, f.al); if (s > 0) out.push([s + (f.b ? 1.5 : 0), f]); }
+  out.sort((x, y) => y[0] - x[0] || rangAliment(x[1], y[1]));
   const net = out.filter(x => x[0] >= 40);                    // dès qu'un libellé colle vraiment, les « à une faute près » ne s'affichent plus
-  return (net.length ? net : out).slice(0, max || 30).map(x => x[1]);
+  const r = (net.length ? net : out).map(x => x[1]);
+  if (r.length > 1 && r[0].src && r.every(f => f.src === r[0].src)) r.sort((a, b) => a.ord - b.ord);
+  return r.slice(0, max || 30);
 }
 
 /* =====================================================================

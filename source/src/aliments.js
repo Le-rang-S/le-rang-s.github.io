@@ -1,9 +1,12 @@
 /* Aliments et plats du quotidien, pour le journal. Fichier produit par tools/aliments/generer.py à partir de tools/aliments/liste.txt :
    ne pas le modifier à la main.
-   Valeurs pour 100 g : Anses, table de composition nutritionnelle des aliments Ciqual 2025, https://ciqual.anses.fr/ ; les lignes qui se terminent
-   par 1 sont des estimations, hors table. Portions : mesures ménagères courantes, estimées.
+   Valeurs pour 100 g : Anses, table de composition nutritionnelle des aliments Ciqual 2025, https://ciqual.anses.fr/ ; les lignes dont le treizième
+   champ vaut 1 sont des estimations, hors table. Portions : mesures ménagères courantes, estimées.
+   Produits d'enseigne (quatorzième champ) : m, valeurs publiées par McDonald's Belgique (mcdonalds.be) ; q, par Quick Belgique (quick.be), relevées
+   fin 2026 et ramenées à 100 g ; o, O'Tacos, qui ne publie pas ses valeurs : estimation d'après le dossier de la CLCV du 25 mai 2023.
    Une ligne : identifiant, nom, kcal, protéines, glucides, lipides (pour 100 g), unité au singulier, au pluriel, grammes par unité,
-   options (n pièces, d demi-pièces, f fractions, c cuillères, l liquide, s poids affiché), rayon du magasin, mots pour la recherche. */
+   options (n pièces, d demi-pièces, f fractions, c cuillères, l liquide, s poids affiché, un nombre : quantité proposée), rayon du magasin,
+   mots pour la recherche, estimation (1), enseigne. */
 const BASE = [
  ["c22010","Œuf dur",134,13.5,0.5,8.6,"œuf","œufs",55,"n","fr","cuit mollet"],
  ["c22014","Œuf à la coque",142,12.2,1.1,9.8,"œuf","œufs",55,"n","fr"],
@@ -311,7 +314,7 @@ const BASE = [
  ["c25103","Tomates farcies",127,6.0,3.0,9.7,"tomate","tomates",150,"n","ep"],
  ["c25583","Nem",237,6.9,22.6,12.7,"nem","nems",40,"n","ep","loempia rouleau de printemps"],
  ["c25428","Kebab, dürüm",232,15.2,17.0,10.9,"pièce","pièces",300,"ds","ep","durum pita grec"],
- ["c25413","Hamburger",251,13.3,29.5,8.4,"burger","burgers",110,"ns","ep","fast-food mcdo"],
+ ["c25413","Hamburger",251,13.3,29.5,8.4,"burger","burgers",110,"ns","ep","fast-food burger"],
  ["c25644","Cheeseburger",265,13.6,22.7,13.0,"burger","burgers",120,"ns","ep","fast-food"],
  ["c25521","Sandwich jambon fromage",298,13.4,30.2,13.2,"demi-baguette","demi-baguettes",200,"ds","ep","club dagobert"],
  ["c25543","Sandwich garni",293,11.7,33.2,12.1,"demi-baguette","demi-baguettes",200,"ds","ep","baguette"],
@@ -364,5 +367,56 @@ const BASE = [
  ["c18104","Chocolat chaud",65.9,3.8,9.5,1.4,"tasse","tasses",200,"fl","ep","cacao"],
  ["c18071","Café noir",6.5,0.2,1.2,0.2,"tasse","tasses",100,"fl","ep","expresso"],
  ["c18151","Cappuccino",21.5,1.4,2.3,0.8,"tasse","tasses",200,"fl","ep","cafe au lait latte"],
+ ["m_hamburger","Hamburger (McDonald’s)",241.75,12.62,28.16,8.45,"burger","burgers",103,"n","ep","mcdo macdo macdonald mc do burger",0,"m"],
+ ["m_cheeseburger","Cheeseburger (McDonald’s)",254.7,13.68,25.64,11.11,"burger","burgers",117,"n","ep","mcdo macdo macdonald mc do cheese burger",0,"m"],
+ ["m_double_cheese","Double Cheese (McDonald’s)",261.31,15.48,18.45,13.69,"burger","burgers",168,"n","ep","mcdo macdo macdonald mc do cheeseburger burger",0,"m"],
+ ["m_big_mac","Big Mac (McDonald’s)",228.82,11.79,18.78,11.79,"burger","burgers",229,"n","ep","mcdo macdo macdonald mc do bigmac burger",0,"m"],
+ ["m_royal_cheese","Royal Cheese (McDonald’s)",253.62,14.98,18.36,13.04,"burger","burgers",207,"n","ep","mcdo macdo macdonald mc do burger",0,"m"],
+ ["m_royal_crispy_bacon","Royal Crispy Bacon (McDonald’s)",313.4,17.53,17.53,19.07,"burger","burgers",194,"n","ep","mcdo macdo macdonald mc do burger",0,"m"],
+ ["m_mcchicken","McChicken (McDonald’s)",221.54,9.74,25.13,8.72,"burger","burgers",195,"n","ep","mcdo macdo macdonald mc do chicken poulet burger",0,"m"],
+ ["m_mccrispy","McCrispy (McDonald’s)",241.99,10.82,25.97,9.96,"burger","burgers",231,"n","ep","mcdo macdo macdonald mc do crispy poulet burger",0,"m"],
+ ["m_maestro_jack","Maestro Generous Jack (McDonald’s)",245.99,14.35,14.77,13.92,"burger","burgers",237,"n","ep","mcdo macdo macdonald mc do burger",0,"m"],
+ ["m_chicken_bacon","Chicken Bacon Burger (McDonald’s)",312.3,11.48,30.33,15.57,"burger","burgers",122,"n","ep","mcdo macdo macdonald mc do poulet burger",0,"m"],
+ ["m_frites_p","Frites petites (McDonald’s)",286.25,3.62,36.25,13.75,"portion","portions",80,"d","ep","mcdo macdo macdonald mc do petite frite",0,"m"],
+ ["m_frites_m","Frites moyennes (McDonald’s)",286.84,3.6,35.96,13.16,"portion","portions",114,"d","ep","mcdo macdo macdonald mc do moyenne frite",0,"m"],
+ ["m_frites_g","Frites grandes (McDonald’s)",286.67,3.6,36.0,13.33,"portion","portions",150,"d","ep","mcdo macdo macdonald mc do grande frite",0,"m"],
+ ["m_nuggets","Chicken McNuggets (McDonald’s)",248.06,15.56,17.22,12.78,"nugget","nuggets",18,"n6","ep","mcdo macdo macdonald mc do nuggets poulet",0,"m"],
+ ["m_mayonnaise","Mayonnaise (McDonald’s)",737.14,1.14,2.29,80.0,"pot","pots",35,"d","ep","mcdo macdo macdonald mc do mayo sauce",0,"m"],
+ ["m_ketchup","Ketchup (McDonald’s)",114.29,1.71,26.0,0.29,"pot","pots",35,"d","ep","mcdo macdo macdonald mc do sauce",0,"m"],
+ ["m_barbecue","Sauce barbecue (McDonald’s)",165.52,0.69,37.93,1.03,"pot","pots",29,"d","ep","mcdo macdo macdonald mc do bbq",0,"m"],
+ ["m_curry","Sauce curry (McDonald’s)",164.0,0.8,36.0,1.2,"pot","pots",25,"d","ep","mcdo macdo macdonald mc do",0,"m"],
+ ["m_aigre_douce","Sauce aigre-douce (McDonald’s)",172.0,0.0,40.0,0.0,"pot","pots",25,"d","ep","mcdo macdo macdonald mc do chinoise sweet sour",0,"m"],
+ ["m_sundae_caramel","Sundae caramel (McDonald’s)",187.01,3.12,34.42,3.96,"pot","pots",154,"n","ep","mcdo macdo macdonald mc do glace dessert",0,"m"],
+ ["m_sundae_chocolat","Sundae chocolat (McDonald’s)",115.98,2.05,18.44,3.69,"pot","pots",244,"n","ep","mcdo macdo macdonald mc do glace dessert",0,"m"],
+ ["m_mcflurry_mms","McFlurry M&M’s (McDonald’s)",198.82,4.41,28.82,7.06,"pot","pots",170,"n","ep","mcdo macdo macdonald mc do glace dessert flurry",0,"m"],
+ ["m_mcflurry_oreo","McFlurry Oreo (McDonald’s)",176.97,3.82,29.09,4.97,"pot","pots",165,"n","ep","mcdo macdo macdonald mc do glace dessert flurry",0,"m"],
+ ["m_milkshake_vanille","Milkshake vanille moyen (McDonald’s)",116.0,3.05,21.09,2.15,"gobelet","gobelets",275,"n","ep","mcdo macdo macdonald mc do shake",0,"m"],
+ ["m_cola_p","Cola petit (McDonald’s)",42.0,0.0,10.0,0.0,"gobelet","gobelets",250,"nl","ep","mcdo macdo macdonald mc do coca soda",0,"m"],
+ ["m_cola_m","Cola moyen (McDonald’s)",42.0,0.0,10.0,0.0,"gobelet","gobelets",400,"nl","ep","mcdo macdo macdonald mc do coca soda",0,"m"],
+ ["m_cola_g","Cola grand (McDonald’s)",42.0,0.0,10.0,0.0,"gobelet","gobelets",500,"nl","ep","mcdo macdo macdonald mc do coca soda",0,"m"],
+ ["q_giant","Giant (Quick)",305.85,13.45,15.96,20.7,"burger","burgers",171,"n","ep","burger",0,"q"],
+ ["q_junior_giant","Junior Giant (Quick)",301.64,12.87,21.97,17.79,"burger","burgers",122,"n","ep","burger",0,"q"],
+ ["q_big_giant","Big Giant (Quick)",309.64,14.06,18.88,19.68,"burger","burgers",249,"n","ep","burger",0,"q"],
+ ["q_mega_giant","Mega Giant (Quick)",302.33,16.5,13.88,19.83,"burger","burgers",343,"n","ep","burger",0,"q"],
+ ["q_giant_chicken","Giant Chicken (Quick)",288.0,11.31,21.26,17.26,"burger","burgers",175,"n","ep","poulet burger",0,"q"],
+ ["q_quick_n_toast","Quick’N Toast (Quick)",268.86,13.29,15.5,16.89,"burger","burgers",289,"n","ep","quickntoast burger",0,"q"],
+ ["q_supreme_cheese","Suprême Cheese (Quick)",250.0,13.29,16.02,14.47,"burger","burgers",322,"n","ep","burger",0,"q"],
+ ["q_supreme_bacon","Suprême Bacon (Quick)",311.51,15.65,17.55,19.57,"burger","burgers",278,"n","ep","burger",0,"q"],
+ ["q_supreme_chicken_bacon","Suprême Chicken & Bacon (Quick)",260.19,10.32,23.22,13.63,"burger","burgers",314,"n","ep","poulet burger",0,"q"],
+ ["q_hamburger","Hamburger (Quick)",253.0,12.1,28.0,9.9,"burger","burgers",100,"n","ep","burger",0,"q"],
+ ["q_cheeseburger","Cheeseburger (Quick)",265.81,13.5,24.44,12.39,"burger","burgers",117,"n","ep","cheese burger",0,"q"],
+ ["q_double_cheeseburger","Double Cheeseburger (Quick)",271.01,15.92,17.34,15.15,"burger","burgers",169,"n","ep","cheese burger",0,"q"],
+ ["q_chicken_filet","Chicken Filet (Quick)",302.94,11.76,21.41,18.65,"burger","burgers",170,"n","ep","fillet poulet burger",0,"q"],
+ ["q_wrap_giant_chicken","Wrap Giant Chicken (Quick)",289.95,11.16,23.54,16.46,"wrap","wraps",189,"n","ep","poulet",0,"q"],
+ ["q_frites_m","Frites medium (Quick)",295.83,4.0,36.42,14.08,"portion","portions",120,"d","ep","moyenne frite",0,"q"],
+ ["q_frites_g","Frites maxi (Quick)",296.25,4.0,36.38,14.12,"portion","portions",160,"d","ep","grande frite",0,"q"],
+ ["q_chicken_dips","Chicken Dips (Quick)",222.22,14.72,16.94,10.0,"dip","dips",18,"n7","ep","nuggets poulet",0,"q"],
+ ["q_mayonnaise","Mayonnaise (Quick)",742.42,1.21,1.52,81.21,"pot","pots",33,"d","ep","mayo sauce",0,"q"],
+ ["q_ketchup","Ketchup (Quick)",115.0,2.0,26.5,0.5,"pot","pots",20,"d","ep","sauce",0,"q"],
+ ["q_andalouse","Sauce andalouse (Quick)",562.86,1.71,9.43,57.71,"pot","pots",35,"d","ep","",0,"q"],
+ ["q_samourai","Sauce samouraï (Quick)",691.18,1.47,3.24,74.71,"pot","pots",34,"d","ep","samurai",0,"q"],
+ ["o_tacos_m","Tacos M, 1 viande (O’Tacos)",267,8.5,23.4,15.1,"tacos","tacos",442,"d","ep","otacos french tacos",1,"o"],
+ ["o_tacos_l","Tacos L, 2 viandes (O’Tacos)",267,8.5,23.4,15.1,"tacos","tacos",454,"d","ep","otacos french tacos",1,"o"],
+ ["o_tacos_xl","Tacos XL, 3 viandes (O’Tacos)",267,8.5,23.4,15.1,"tacos","tacos",784,"d","ep","otacos french tacos",1,"o"],
 ];
 if (typeof module !== 'undefined') module.exports = BASE;
