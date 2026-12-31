@@ -918,13 +918,16 @@ function lirePlanche(px, w, h, n) {
   // grille : celle dont les cases sont les plus proches d'un portrait
   let cols = n, rows = 1, ecart = Infinity;
   for (let c = 1; c <= n; c++) if (n % c === 0) { const r = n / c, e = Math.abs(Math.log((w / c) / (h / r) / 0.68)); if (e < ecart) { ecart = e; cols = c; rows = r; } }
-  /* Meilleure séparation près d'une position attendue : le milieu de la plus longue plage la plus vide. */
+  /* Meilleure séparation près d'une position attendue : le milieu de la plus longue plage la plus vide.
+     sale retient la séparation la moins nette : la part de dessin que traverse la pire des coupes. */
+  let sale = 0;
   const coupe = (profil, attendu, fen) => {
-    const lo = Math.max(1, Math.round(attendu - fen)), hi = Math.min(profil.length - 1, Math.round(attendu + fen)); if (hi <= lo) return Math.round(attendu);
+    const lo = Math.max(1, Math.round(attendu - fen)), hi = Math.min(profil.length - 1, Math.round(attendu + fen)); if (hi <= lo) { sale = 1; return Math.round(attendu); }
     let m = Infinity; for (let i = lo; i < hi; i++) if (profil[i] < m) m = profil[i];
     let mieux = null;
     for (let i = lo; i < hi; i++) if (profil[i] <= m + 0.004) { let j = i; while (j + 1 < hi && profil[j + 1] <= m + 0.004) j++; const c = (i + j) / 2, cand = [-(j - i + 1), Math.abs(c - attendu), c]; if (!mieux || cand[0] < mieux[0] || (cand[0] === mieux[0] && cand[1] < mieux[1])) mieux = cand; i = j; }
-    return Math.round(mieux[2]);
+    const c = Math.round(mieux[2]); if (profil[c] > sale) sale = profil[c];
+    return c;
   };
   const ys = [0];
   if (uni && rows > 1) { const pr = new Float32Array(h); for (let y = 0; y < h; y++) { let s = 0; for (let x = 0; x < w; x++) s += occ[y * w + x]; pr[y] = s / w; } for (let r = 1; r < rows; r++) ys.push(coupe(pr, r * h / rows, 0.18 * h / rows)); }
@@ -940,7 +943,9 @@ function lirePlanche(px, w, h, n) {
       const x0 = xs[c], x1 = xs[c + 1], k = { x0, y0, x1, y1, bx0: x0, by0: y0, bx1: x1, by1: y1 };
       if (uni) {          // étendue du dessin : lignes et colonnes qui portent au moins deux points de contenu
         let a = -1, b = -1, g = -1, d = -1;
-        for (let y = y0; y < y1; y++) { let s = 0; for (let x = x0; x < x1; x++) s += occ[y * w + x]; if (s >= 2) { if (a < 0) a = y; b = y; } }
+        let tout = 0;
+        for (let y = y0; y < y1; y++) { let s = 0; for (let x = x0; x < x1; x++) s += occ[y * w + x]; tout += s; if (s >= 2) { if (a < 0) a = y; b = y; } }
+        k.part = tout / Math.max(1, (x1 - x0) * (y1 - y0));          // part de la case qu'occupe son dessin
         for (let x = x0; x < x1; x++) { let s = 0; for (let y = y0; y < y1; y++) s += occ[y * w + x]; if (s >= 2) { if (g < 0) g = x; d = x; } }
         if (a >= 0 && g >= 0) { k.bx0 = g; k.bx1 = d + 1; k.by0 = a; k.by1 = b + 1; }
       }
@@ -957,7 +962,9 @@ function lirePlanche(px, w, h, n) {
     cw = Math.min(mw, mh * CADRE_AVATAR); ch = cw / CADRE_AVATAR;
     for (const k of cases) { k.dx = (cw - (k.x1 - k.x0)) / 2; k.dy = (ch - (k.y1 - k.y0)) / 2; }
   }
-  return { fond, uni, cols, rows, cases, cadre: { w: cw, h: ch } };
+  // une vraie planche de n dessins : fond uni, des séparations qui ne traversent presque rien, et un dessin dans chaque case
+  const net = uni && n > 1 && sale <= 0.02 && cases.every(k => k.part >= 0.03);
+  return { fond, uni, cols, rows, cases, cadre: { w: cw, h: ch }, net };
 }
 
 /* ---------- Détourage d'un dessin sur fond uni ----------
@@ -1068,6 +1075,37 @@ function detourer(px, w, h, fond) {
     if (tout <= 0.002) { out[i + 3] = 0; continue; }
     for (let k = 0; k < 3; k++) out[i + k] = (c[k] * a + ENCRE[k] * o * (1 - a)) / tout;
     out[i + 3] = Math.round(tout * 255);
+  }
+  return out;
+}
+/* ---------- Teinte d'un avatar détouré, accord avec les couleurs des rangs ----------
+   La teinte de ce qui entoure le personnage (aura, lueurs) : un angle de 0 à 360, ou null s'il n'y a rien de net.
+   On ne lit que les points translucides, clairs et colorés : ni le personnage (plein), ni les ombres (sombres), ni le blanc.
+   px : octets RGBA rendus par detourer. */
+function teinteAvatar(px, w, h) {
+  const N = w * h; if (!px || px.length < N * 4) return null;
+  let sx = 0, sy = 0, poids = 0, n = 0;
+  for (let i = 0; i < N * 4; i += 4) {
+    const a = px[i + 3]; if (a < 30 || a > 235) continue;
+    const r = px[i], g = px[i + 1], b = px[i + 2], mx = Math.max(r, g, b), e = mx - Math.min(r, g, b);
+    if (mx < 110 || e < mx * 0.28) continue;
+    const t = (mx === r ? (g - b) / e : mx === g ? (b - r) / e + 2 : (r - g) / e + 4) * Math.PI / 3, p = (a / 255) * e / mx;
+    sx += Math.cos(t) * p; sy += Math.sin(t) * p; poids += p; n++;
+  }
+  if (n < N * 0.015 || Math.hypot(sx, sy) < poids * 0.5) return null;          // trop peu de lueur, ou des teintes qui se contredisent
+  return Math.round(Math.atan2(sy, sx) * 180 / Math.PI + 360) % 360;
+}
+/* Teinte de la couleur de chaque rang, de E à S, telle que la feuille de style la donne (le gris du rang E n'en a pas). */
+const TEINTES_RANG = [null, 21, 168, 217, 351, 49];
+const ecartTeinte = (a, b) => { const d = Math.abs(a - b) % 360; return d > 180 ? 360 - d : d; };
+/* Deux avatars voisins portent chacun la couleur du rang de l'autre (un rouge au rang bleu, un bleu au rang rouge) : mieux vaut les échanger.
+   Rend les paires [i, i + 1] à échanger ; un avatar ne bouge qu'une fois, et seulement si l'accord est net des deux côtés. */
+function accordRangs(teintes, rangs) {
+  rangs = rangs || TEINTES_RANG; const out = [];
+  for (let i = 0; i + 1 < rangs.length; i++) {
+    const a = teintes ? teintes[i] : null, b = teintes ? teintes[i + 1] : null, ra = rangs[i], rb = rangs[i + 1];
+    if (a == null || b == null || ra == null || rb == null) continue;
+    if (ecartTeinte(a, rb) <= 40 && ecartTeinte(b, ra) <= 40 && ecartTeinte(a, ra) >= 80 && ecartTeinte(b, rb) >= 80) { out.push([i, i + 1]); i++; }
   }
   return out;
 }
@@ -1381,4 +1419,4 @@ function serieSport(w, today) {
   return { n, fin, auj, enJeu: !auj && n > 0, record, faites: Math.min(e[1] || 0, prevues), prevues, reste: Math.max(0, prevues - (e[1] || 0)), cran: cranSerie(n, PALIERS_SPORT), palier: PALIERS_SPORT.find(p => p > n) || null, dern };
 }
 
-if (typeof module !== 'undefined') module.exports = { HEURES_DEF, ECARTS, minDe, hhmm, hTexte, dureeTexte, heuresDe, heuresBrutes, etatRepas, quandRepas, planTexte, EAU_DEF, eauDe, RAYONS, serieEau, registreEau, serieSport, cranSerie, PALIERS_EAU, PALIERS_SPORT, F, MEALS, MEAL, SEMAINE, JOURS, SLOTS, platTexte, motsCles, noteRecherche, chercherAliments, qtyText, achatText, macros, macrosRepas, macrosItem, nomsSans, nomsPlus, versionTexte, nomIng, qteIng, plusPropre, sansDe, buildDay, alternatives, nouvelleSemaine, courses, computeTargets, cibleJour, tendance, lissage, comparer, totalJour, statsJournal, resumeSeance, suiteSeance, lirePlanche, CADRE_AVATAR, detourer, fondreBords, MOTS, motDuJour, forceExo, histoExo, dernierExo, tendancePerf, analyse, appliquerAdj, peutBaisser, fracText, addDays, jourKey, mondayOf, dayNum, nf, sgn, isoOf, dateOf, planObjectif, poidsPlan, resteDuJour, appliquerAj, rangEtat, ptsSemaine, jourNote, RANGS, crans };
+if (typeof module !== 'undefined') module.exports = { HEURES_DEF, ECARTS, minDe, hhmm, hTexte, dureeTexte, heuresDe, heuresBrutes, etatRepas, quandRepas, planTexte, EAU_DEF, eauDe, RAYONS, serieEau, registreEau, serieSport, cranSerie, PALIERS_EAU, PALIERS_SPORT, F, MEALS, MEAL, SEMAINE, JOURS, SLOTS, platTexte, motsCles, noteRecherche, chercherAliments, qtyText, achatText, macros, macrosRepas, macrosItem, nomsSans, nomsPlus, versionTexte, nomIng, qteIng, plusPropre, sansDe, buildDay, alternatives, nouvelleSemaine, courses, computeTargets, cibleJour, tendance, lissage, comparer, totalJour, statsJournal, resumeSeance, suiteSeance, lirePlanche, CADRE_AVATAR, detourer, fondreBords, teinteAvatar, TEINTES_RANG, ecartTeinte, accordRangs, MOTS, motDuJour, forceExo, histoExo, dernierExo, tendancePerf, analyse, appliquerAdj, peutBaisser, fracText, addDays, jourKey, mondayOf, dayNum, nf, sgn, isoOf, dateOf, planObjectif, poidsPlan, resteDuJour, appliquerAj, rangEtat, ptsSemaine, jourNote, RANGS, crans };

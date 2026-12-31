@@ -293,13 +293,16 @@ async function cadrerAvatars(fichier, n) {
     // cadre de travail : à la taille de l'image d'origine (1400 px de haut au plus, pour les très grandes images)
     const q = Math.min(1, 1400 / (P.cadre.h * ky)), tw = Math.max(1, Math.round(P.cadre.w * kx * q)), th = Math.max(1, Math.round(P.cadre.h * ky * q));
     const f = Math.min(1, 720 / th), ow = Math.max(1, Math.round(tw * f)), oh = Math.max(1, Math.round(th * f)), out = [];
+    out.teintes = [];                                                   // la teinte de chaque avatar détouré (null sans aura nette, ou sans détourage)
     for (const c of P.cases) {
       const o = document.createElement('canvas'); o.width = tw; o.height = th;
       const ox = o.getContext('2d', { willReadFrequently: true }); ox.fillStyle = 'rgb(' + P.fond.join(',') + ')'; ox.fillRect(0, 0, tw, th); ox.imageSmoothingQuality = 'high';
       const sx = Math.round(c.x0 * kx), sy = Math.round(c.y0 * ky), sw = Math.round(c.x1 * kx) - sx, sh = Math.round(c.y1 * ky) - sy;
       ox.drawImage(bmp, sx, sy, sw, sh, Math.round(c.dx * kx * q), Math.round(c.dy * ky * q), q === 1 ? sw : sw * q, q === 1 ? sh : sh * q);
       // le personnage est détouré pour tenir dans n'importe quel décor ; si le dessin ne s'y prête pas, l'image est fondue vers ses bords
-      const im = ox.getImageData(0, 0, tw, th); im.data.set((P.uni && detourer(im.data, tw, th, P.fond)) || fondreBords(im.data, tw, th)); ox.putImageData(im, 0, 0);
+      const im = ox.getImageData(0, 0, tw, th), det = P.uni ? detourer(im.data, tw, th, P.fond) : null;
+      out.teintes.push(det ? teinteAvatar(det, tw, th) : null);
+      im.data.set(det || fondreBords(im.data, tw, th)); ox.putImageData(im, 0, 0);
       let fin = o;
       if (f < 1) { fin = document.createElement('canvas'); fin.width = ow; fin.height = oh; const fx = fin.getContext('2d'); fx.imageSmoothingQuality = 'high'; fx.drawImage(o, 0, 0, ow, oh); }
       out.push(await new Promise((ok, ko) => fin.toBlob(b => (b ? ok(b) : ko({ code: 'image_rejected' })), 'image/webp', 0.92)));          // WebP garde la transparence ; un navigateur qui ne sait pas l'écrire rend un PNG
@@ -307,42 +310,61 @@ async function cadrerAvatars(fichier, n) {
     return out;
   } finally { if (bmp.close) bmp.close(); }
 }
+/* L'image réunit-elle un dessin par rang, bien séparés sur un fond uni ? Sert quand on choisit une planche là où une seule image est attendue. */
+async function estPlanche(fichier) {
+  let bmp; try { bmp = await ouvrirImage(fichier); } catch (e) { return false; }
+  try {
+    const k = Math.min(1, 900 / Math.max(bmp.width, bmp.height)), w = Math.max(1, Math.round(bmp.width * k)), h = Math.max(1, Math.round(bmp.height * k));
+    const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+    const cx = cv.getContext('2d', { willReadFrequently: true }); cx.fillStyle = '#fff'; cx.fillRect(0, 0, w, h); cx.drawImage(bmp, 0, 0, w, h);
+    const P = lirePlanche(cx.getImageData(0, 0, w, h).data, w, h, RANGS.length);
+    return !!(P && P.net);
+  } catch (e) { return false; } finally { if (bmp.close) bmp.close(); }
+}
 const avatarErreur = e => toast(e && e.code === 'petite' ? 'Cette image est trop petite. Essaie un fichier plus grand.' : 'Cette image n’est pas lisible. Essaie un autre fichier.');
 ACTIONS.avatars = el => openSheet('avatars', { de: (el && el.dataset && el.dataset.de) || (SHEET && SHEET.de) || '' });
 SHEETS.avatars = s => {
   const n = AVATARS.nb();
+  const planche = txt => '<label class="btn filebtn">' + ic('image', 's') + txt + '<input type="file" accept="image/*" data-c="avatars-planche"></label>';
   const h = '<p style="margin-top:10px;max-width:62ch">Un avatar par rang, de E à S. Celui de ton rang s’affiche sur l’accueil, et il change quand tu montes.</p>'
+    + (n ? '' : '<div class="ava-depart">' + planche('Choisir ma planche de 6 avatars') + '<p class="hint">Une seule image qui réunit tes six avatars : l’appli la découpe et remplit les six rangs d’un coup.</p></div><p class="ava-ou">Ou une image à la fois, en touchant un rang :</p>')
     + '<div class="ava-grille">' + RANGS.map((x, i) => { const u = AVATARS.url(i); return '<button class="ava-c r-' + x[0] + (u ? '' : ' vide') + '" data-a="avatar" data-i="' + i + '" aria-label="Avatar du rang ' + x[0] + (u ? '' : ', pas encore d’image') + '"><span>' + (u ? '<img src="' + u + '" alt="">' : ic('plus')) + '</span><b>Rang ' + x[0] + '</b></button>'; }).join('') + '</div>'
     + '<label class="check"><input type="checkbox" id="ava-mot" data-c="avatar-mot"' + (S.profile.avatarMot === false ? '' : ' checked') + '><span>Mon avatar me dit un mot chaque jour</span></label>'
-    + '<p class="hint" style="max-width:62ch">Une planche est une seule image qui réunit les six avatars, sur un fond uni et clair. L’appli la découpe, détoure chaque personnage et les range dans l’ordre de lecture, de gauche à droite puis ligne après ligne : le premier va au rang E, le dernier au rang S. Touche un rang pour choisir, changer ou déplacer son image.</p>'
+    + '<p class="hint" style="max-width:62ch">Une planche est une seule image qui réunit les six avatars, sur un fond uni et clair. L’appli la découpe, détoure chaque personnage et les range dans l’ordre de lecture, de gauche à droite puis ligne après ligne : le premier va au rang E, le dernier au rang S. Si deux avatars voisins portent chacun la couleur du rang de l’autre (un bleu au rang rouge, un rouge au rang bleu), l’appli les échange. Touche un rang pour choisir, changer ou déplacer son image.</p>'
     + '<p class="hint" style="max-width:62ch">Tes images restent sur cet appareil : elles ne sont ni envoyées, ni comprises dans la sauvegarde.</p>';
   return { t: 'Avatars de rang', back: s.de === 'rang' ? 'rang' : 'reglages', h,
-    f: '<label class="btn filebtn">' + ic('image', 's') + (n ? 'Autre planche' : 'Choisir une planche de 6') + '<input type="file" accept="image/*" data-c="avatars-planche"></label>' + (n ? '<button class="btn quiet" data-a="avatars-vider">Tout retirer</button>' : '') };
+    f: n ? planche('Autre planche') + '<button class="btn quiet" data-a="avatars-vider">Tout retirer</button>' : '' };
 };
-CHANGES['avatars-planche'] = async el => {
-  const f = el.files && el.files[0], de = SHEET && SHEET.de; el.value = ''; if (!f) return;
+/* Une planche : découpée, détourée, rangée dans l'ordre de lecture. Deux voisins qui portent chacun la couleur du rang de l'autre sont échangés. */
+function importerPlanche(f, de) {
   const ranger = async () => {
     toast('Découpe de la planche…'); await new Promise(r => setTimeout(r, 60));          // le temps d'afficher le message : découper et détourer occupe le téléphone quelques secondes
     let imgs; try { imgs = await cadrerAvatars(f, RANGS.length); } catch (e) { openSheet('avatars', { de }); return avatarErreur(e); }
-    let n = 0; for (let i = 0; i < imgs.length; i++) if (await AVATARS.mettre(i, imgs[i])) n++;
-    toast(n === RANGS.length ? 'Six avatars rangés, du rang E au rang S' : 'Les avatars n’ont pas pu être enregistrés sur cet appareil.');
+    const ordre = imgs.slice(), paires = accordRangs(imgs.teintes);
+    for (const [i, j] of paires) { const x = ordre[i]; ordre[i] = ordre[j]; ordre[j] = x; }
+    let n = 0; for (let i = 0; i < ordre.length; i++) if (await AVATARS.mettre(i, ordre[i])) n++;
+    toast(n !== RANGS.length ? 'Les avatars n’ont pas pu être enregistrés sur cet appareil.'
+      : paires.length ? 'Six avatars rangés. ' + paires.map(p => RANGS[p[0]][0] + ' et ' + RANGS[p[1]][0]).join(', ') + ' échangés, chacun à la couleur de son rang' : 'Six avatars rangés, du rang E au rang S');
     openSheet('avatars', { de }); scheduleRender();
   };
   if (AVATARS.nb()) confirmer('Remplacer tes avatars ?', 'Les images déjà rangées seront remplacées par celles de la planche.', 'Remplacer', ranger); else ranger();
-};
+}
+CHANGES['avatars-planche'] = el => { const f = el.files && el.files[0], de = SHEET && SHEET.de; el.value = ''; if (f) importerPlanche(f, de); };
 ACTIONS['avatars-vider'] = () => { const de = SHEET && SHEET.de; confirmer('Retirer tous les avatars ?', 'Les images seront effacées de cet appareil.', 'Tout retirer', async () => { for (let i = 0; i < RANGS.length; i++) await AVATARS.oter(i); toast('Avatars retirés'); openSheet('avatars', { de }); scheduleRender(); }); };
 ACTIONS.avatar = el => openSheet('avatar', { i: +el.dataset.i, de: (SHEET && SHEET.de) || '' });
 SHEETS.avatar = s => {
   const i = clamp(s.i | 0, 0, RANGS.length - 1), L = RANGS[i][0], u = AVATARS.url(i), repli = AVATARS.pour(i);
   const voisin = j => (j >= 0 && j < RANGS.length && (u || AVATARS.url(j)) ? '<button class="btn line sm" data-a="avatar-echange" data-i="' + i + '" data-j="' + j + '">' + ic('arrow-left-right', 's') + 'Échanger avec le rang ' + RANGS[j][0] + '</button>' : '');
-  const h = (u ? '<p class="ava-grand"><img src="' + u + '" alt="Avatar du rang ' + L + '"></p>' : '<p class="empty">Pas encore d’image pour le rang ' + L + '.' + (repli >= 0 ? ' En attendant, c’est celle du rang ' + RANGS[repli][0] + ' qui s’affiche.' : '') + '</p>')
+  const h = (u ? '<p class="ava-grand r-' + L + '"><img src="' + u + '" alt="Avatar du rang ' + L + '"></p>' : '<p class="empty">Pas encore d’image pour le rang ' + L + '.' + (repli >= 0 ? ' En attendant, c’est celle du rang ' + RANGS[repli][0] + ' qui s’affiche.' : '') + '</p>'
+      + '<p class="hint" style="text-align:center;max-width:44ch;margin-inline:auto">Tu peux choisir ici une image de ce seul avatar, ou ta planche de six : l’appli la reconnaît, la découpe et remplit tous les rangs.</p>')
     + (voisin(i - 1) || voisin(i + 1) ? '<div class="acts" style="justify-content:center">' + voisin(i - 1) + voisin(i + 1) + '</div>' : '');
   return { t: 'Avatar du rang ' + L, back: 'avatars', h,
     f: '<label class="btn filebtn">' + ic('image', 's') + (u ? 'Changer l’image' : 'Choisir une image') + '<input type="file" accept="image/*" data-c="avatar-f" data-i="' + i + '"></label>' + (u ? '<button class="btn quiet" data-a="avatar-suppr" data-i="' + i + '">Retirer</button>' : '') };
 };
 CHANGES['avatar-mot'] = el => { mutate('profile', p => { if (el.checked) delete p.avatarMot; else p.avatarMot = false; }); };
 CHANGES['avatar-f'] = async el => {
-  const f = el.files && el.files[0], i = +el.dataset.i; el.value = ''; if (!f) return;
+  const f = el.files && el.files[0], i = +el.dataset.i, de = SHEET && SHEET.de; el.value = ''; if (!f) return;
+  if (await estPlanche(f)) return importerPlanche(f, de);                 // une planche de six choisie pour un seul rang : on remplit les six
   toast('Détourage de l’image…'); await new Promise(r => setTimeout(r, 60));
   let img; try { img = (await cadrerAvatars(f, 1))[0]; } catch (e) { return avatarErreur(e); }
   if (!(await AVATARS.mettre(i, img))) return toast('L’image n’a pas pu être enregistrée sur cet appareil.');
