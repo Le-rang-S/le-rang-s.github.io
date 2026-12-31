@@ -31,10 +31,13 @@ const ICONS = {
 };
 /* Aliments et plats du quotidien, pour le journal. Fichier produit par tools/aliments/generer.py à partir de tools/aliments/liste.txt :
    ne pas le modifier à la main.
-   Valeurs pour 100 g : Anses, table de composition nutritionnelle des aliments Ciqual 2025, https://ciqual.anses.fr/ ; les lignes qui se terminent
-   par 1 sont des estimations, hors table. Portions : mesures ménagères courantes, estimées.
+   Valeurs pour 100 g : Anses, table de composition nutritionnelle des aliments Ciqual 2025, https://ciqual.anses.fr/ ; les lignes dont le treizième
+   champ vaut 1 sont des estimations, hors table. Portions : mesures ménagères courantes, estimées.
+   Produits d'enseigne (quatorzième champ) : m, valeurs publiées par McDonald's Belgique (mcdonalds.be) ; q, par Quick Belgique (quick.be), relevées
+   fin 2026 et ramenées à 100 g ; o, O'Tacos, qui ne publie pas ses valeurs : estimation d'après le dossier de la CLCV du 25 mai 2023.
    Une ligne : identifiant, nom, kcal, protéines, glucides, lipides (pour 100 g), unité au singulier, au pluriel, grammes par unité,
-   options (n pièces, d demi-pièces, f fractions, c cuillères, l liquide, s poids affiché), rayon du magasin, mots pour la recherche. */
+   options (n pièces, d demi-pièces, f fractions, c cuillères, l liquide, s poids affiché, un nombre : quantité proposée), rayon du magasin,
+   mots pour la recherche, estimation (1), enseigne. */
 const BASE = [
  ["c22010","Œuf dur",134,13.5,0.5,8.6,"œuf","œufs",55,"n","fr","cuit mollet"],
  ["c22014","Œuf à la coque",142,12.2,1.1,9.8,"œuf","œufs",55,"n","fr"],
@@ -342,7 +345,7 @@ const BASE = [
  ["c25103","Tomates farcies",127,6.0,3.0,9.7,"tomate","tomates",150,"n","ep"],
  ["c25583","Nem",237,6.9,22.6,12.7,"nem","nems",40,"n","ep","loempia rouleau de printemps"],
  ["c25428","Kebab, dürüm",232,15.2,17.0,10.9,"pièce","pièces",300,"ds","ep","durum pita grec"],
- ["c25413","Hamburger",251,13.3,29.5,8.4,"burger","burgers",110,"ns","ep","fast-food mcdo"],
+ ["c25413","Hamburger",251,13.3,29.5,8.4,"burger","burgers",110,"ns","ep","fast-food burger"],
  ["c25644","Cheeseburger",265,13.6,22.7,13.0,"burger","burgers",120,"ns","ep","fast-food"],
  ["c25521","Sandwich jambon fromage",298,13.4,30.2,13.2,"demi-baguette","demi-baguettes",200,"ds","ep","club dagobert"],
  ["c25543","Sandwich garni",293,11.7,33.2,12.1,"demi-baguette","demi-baguettes",200,"ds","ep","baguette"],
@@ -395,6 +398,57 @@ const BASE = [
  ["c18104","Chocolat chaud",65.9,3.8,9.5,1.4,"tasse","tasses",200,"fl","ep","cacao"],
  ["c18071","Café noir",6.5,0.2,1.2,0.2,"tasse","tasses",100,"fl","ep","expresso"],
  ["c18151","Cappuccino",21.5,1.4,2.3,0.8,"tasse","tasses",200,"fl","ep","cafe au lait latte"],
+ ["m_hamburger","Hamburger (McDonald’s)",241.75,12.62,28.16,8.45,"burger","burgers",103,"n","ep","mcdo macdo macdonald mc do burger",0,"m"],
+ ["m_cheeseburger","Cheeseburger (McDonald’s)",254.7,13.68,25.64,11.11,"burger","burgers",117,"n","ep","mcdo macdo macdonald mc do cheese burger",0,"m"],
+ ["m_double_cheese","Double Cheese (McDonald’s)",261.31,15.48,18.45,13.69,"burger","burgers",168,"n","ep","mcdo macdo macdonald mc do cheeseburger burger",0,"m"],
+ ["m_big_mac","Big Mac (McDonald’s)",228.82,11.79,18.78,11.79,"burger","burgers",229,"n","ep","mcdo macdo macdonald mc do bigmac burger",0,"m"],
+ ["m_royal_cheese","Royal Cheese (McDonald’s)",253.62,14.98,18.36,13.04,"burger","burgers",207,"n","ep","mcdo macdo macdonald mc do burger",0,"m"],
+ ["m_royal_crispy_bacon","Royal Crispy Bacon (McDonald’s)",313.4,17.53,17.53,19.07,"burger","burgers",194,"n","ep","mcdo macdo macdonald mc do burger",0,"m"],
+ ["m_mcchicken","McChicken (McDonald’s)",221.54,9.74,25.13,8.72,"burger","burgers",195,"n","ep","mcdo macdo macdonald mc do chicken poulet burger",0,"m"],
+ ["m_mccrispy","McCrispy (McDonald’s)",241.99,10.82,25.97,9.96,"burger","burgers",231,"n","ep","mcdo macdo macdonald mc do crispy poulet burger",0,"m"],
+ ["m_maestro_jack","Maestro Generous Jack (McDonald’s)",245.99,14.35,14.77,13.92,"burger","burgers",237,"n","ep","mcdo macdo macdonald mc do burger",0,"m"],
+ ["m_chicken_bacon","Chicken Bacon Burger (McDonald’s)",312.3,11.48,30.33,15.57,"burger","burgers",122,"n","ep","mcdo macdo macdonald mc do poulet burger",0,"m"],
+ ["m_frites_p","Frites petites (McDonald’s)",286.25,3.62,36.25,13.75,"portion","portions",80,"d","ep","mcdo macdo macdonald mc do petite frite",0,"m"],
+ ["m_frites_m","Frites moyennes (McDonald’s)",286.84,3.6,35.96,13.16,"portion","portions",114,"d","ep","mcdo macdo macdonald mc do moyenne frite",0,"m"],
+ ["m_frites_g","Frites grandes (McDonald’s)",286.67,3.6,36.0,13.33,"portion","portions",150,"d","ep","mcdo macdo macdonald mc do grande frite",0,"m"],
+ ["m_nuggets","Chicken McNuggets (McDonald’s)",248.06,15.56,17.22,12.78,"nugget","nuggets",18,"n6","ep","mcdo macdo macdonald mc do nuggets poulet",0,"m"],
+ ["m_mayonnaise","Mayonnaise (McDonald’s)",737.14,1.14,2.29,80.0,"pot","pots",35,"d","ep","mcdo macdo macdonald mc do mayo sauce",0,"m"],
+ ["m_ketchup","Ketchup (McDonald’s)",114.29,1.71,26.0,0.29,"pot","pots",35,"d","ep","mcdo macdo macdonald mc do sauce",0,"m"],
+ ["m_barbecue","Sauce barbecue (McDonald’s)",165.52,0.69,37.93,1.03,"pot","pots",29,"d","ep","mcdo macdo macdonald mc do bbq",0,"m"],
+ ["m_curry","Sauce curry (McDonald’s)",164.0,0.8,36.0,1.2,"pot","pots",25,"d","ep","mcdo macdo macdonald mc do",0,"m"],
+ ["m_aigre_douce","Sauce aigre-douce (McDonald’s)",172.0,0.0,40.0,0.0,"pot","pots",25,"d","ep","mcdo macdo macdonald mc do chinoise sweet sour",0,"m"],
+ ["m_sundae_caramel","Sundae caramel (McDonald’s)",187.01,3.12,34.42,3.96,"pot","pots",154,"n","ep","mcdo macdo macdonald mc do glace dessert",0,"m"],
+ ["m_sundae_chocolat","Sundae chocolat (McDonald’s)",115.98,2.05,18.44,3.69,"pot","pots",244,"n","ep","mcdo macdo macdonald mc do glace dessert",0,"m"],
+ ["m_mcflurry_mms","McFlurry M&M’s (McDonald’s)",198.82,4.41,28.82,7.06,"pot","pots",170,"n","ep","mcdo macdo macdonald mc do glace dessert flurry",0,"m"],
+ ["m_mcflurry_oreo","McFlurry Oreo (McDonald’s)",176.97,3.82,29.09,4.97,"pot","pots",165,"n","ep","mcdo macdo macdonald mc do glace dessert flurry",0,"m"],
+ ["m_milkshake_vanille","Milkshake vanille moyen (McDonald’s)",116.0,3.05,21.09,2.15,"gobelet","gobelets",275,"n","ep","mcdo macdo macdonald mc do shake",0,"m"],
+ ["m_cola_p","Cola petit (McDonald’s)",42.0,0.0,10.0,0.0,"gobelet","gobelets",250,"nl","ep","mcdo macdo macdonald mc do coca soda",0,"m"],
+ ["m_cola_m","Cola moyen (McDonald’s)",42.0,0.0,10.0,0.0,"gobelet","gobelets",400,"nl","ep","mcdo macdo macdonald mc do coca soda",0,"m"],
+ ["m_cola_g","Cola grand (McDonald’s)",42.0,0.0,10.0,0.0,"gobelet","gobelets",500,"nl","ep","mcdo macdo macdonald mc do coca soda",0,"m"],
+ ["q_giant","Giant (Quick)",305.85,13.45,15.96,20.7,"burger","burgers",171,"n","ep","burger",0,"q"],
+ ["q_junior_giant","Junior Giant (Quick)",301.64,12.87,21.97,17.79,"burger","burgers",122,"n","ep","burger",0,"q"],
+ ["q_big_giant","Big Giant (Quick)",309.64,14.06,18.88,19.68,"burger","burgers",249,"n","ep","burger",0,"q"],
+ ["q_mega_giant","Mega Giant (Quick)",302.33,16.5,13.88,19.83,"burger","burgers",343,"n","ep","burger",0,"q"],
+ ["q_giant_chicken","Giant Chicken (Quick)",288.0,11.31,21.26,17.26,"burger","burgers",175,"n","ep","poulet burger",0,"q"],
+ ["q_quick_n_toast","Quick’N Toast (Quick)",268.86,13.29,15.5,16.89,"burger","burgers",289,"n","ep","quickntoast burger",0,"q"],
+ ["q_supreme_cheese","Suprême Cheese (Quick)",250.0,13.29,16.02,14.47,"burger","burgers",322,"n","ep","burger",0,"q"],
+ ["q_supreme_bacon","Suprême Bacon (Quick)",311.51,15.65,17.55,19.57,"burger","burgers",278,"n","ep","burger",0,"q"],
+ ["q_supreme_chicken_bacon","Suprême Chicken & Bacon (Quick)",260.19,10.32,23.22,13.63,"burger","burgers",314,"n","ep","poulet burger",0,"q"],
+ ["q_hamburger","Hamburger (Quick)",253.0,12.1,28.0,9.9,"burger","burgers",100,"n","ep","burger",0,"q"],
+ ["q_cheeseburger","Cheeseburger (Quick)",265.81,13.5,24.44,12.39,"burger","burgers",117,"n","ep","cheese burger",0,"q"],
+ ["q_double_cheeseburger","Double Cheeseburger (Quick)",271.01,15.92,17.34,15.15,"burger","burgers",169,"n","ep","cheese burger",0,"q"],
+ ["q_chicken_filet","Chicken Filet (Quick)",302.94,11.76,21.41,18.65,"burger","burgers",170,"n","ep","fillet poulet burger",0,"q"],
+ ["q_wrap_giant_chicken","Wrap Giant Chicken (Quick)",289.95,11.16,23.54,16.46,"wrap","wraps",189,"n","ep","poulet",0,"q"],
+ ["q_frites_m","Frites medium (Quick)",295.83,4.0,36.42,14.08,"portion","portions",120,"d","ep","moyenne frite",0,"q"],
+ ["q_frites_g","Frites maxi (Quick)",296.25,4.0,36.38,14.12,"portion","portions",160,"d","ep","grande frite",0,"q"],
+ ["q_chicken_dips","Chicken Dips (Quick)",222.22,14.72,16.94,10.0,"dip","dips",18,"n7","ep","nuggets poulet",0,"q"],
+ ["q_mayonnaise","Mayonnaise (Quick)",742.42,1.21,1.52,81.21,"pot","pots",33,"d","ep","mayo sauce",0,"q"],
+ ["q_ketchup","Ketchup (Quick)",115.0,2.0,26.5,0.5,"pot","pots",20,"d","ep","sauce",0,"q"],
+ ["q_andalouse","Sauce andalouse (Quick)",562.86,1.71,9.43,57.71,"pot","pots",35,"d","ep","",0,"q"],
+ ["q_samourai","Sauce samouraï (Quick)",691.18,1.47,3.24,74.71,"pot","pots",34,"d","ep","samurai",0,"q"],
+ ["o_tacos_m","Tacos M, 1 viande (O’Tacos)",267,8.5,23.4,15.1,"tacos","tacos",442,"d","ep","otacos french tacos",1,"o"],
+ ["o_tacos_l","Tacos L, 2 viandes (O’Tacos)",267,8.5,23.4,15.1,"tacos","tacos",454,"d","ep","otacos french tacos",1,"o"],
+ ["o_tacos_xl","Tacos XL, 3 viandes (O’Tacos)",267,8.5,23.4,15.1,"tacos","tacos",784,"d","ep","otacos french tacos",1,"o"],
 ];
 'use strict';
 /* =====================================================================
@@ -533,24 +587,31 @@ function noteRecherche(mots, nom, alias) {
 }
 
 /* Aliments et plats du quotidien (src/aliments.js, d'après la table Ciqual de l'Anses) : ils rejoignent la même table, marqués b.
-   Ils servent au journal ; les recettes et les courses n'utilisent que les aliments ci-dessus, qui gardent la priorité à nom égal. */
+   Ils servent au journal ; les recettes et les courses n'utilisent que les aliments ci-dessus, qui gardent la priorité à nom égal.
+   src : produit d'une enseigne (m McDonald's, q Quick, o O'Tacos), aux valeurs publiées pour une unité, ou estimées (est) quand l'enseigne
+   ne publie rien ; n0 : nombre de pièces proposé d'abord, pour ce qui se vend par boîte. */
 if (typeof BASE !== 'undefined') {
   const cle = n => motsCles(n, true).join(' '), quotidien = new Set(BASE.map(b => cle(b[1])));
   for (const id of Object.keys(F)) if (quotidien.has(cle(F[id].n))) F[id].dbl = 1;      // même aliment des deux côtés : le journal montre celui du quotidien
-  for (const b of BASE) {
-    const o = b[9], f = { id: b[0], n: b[1], r: b[10], k: b[2], p: b[3], g: b[4], l: b[5], u1: b[6], uN: b[7], ug: b[8], m: o.includes('c') ? 'c' : o.includes('f') ? 'f' : 'n', b: 1, al: b[11] || '' };
+  for (const [ord, b] of BASE.entries()) {
+    const o = b[9], f = { ord, id: b[0], n: b[1], r: b[10], k: b[2], p: b[3], g: b[4], l: b[5], u1: b[6], uN: b[7], ug: b[8], m: o.includes('c') ? 'c' : o.includes('f') ? 'f' : 'n', b: 1, al: b[11] || '' };
     if (o.includes('d')) f.half = 1; if (o.includes('s')) f.sg = 1; if (o.includes('l')) f.liq = 1; if (b[12]) f.est = 1;
+    if (b[13]) f.src = b[13]; const n0 = +(o.match(/\d+/) || [0])[0]; if (n0 > 1) f.n0 = n0;
     F[f.id] = f;
   }
 }
-/* Aliments correspondant à une recherche, du meilleur au moins bon. */
-function chercherAliments(q, max) {
+/* Aliments correspondant à une recherche, du meilleur au moins bon. À note égale : les aliments courants par ordre alphabétique, puis les produits
+   d'enseigne dans l'ordre de leur carte (petite, moyenne, grande). Quand tout vient d'une même enseigne, c'est l'ordre de sa carte qui est suivi. */
+const rangAliment = (a, b) => ((a.src || '') === (b.src || '') ? (a.src ? a.ord - b.ord : a.n.localeCompare(b.n, 'fr')) : (a.src || '') < (b.src || '') ? -1 : 1);
+function chercherAliments(q, max, sansEnseigne) {            // sansEnseigne : pour compléter un plat, où un produit de fast-food n'a pas sa place (ni dans les courses)
   const mots = motsCles(q); if (!mots.length) return [];
   const out = [];
-  for (const id of Object.keys(F)) { const f = F[id]; if (f.dbl) continue; const s = noteRecherche(mots, f.n, f.al); if (s > 0) out.push([s + (f.b ? 1.5 : 0), f]); }
-  out.sort((x, y) => y[0] - x[0] || x[1].n.localeCompare(y[1].n, 'fr'));
+  for (const id of Object.keys(F)) { const f = F[id]; if (f.dbl || (sansEnseigne && f.src)) continue; const s = noteRecherche(mots, f.n, f.al); if (s > 0) out.push([s + (f.b ? 1.5 : 0), f]); }
+  out.sort((x, y) => y[0] - x[0] || rangAliment(x[1], y[1]));
   const net = out.filter(x => x[0] >= 40);                    // dès qu'un libellé colle vraiment, les « à une faute près » ne s'affichent plus
-  return (net.length ? net : out).slice(0, max || 30).map(x => x[1]);
+  const r = (net.length ? net : out).map(x => x[1]);
+  if (r.length > 1 && r[0].src && r.every(f => f.src === r[0].src)) r.sort((a, b) => a.ord - b.ord);
+  return r.slice(0, max || 30);
 }
 
 /* =====================================================================
@@ -1844,7 +1905,7 @@ const fmtLong = iso => dateOf(iso).toLocaleDateString('fr-FR', { weekday: 'long'
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 const pl = (n, un, des) => n + ' ' + (n > 1 ? des : un);
 const VIEWS = {}, ACTIONS = {}, CHANGES = {}, INPUTS = {}, FORMS = {}, SHEETS = {};
-const VERSION = '31 décembre 2026 (c4fed12e)';
+const VERSION = '31 décembre 2026 (47db517a)';
 
 /* ---------- État ---------- */
 const S = { profile: null, plan: null, program: null, body: null, foods: null, coach: null, rang: null, days: {}, workouts: {} };
@@ -2972,30 +3033,36 @@ ACTIONS.ajout = el => openSheet('ajout', { d: el.dataset.d, s: el.dataset.s, eta
 const IDEES_PLAT = ['Gouda', 'Emmental', 'Fromage râpé', 'Mayonnaise', 'Ketchup', 'Beurre', 'Avocat', 'Jambon blanc', 'Œuf au plat', 'Huile d’olive'];
 const IDEES = ['Œuf dur', 'Pain blanc', 'Banane', 'Yaourt nature', 'Pâtes cuites', 'Riz blanc cuit', 'Blanc de poulet cuit', 'Frites', 'Pizza', 'Sandwich garni', 'Hamburger', 'Cola'];
 const kcalProt = (k, p) => nf(Math.round(k)) + ' kcal, ' + nf(Math.round(p)) + ' g de protéines';
-const ligneAliment = f => ['f:' + f.id, f.n, (f.u1 ? qtyText(f.id, f.ug) : 'la pièce (' + grText(f.ug) + ')') + ' : ' + kcalProt(f.k * f.ug / 100, f.p * f.ug / 100) + (f.est ? ', estimation' : '')];
+/* Produits d'enseigne : d'où viennent les chiffres, en une phrase sous la liste, et plus en détail au moment de choisir la quantité. */
+const SRC_LISTE = { m: 'McDonald’s : valeurs publiées par l’enseigne en Belgique.', q: 'Quick : valeurs publiées par l’enseigne en Belgique.', o: 'O’Tacos : estimations, l’enseigne ne publie pas les valeurs de ses tacos.' };
+const SRC_FICHE = { m: 'Valeurs publiées par McDonald’s Belgique, relevées fin 2026.', q: 'Valeurs publiées par Quick Belgique, relevées fin 2026.',
+  o: 'Estimation : O’Tacos ne publie pas les valeurs de ses tacos. Chiffres tirés de l’analyse de l’association CLCV (2023), pour un tacos avec frites et sauce fromagère. Les viandes et les sauces choisies changent le total.' };
+const ligneAliment = f => { const q = f.ug * (f.n0 || 1); return ['f:' + f.id, f.n, (f.u1 ? qtyText(f.id, q) : 'la pièce (' + grText(f.ug) + ')') + ' : ' + kcalProt(f.k * q / 100, f.p * q / 100) + (f.est ? ', estimation' : '')]; };
 function resultats(q) {
   const mots = motsCles(q), k = mots.length > 0, out = [], plat1 = !!(SHEET && SHEET.dest);          // plat1 : on complète un plat, on ne note pas un repas
   const tri = (liste, nom, max) => (k ? liste.map(x => [noteRecherche(mots, nom(x)), x]).filter(x => x[0] > 0).sort((a, b) => b[0] - a[0]).map(x => x[1]) : liste).slice(0, max);
   const mes = tri((S.foods && S.foods.list) || [], f => f.n, k ? 12 : 6);
   if (mes.length) out.push(['Mes aliments', mes.map(f => ['c:' + f.id, f.n, (f.u ? f.u + ' : ' : '') + kcalProt(f.k, f.p)])]);
-  let quotidien = false;
+  let quotidien = false, vus = [];
   const creer = '<p style="margin-top:14px"><button class="link" data-a="aliment" data-nom="' + esc(q.trim().slice(0, 80)) + '">' + (k ? 'Créer « ' + esc(q.trim().slice(0, 40)) + ' » dans mes aliments' : 'Créer un aliment à moi') + '</button></p>';
   if (k) {
-    const pl = plat1 ? [] : tri(MEALS, m => m.n, 5), fo = chercherAliments(q, pl.length ? 14 : 30);
-    if (fo.length) { out.push(['Aliments et plats', fo.map(ligneAliment)]); quotidien = fo.some(f => f.b); }
+    const pl = plat1 ? [] : tri(MEALS, m => m.n, 5), fo = chercherAliments(q, pl.length ? 14 : 30, plat1);
+    if (fo.length) { out.push(['Aliments et plats', fo.map(ligneAliment)]); quotidien = fo.some(f => f.b); vus = fo; }
     if (pl.length) out.push(['Plats du carnet', pl.map(m => { const t = macrosRepas(m.id); return ['m:' + m.id, m.n, kcalProt(t.k, t.p)]; })]);
   } else {
     const idees = (plat1 ? IDEES_PLAT : IDEES).map(n => Object.values(F).find(f => f.b && f.n === n)).filter(Boolean);
-    if (idees.length) { out.push(['Quelques idées', idees.map(ligneAliment)]); quotidien = true; }
+    if (idees.length) { out.push(['Quelques idées', idees.map(ligneAliment)]); quotidien = true; vus = idees; }
   }
   if (plat1 && !out.length) return '<p class="empty">Rien ne correspond. Essaie un mot plus simple. Un aliment absent de la liste se crée dans « Mes aliments », depuis le journal.</p>';
   if (!out.length) return '<p class="empty">Rien ne correspond. Essaie un mot plus simple, ou note les calories toi-même' + (aiOk() ? ', ou fais estimer ton repas' : '') + '.</p>' + creer;
   return out.map(g => '<h3 style="margin-top:14px">' + g[0] + '</h3>' + g[1].map(r => '<button class="opt" data-a="ajout-sel" data-k="' + esc(r[0]) + '"><span class="row-m"><span class="row-t">' + esc(r[1]) + '</span><span class="sub num">' + esc(r[2]) + '</span></span>' + ic('plus') + '</button>').join('')).join('')
-    + (plat1 ? '' : creer) + (quotidien ? '<p class="hint" style="margin-top:12px">' + (k ? '' : 'Tape quelques lettres : la liste compte ' + nf(Object.values(F).filter(f => !f.dbl).length) + ' aliments et plats. ') + 'Valeurs pour 100 g : table Ciqual 2025 de l’Anses. Les portions sont des repères : indique les grammes si tu connais le poids.</p>' : '');
+    + (plat1 ? '' : creer) + (quotidien ? '<p class="hint" style="margin-top:12px">' + [k ? '' : 'Tape quelques lettres : la liste compte ' + nf(Object.values(F).filter(f => !f.dbl && !(plat1 && f.src)).length) + ' aliments et plats' + (plat1 ? '.' : ', dont les classiques de McDonald’s, Quick et O’Tacos.'),
+      vus.some(f => f.b && !f.src) ? 'Valeurs pour 100 g : table Ciqual 2025 de l’Anses. Les portions sont des repères : indique les grammes si tu connais le poids.' : '']
+      .concat(['m', 'q', 'o'].filter(e => vus.some(f => f.src === e)).map(e => SRC_LISTE[e])).filter(Boolean).join(' ') + '</p>' : '');
 }
 function selection(k) {
   const t = k.slice(0, 1), id = k.slice(2);
-  if (t === 'f') { const f = F[id]; return { type: 'f', id, n: f.n, pas: f.m === 'f' ? 0.25 : f.half ? 0.5 : 1 }; }
+  if (t === 'f') { const f = F[id]; return { type: 'f', id, n: f.n, pas: f.m === 'f' ? 0.25 : f.half ? 0.5 : 1, n0: f.n0 || 1 }; }
   if (t === 'm') { const m = MEAL[id], x = macrosRepas(id); return { type: 'x', n: m.n, k: x.k, p: x.p, g: x.g, l: x.l, mid: id, w: m.ing.filter(i => i[0] === 'whey').reduce((a, i) => a + i[1] / 30, 0) }; }
   const c = ((S.foods && S.foods.list) || []).find(f => f.id === id); return c ? { type: 'x', n: c.n, k: c.k, p: c.p, g: c.g, l: c.l, cid: c.id, u: c.u || '' } : null;
 }
@@ -3007,7 +3074,8 @@ SHEETS.ajout = s => {
     if (c.type === 'f') {
       const f = F[c.id], q = s.g != null ? s.g : s.n * f.ug; t = { k: f.k * q / 100, p: f.p * q / 100, g: f.g * q / 100, l: f.l * q / 100 };
       corps = '<div class="kv"><span>Quantité</span><span class="step"><button class="ibtn" data-a="ajout-n" data-n="-1" aria-label="Moins">' + ic('minus') + '</button><b class="num" id="ajout-qte" style="min-width:150px">' + esc(s.g != null ? (f.liq ? clText(q) : grText(q)) : qtyText(c.id, q)) + '</b><button class="ibtn" data-a="ajout-n" data-n="1" aria-label="Plus">' + ic('plus') + '</button></span></div>'
-        + fld('ajout-g', f.liq ? 'Ou une quantité précise (ml)' : 'Ou une quantité précise (g)', s.g != null ? fv(s.g) : '', { mode: 'decimal', i: 'ajout-g' });
+        + fld('ajout-g', f.liq ? 'Ou une quantité précise (ml)' : 'Ou une quantité précise (g)', s.g != null ? fv(s.g) : '', { mode: 'decimal', i: 'ajout-g' })
+        + (f.src ? '<p class="hint" id="ajout-src">' + SRC_FICHE[f.src] + '</p>' : '');
     } else {
       const x = s.n; t = { k: c.k * x, p: c.p * x, g: c.g * x, l: c.l * x };
       corps = '<div class="f"><span class="flabel">Portion' + (c.u ? ' <small class="sub">1 = ' + esc(c.u) + '</small>' : '') + '</span><div class="chips">' + [0.5, 0.75, 1, 1.25, 1.5, 2].map(v => '<button class="chip" data-a="ajout-x" data-x="' + v + '" aria-pressed="' + (x === v) + '">' + fracText(v, 0.02).t + '</button>').join('') + '</div></div>';
@@ -3045,11 +3113,11 @@ SHEETS.ajout = s => {
   rapide += '<button class="btn line" data-a="ajout-etape" data-e="libre">' + ic('pencil') + 'Noter les calories</button></div>';
   if (aiImg()) rapide += '<p class="hint" style="margin-top:8px">En photo : ton plat, ou l’étiquette de l’emballage.</p>';
   if (AUTONOME && !aiOk()) rapide += '<p class="hint" style="margin-top:8px">Pour estimer un repas d’après une photo du plat ou de l’étiquette, <button class="link" data-a="reglages" style="padding:0">ajoute ta clé API dans les réglages</button>.</p>';
-  return { t: titre, h: rapide + '<div class="f" style="margin-top:16px"><label for="ajout-q">Ou cherche un aliment, un plat</label><input class="in" id="ajout-q" data-i="ajout-q" value="' + esc(s.q) + '" placeholder="œuf, pain, frites, pizza" autocomplete="off" autocapitalize="off" enterkeyhint="search"></div><div id="ajout-res">' + resultats(s.q) + '</div>' };
+  return { t: titre, h: rapide + '<div class="f" style="margin-top:16px"><label for="ajout-q">Ou cherche un aliment, un plat</label><input class="in" id="ajout-q" data-i="ajout-q" value="' + esc(s.q) + '" placeholder="œuf, pain, pizza, big mac" autocomplete="off" autocapitalize="off" enterkeyhint="search"></div><div id="ajout-res">' + resultats(s.q) + '</div>' };
 };
 INPUTS['ajout-q'] = el => { SHEET.q = el.value; $('#ajout-res').innerHTML = resultats(el.value); };
 INPUTS['ajout-desc'] = el => { SHEET.desc = el.value; };
-ACTIONS['ajout-sel'] = el => { const c = selection(el.dataset.k); if (!c) return; SHEET.sel = c; SHEET.n = 1; SHEET.g = null; SHEET.etape = 'portion'; renderSheet(); };
+ACTIONS['ajout-sel'] = el => { const c = selection(el.dataset.k); if (!c) return; SHEET.sel = c; SHEET.n = c.n0 || 1; SHEET.g = null; SHEET.etape = 'portion'; renderSheet(); };
 ACTIONS['ajout-retour'] = () => { if (SHEET.ctl) { try { SHEET.ctl.abort(); } catch (e) { /* rien */ } } if (SHEET.url) { try { URL.revokeObjectURL(SHEET.url); } catch (e) { /* rien */ } } Object.assign(SHEET, { etape: 'liste', msg: '', busy: false, img: null, url: null, res: null }); renderSheet(); };
 ACTIONS['ajout-est-retour'] = () => { SHEET.etape = 'ia'; SHEET.msg = ''; renderSheet(); };
 ACTIONS['ajout-etape'] = el => { SHEET.etape = el.dataset.e; SHEET.val = null; SHEET.msg = ''; renderSheet(); };

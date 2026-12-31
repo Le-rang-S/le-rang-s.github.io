@@ -6,7 +6,7 @@ Elle s'installe sur un téléphone Android depuis Chrome et fonctionne sans rés
 - Calories et protéines du jour, avec ce qu'il reste à manger après un écart
 - Menus de la semaine en mesures ménagères, liste de courses ; un ingrédient se retire d'un repas en le décochant, un autre s'y ajoute (une tranche de gouda, une cuillère de mayonnaise), pour un jour ou pour de bon, et les valeurs se recalculent
 - Horaires des repas : heure habituelle et heure à ne pas dépasser pour chaque repas, délai avant le suivant, dîner conseillé deux heures et demie avant le coucher ; après un repas pris tard, la suite de la journée se décale sans pousser le dîner trop loin ; un repas en retard reste notable, rien n'est bloqué
-- Journal alimentaire : repas prévus, recherche parmi près de 400 aliments et plats courants en portions simples, tes propres aliments créés une fois pour toutes (« Mes aliments »), calories saisies à la main, estimation d'après une photo
+- Journal alimentaire : repas prévus, recherche parmi plus de 400 aliments et plats courants en portions simples, dont les classiques de McDonald's, Quick et O'Tacos, tes propres aliments créés une fois pour toutes (« Mes aliments »), calories saisies à la main, estimation d'après une photo
 - Séances Push et Pull : charges, séries, répétitions, historique, et une photo personnelle par exercice ; les deux séances se lancent depuis deux grandes cases, et une séance enregistrée se termine par une scène « Terminée ! » avec ses chiffres en tuiles
 - Petits effets : un éclat d'impact quand on valide un repas, une série, le cardio ou un verre d'eau (aucun avec « réduire les animations ») ; jauges cernées d'encre ; verres qui montrent leur eau
 - Repos entre deux séries : décompte, puis notification « Repos terminé » avec la série suivante (ou vibration si les notifications ne sont pas autorisées)
@@ -80,6 +80,13 @@ Le code vit dans `source/src/` : `core.js` (aliments des recettes, menus, calcul
 `source/src/aliments.js` est produit par un script, à ne pas modifier à la main. La liste se règle dans `source/tools/aliments/liste.txt` : une ligne par aliment, avec son nom, sa mesure ménagère, le poids de cette mesure et l'aliment correspondant dans la table Ciqual. Les titres de catégorie (`## Fromages`) fixent aussi le rayon où l'aliment se range dans la liste de courses, quand il est ajouté pour de bon à un plat.
 
 Les valeurs pour 100 g viennent de la table de composition nutritionnelle des aliments Ciqual 2025 de l'Anses (https://ciqual.anses.fr/). Les portions sont des repères ménagers estimés. Neuf lignes, absentes de la table (fricadelle, sauce andalouse…), sont des estimations et sont signalées comme telles dans l'appli.
+
+La section `## Fast-food` réunit les produits d'enseigne, avec une source à part :
+
+- McDonald's et Quick : valeurs publiées par l'enseigne pour la Belgique, sur la fiche de chaque produit (mcdonalds.be, quick.be), relevées fin 2026. Elles sont données pour un produit entier (pour une boîte, ramenée à la pièce, dans le cas des nuggets et des dips) et se retrouvent telles quelles dans l'appli. Les recettes changent : à relever de nouveau de temps en temps.
+- O'Tacos : l'enseigne ne publie pas les valeurs de ses tacos. Les trois lignes sont des estimations, signalées comme telles dans l'appli, d'après le dossier de presse de l'association CLCV sur les french tacos, du 25 mai 2023 (analyse en laboratoire d'un tacos avec frites et sauce fromagère, poids relevés pour chaque taille). Les viandes et les sauces choisies changent le total.
+
+Une ligne de cette section s'écrit `enseigne:identifiant:kcal/protéines/glucides/lipides`, pour une unité. L'identifiant ne doit plus changer une fois en ligne. Les noms de produits sont ceux des enseignes, cités pour désigner ce qui a été mangé ; l'appli n'a aucun lien avec elles.
 
 Pour régénérer la liste, télécharge la table au format CSV sur le site Ciqual, puis :
 
