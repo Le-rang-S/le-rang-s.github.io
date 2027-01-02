@@ -48,10 +48,18 @@ button,input,select,textarea{font:inherit;color:inherit}
 #kanji{position:absolute;right:150px;top:-12px;font:400 82px/1 var(--kanji);color:#fff;opacity:.13;z-index:-1;pointer-events:none;white-space:nowrap}
 .bar.nu #kanji{right:18px}
 @media (max-width:380px){.bar:not(.nu) #kanji{right:122px}}
-.rkb{appearance:none;position:relative;border:2px solid #fff;background:var(--rc);color:var(--rt,#fff);height:40px;padding:0 11px 0 10px;display:flex;align-items:center;gap:6px;transform:skewX(var(--slant));cursor:pointer;flex:none;border-radius:2px}
-.rkb::after{content:"";position:absolute;inset:-7px}
-.rkb small{font-size:12px;font-weight:700}
-.rkb b{font-size:24px;font-weight:900;font-stretch:112%;line-height:1}
+/* Le rang, en haut de tous les écrans : la jauge d'XP en petit, de la lettre du rang à celle du suivant, avec son étincelle. Sur la barre sombre,
+   ses cases se cernent de blanc. */
+.rkb{appearance:none;position:relative;border:0;background:none;padding:0;margin:0 2px 0 0;height:42px;display:flex;align-items:center;cursor:pointer;flex:none;border-radius:2px;--line:#fff;--paper:#fff;--ink:#0e1024}
+.rkb::after{content:"";position:absolute;inset:-6px -4px}
+.rkb .xpj{margin:0;width:118px}
+.rkb .xpj-b{height:17px;border-width:2px}
+.rkb .xpj-r{width:26px;height:29px;font-size:16px;border-width:2px}
+.rkb .xpj-r.suiv{box-shadow:inset 0 -5px 0 var(--rc)}
+.rkb .xpj-r .ic{width:14px;height:14px}
+.rkb .xpj-e{width:24px;height:24px;margin:-12px 0 0 -12px;background:#0e1024}
+.rkb .xpj-e::after{inset:3.5px}
+@media (max-width:380px){.rkb .xpj{width:100px}.rkb .xpj-r{width:24px}}
 .bar .ibtn{color:#fff}
 #banner{background:var(--yellow);color:var(--on);border-bottom:2.5px solid var(--line);padding:8px 16px;font-size:13px;line-height:1.35;font-weight:600;flex:none}
 #scroll{flex:1;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column}
@@ -153,15 +161,20 @@ button.row{cursor:pointer;appearance:none;border-radius:0}
 
 /* ---------- Accueil : la case du jour ---------- */
 .today{margin:16px 3px 0;border:3px solid var(--line);box-shadow:5px 5px 0 var(--drop);background:var(--paper)}
-.today-a{position:relative;overflow:hidden;isolation:isolate;background:var(--blue);padding:12px 12px 14px}
+.today-a{position:relative;overflow:hidden;isolation:isolate;background:var(--blue);padding:12px 12px 44px}
 .today-a::before{content:"";position:absolute;inset:0;z-index:-3;background:linear-gradient(112deg,transparent 0 60%,var(--on) 60% 61.3%,var(--orange) 61.3%)}
-.today-a::after{content:"";position:absolute;inset:0;z-index:-2;background:radial-gradient(circle,rgb(255 255 255/.55) 1.5px,transparent 1.8px) 0 0/9px 9px;-webkit-mask-image:linear-gradient(112deg,#000 0,transparent 44%);mask-image:linear-gradient(112deg,#000 0,transparent 44%)}
+/* Au bas de la partie bleue, la mer de nuages jaunes, comme dans la case du rang. Elle s'arrête au trait qui sépare les deux moitiés : aucun nuage ne passe
+   dans la moitié de l'avatar. */
+.today-a .ciel{z-index:-1;-webkit-mask-image:linear-gradient(112deg,#000 0 59.6%,transparent 59.6%);mask-image:linear-gradient(112deg,#000 0 59.6%,transparent 59.6%)}
+.today-a .ciel .nu{--nd:#0e1024}
+.today-a .ciel .nu:nth-child(1){width:74px;left:-14px;bottom:-6px}
+.today-a .ciel .nu:nth-child(2){width:172px;left:50px;bottom:-27px}
 .today-fx{position:absolute;inset:0;z-index:-1;background:repeating-conic-gradient(from 6deg at 88% 46%,transparent 0 5.2deg,rgb(255 255 255/.36) 5.2deg 6.6deg);-webkit-mask-image:radial-gradient(circle at 88% 46%,transparent 0 30px,#000 130px);mask-image:radial-gradient(circle at 88% 46%,transparent 0 30px,#000 130px)}
 .today-h{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .today-n{margin:10px 0 0}
 /* Avatar du rang : le personnage détouré, debout dans la partie orange, au point d'où partent les rayons. Ni cadre ni fond : il fait
    partie de la case. Placé avant le reste dans la page, il passe sous les plaques et la barre, qui lui laisse la place. */
-.today-a .ava{position:absolute;right:-6px;bottom:5px;height:calc(100% - 56px);aspect-ratio:2/3;margin:0;padding:0;appearance:none;border:0;border-radius:0;background:none;cursor:pointer}
+.today-a .ava{position:absolute;right:-6px;bottom:5px;height:calc(100% - 86px);aspect-ratio:2/3;margin:0;padding:0;appearance:none;border:0;border-radius:0;background:none;cursor:pointer}
 .ava img{display:block;width:100%;height:100%;object-fit:contain}
 .today-a.av .meter.thick{margin-right:108px}
 /* Avec un avatar, sa moitié de la case devient la scène de son rang : une teinte profonde de la couleur du rang (--rz), des rayons à cette
@@ -423,8 +436,6 @@ button.row{cursor:pointer;appearance:none;border-radius:0}
 .r-E{--rc:#8d98b8}.r-D{--rc:var(--orange)}.r-C{--rc:#00b894}.r-B{--rc:var(--blue)}.r-A{--rc:#dc1432;--rt:var(--yellow)}.r-S{--rc:var(--yellow)}
 /* La scène d'un rang, derrière un avatar : E acier, D orange brûlé, C vert profond, B bleu nuit, A rouge sombre, S la nuit et des rayons d'or. */
 .r-E{--rz:#343b5a;--rr:rgb(150 161 196/.5)}.r-D{--rz:#9c3600;--rr:rgb(255 122 46/.8)}.r-C{--rz:#00604e;--rr:rgb(0 204 164/.7)}.r-B{--rz:#0d2a82;--rr:rgb(70 136 255/.8)}.r-A{--rz:#7d0a1d;--rr:rgb(236 44 74/.8)}.r-S{--rz:#10142c;--rr:rgb(255 211 26/.7)}
-.rkb.r-D,.rkb.r-C,.rkb.r-S{color:#0e1024}
-.rkb.r-A small{color:#fff}
 /* Rang S : le même emblème que l'icône de l'appli, étoile jaune, S à l'encre et ombre franche */
 .stamp.r-S:not(.av){filter:drop-shadow(4px 4px 0 var(--line))}
 .stamp.r-S b{color:#0e1024;-webkit-text-stroke:0;text-shadow:none;transform:rotate(8deg);font-size:50px;padding-right:2px}
@@ -436,10 +447,6 @@ button.row{cursor:pointer;appearance:none;border-radius:0}
 .rank-m{flex:1;min-width:0;display:grid;gap:6px}
 .rank-m .row-t{font-size:18px;font-weight:900;font-style:italic}
 /* XP : jauge du rang, missions du jour et de la semaine. La jauge va de la lettre du rang à celle du suivant, à la couleur de ce dernier. */
-.rkb{padding-bottom:4px}
-.rkb-x{position:absolute;left:4px;right:4px;bottom:3px;height:4px;background:rgb(14 16 36/.32);overflow:hidden}
-.rkb-x::after{content:"";display:block;height:100%;width:calc(var(--v,0)*1%);background:currentColor;transition:width .7s cubic-bezier(.2,.7,.2,1)}
-.rkb.r-A .rkb-x::after{background:#fff}
 .xp-l{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 8px}
 .xp-l .row-t{white-space:nowrap}
 .xp-n{font-size:13.5px;font-weight:600;color:var(--ink2);white-space:nowrap}
@@ -490,7 +497,7 @@ button.mis{cursor:pointer}
 .sem7 .avenir b,.sem7 .vide b{color:var(--ink2);font-weight:600}
 .xp-pop{position:fixed;z-index:70;pointer-events:none;transform:translate(-50%,0) skewX(var(--slant));background:var(--yellow);color:#0e1024;border:2.5px solid #0e1024;box-shadow:3px 3px 0 #0e1024;font-size:16px;font-weight:900;font-style:italic;line-height:1.2;padding:3px 11px 4px;white-space:nowrap;animation:xppop 1.6s cubic-bezier(.2,.7,.2,1) forwards}
 @keyframes xppop{0%{opacity:0;transform:translate(-50%,12px) skewX(var(--slant)) scale(.6)}16%{opacity:1;transform:translate(-50%,0) skewX(var(--slant)) scale(1.12)}28%{transform:translate(-50%,0) skewX(var(--slant)) scale(1)}78%{opacity:1;transform:translate(-50%,0) skewX(var(--slant)) scale(1)}100%{opacity:0;transform:translate(-50%,-10px) skewX(var(--slant)) scale(1)}}
-@media (prefers-reduced-motion:reduce){.xp-pop{animation:none}.xpj-b>i,.rkb-x::after{transition:none}}
+@media (prefers-reduced-motion:reduce){.xp-pop{animation:none}.xpj-b>i{transition:none}}
 .ava-rangs{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:16px 4px 0}
 .ava-rangs span{display:block;aspect-ratio:2/3;border:2px solid var(--hair);border-radius:2px;background:var(--wash);overflow:hidden}
 .ava-rangs img{display:block;width:100%;height:100%;object-fit:cover;filter:grayscale(1);opacity:.4}
