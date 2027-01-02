@@ -178,6 +178,8 @@ function majRang() {
   clearTimeout(rangT);
   rangT = setTimeout(() => {
     if (!S.profile || !canWrite() || (Sync.mode === 'cloud' && !Sync.synced)) return;
+    const jr = S.days && S.days[TODAY], cp = TG && jr && totalJour(jr).n > 0 ? cibleJour(TG, typeOf(TODAY)).p : null;
+    if (cp && jr.pc !== cp) mutate('days/' + TODAY, day => { day.pc = cp; }, { quiet: true });      // la cible de protéines du jour reste notée avec lui : les XP d'un jour passé ne bougent plus
     const w = rangEtat(S, TODAY).w, e0 = (S.rang && S.rang.e) || null, e = TG ? registreEau(serieEau(S.days, TODAY, cibleEau, e0, tousLesJours()), e0) : e0;
     if (JSON.stringify(w) !== JSON.stringify((S.rang && S.rang.w) || {}) || JSON.stringify(e) !== JSON.stringify(e0)) mutate('rang', r => { r.v = 1; r.w = w; if (e) r.e = e; }, { quiet: true });
   }, 1200);
@@ -361,7 +363,7 @@ function chrome(on) {
   $('#subtitle').textContent = UI.tab === 'accueil' ? cap(fmtLong(TODAY)) : '';
   kj.textContent = KANJI[UI.tab] || '';
   rb.hidden = !RANG;
-  if (RANG) { rb.className = 'rkb r-' + RANG.lettre; rb.innerHTML = '<small>Rang</small><b>' + RANG.lettre + '</b>'; rb.setAttribute('aria-label', 'Rang ' + RANG.lettre + ', ' + nf(RANG.total) + ' points. Voir le détail'); }
+  if (RANG) { rb.className = 'rkb r-' + RANG.lettre; rb.innerHTML = '<small>Rang</small><b>' + RANG.lettre + '</b><i class="rkb-x" style="--v:' + RANG.pct.toFixed(1) + '"></i>'; rb.setAttribute('aria-label', xpLabel(RANG) + '. Voir le détail'); }
   for (const b of $$('#tabs button')) { if (b.dataset.tab === UI.tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }
 }
 /* Passage de rang : un message et le tampon qui claque, sans rien ouvrir sous le doigt. */
@@ -407,7 +409,7 @@ function render() {
     return;
   }
   TG = computeTargets(S.profile, S.body, TODAY);
-  RANG = TG ? rangEtat(S, TODAY) : null; suiviRang();
+  RANG = TG ? rangEtat(S, TODAY) : null; suiviRang(); suiviXp();
   SERIES = RANG ? { eau: serieEau(S.days, TODAY, cibleEau, (S.rang || {}).e, tousLesJours()), sport: serieSport(RANG.w, TODAY) } : null; suiviSeries();
   chrome(true);
   const y = sc.scrollTop;
@@ -808,11 +810,60 @@ ACTIONS['aj-ok'] = () => {
 ACTIONS['aj-raz'] = () => { if (mutate('days/' + TODAY, day => { delete day.aj; })) toast('Portions prévues rétablies'); };
 
 /* Rang de régularité */
-function ligneRang(label, val, sur, txt, color) {
-  return '<div class="mrow"><div class="mrow-h"><span><i class="sw" style="background:' + color + '"></i>' + label + '</span><span class="num">' + txt + '</span></div><span class="meter" style="--c:' + color + ';--v:' + (sur ? clamp(val / sur * 100, 0, 100) : 0).toFixed(1) + '" role="img" aria-label="' + label + ' : ' + txt.replace(/<[^>]+>/g, '') + '"><i></i></span></div>';
+/* ---------- XP : la jauge du rang, et les missions du jour et de la semaine ---------- */
+/* La jauge va du rang actuel au suivant : pleine, elle fait passer de rang. Au rang S, elle reste pleine. */
+function xpJauge(r) {
+  const s = r.suivant ? r.suivant.lettre : 'S';
+  return '<span class="xpj" aria-hidden="true"><b class="xpj-r r-' + r.lettre + '">' + r.lettre + '</b><span class="xpj-b r-' + s + '" style="--v:' + r.pct.toFixed(1) + '"><i></i></span><b class="xpj-r suiv r-' + s + '">' + (r.suivant ? s : ic('star', 's')) + '</b></span>';
 }
-function semaineRangHtml(s) {
-  return ligneRang('Jours notés', s.j, 7, '<b>' + s.j + '</b> sur 7', 'var(--s1)') + ligneRang('Séances', s.s, s.n, '<b>' + s.s + '</b> sur ' + s.n, 'var(--s2)') + ligneRang('Pesée de la semaine', s.p, 1, s.p ? '<b>faite</b>' : 'à faire', 'var(--s3)');
+const xpTexte = r => '<b>' + nf(r.total) + '</b>' + (r.suivant ? ' / ' + nf(r.suivant.seuil) : '') + ' XP';
+const xpSuite = r => (r.suivant ? 'Encore ' + nf(r.suivant.manque) + ' XP avant le rang ' + r.suivant.lettre + ' et ' + GAIN[r.suivant.lettre][0] : 'Le plus haut rang. Tu peux être fier de ta régularité.');
+const xpLabel = r => 'Rang ' + r.lettre + ', ' + nf(r.total) + ' XP' + (r.suivant ? ' sur ' + nf(r.suivant.seuil) + ' pour passer au rang ' + r.suivant.lettre : '');
+/* Une mission : une case, ce qu'il faut faire, où on en est, et les XP qu'elle rapporte. Celles qui mènent quelque part se touchent. */
+function mission(fait, titre, detail, xp, o) {
+  o = o || {}; const tag = o.a ? 'button' : 'div', vers = o.a ? ' data-a="' + o.a + '"' + (o.tab ? ' data-tab="' + o.tab + '"' : '') + (o.sub ? ' data-sub="' + o.sub + '"' : '') : '';
+  return '<' + tag + ' class="mis' + (fait ? ' fait' : o.part ? ' part' : '') + '"' + vers + ' aria-label="' + titre + ' : ' + detail + ', ' + xp + (fait ? ', fait' : ', à faire') + '"><i class="mis-c" aria-hidden="true">' + (fait ? ic('check', 's') : '') + '</i>'
+    + '<span class="mis-m"><span class="mis-t">' + titre + '</span><span class="sub num">' + detail + '</span></span><b class="mis-x num">' + xp + '</b></' + tag + '>';
+}
+/* Les sept jours de la semaine : ce que chacun a rapporté, sur 10 XP. */
+function semainier(s) {
+  return '<div class="sem7" role="img" aria-label="XP gagnés chaque jour de la semaine : ' + s.jours.filter(x => x.xp != null).map(x => JOURS_L[jourKey(x.d)] + ' ' + x.xp).join(', ') + '">'
+    + s.jours.map(x => { const v = x.xp || 0; return '<span class="' + (x.xp == null ? 'avenir' : v >= XP_JOUR ? 'plein' : v ? 'part' : 'vide') + (x.d === TODAY ? ' auj' : '') + '"><small>' + JOURS_L[jourKey(x.d)][0] + '</small><i style="--v:' + Math.round(v / XP_JOUR * 100) + '"></i><b class="num">' + (x.xp == null ? '' : v) + '</b></span>'; }).join('') + '</div>';
+}
+function missionsHtml(r) {
+  const j = r.jour, s = r.semaine, parSeance = Math.round(XP.seances / s.n), gagne = Math.round(XP.seances * Math.min(s.s, s.n) / s.n), encours = s.s > 0 && s.s < s.n;
+  return '<div class="mis-g"><h3 class="mis-h">Aujourd’hui<small class="num"><b>' + j.xp + '</b> XP sur ' + j.max + '</small></h3>'
+    + mission(j.repasOk, 'Noter au moins 2 repas', j.repas ? pl(j.repas, 'repas noté', 'repas notés') : 'aucun pour l’instant', '+' + XP.repas + ' XP', { a: 'go', tab: 'repas', sub: 'journal' })
+    + (j.actif ? mission(j.eauOk, 'Boire ' + litres(j.eauCible) + ' L d’eau', litres(j.eau) + ' L sur ' + litres(j.eauCible) + ' L', '+' + XP.eau + ' XP')
+      + mission(j.protOk, 'Atteindre ' + nf(j.protSeuil) + ' g de protéines', nf(Math.round(j.prot)) + ' g' + (j.protOk ? '' : ' pour l’instant'), '+' + XP.prot + ' XP', { a: 'go', tab: 'repas', sub: 'journal' }) : '') + '</div>'
+    + '<div class="mis-g"><h3 class="mis-h">Cette semaine<small class="num"><b>' + s.pts + '</b> XP sur ' + s.max + '</small></h3>' + semainier(s)
+    + mission(s.s >= s.n, s.n > 1 ? 'Faire tes ' + s.n + ' séances' : 'Faire ta séance', s.s + ' sur ' + s.n + (s.n > 1 ? ', ' + parSeance + ' XP par séance' : ''), encours ? gagne + ' / ' + XP.seances + ' XP' : '+' + XP.seances + ' XP', { a: 'go', tab: 'sport', part: encours })
+    + mission(!!s.p, 'Te peser une fois', s.p ? 'fait' : 'un bilan compte aussi', '+' + XP.pesee + ' XP', s.p ? {} : { a: 'mesure' }) + '</div>';
+}
+/* Le barème, en clair. */
+function reglesXp(n) {
+  const kv = (t, x) => '<div class="kv"><span>' + t + '</span><b class="num">' + x + ' XP</b></div>';
+  return '<p style="margin-top:6px;max-width:62ch">Chaque objectif atteint remplit la jauge. Quand elle est pleine, tu passes au rang suivant.</p>'
+    + '<h4 class="xp-h">Chaque jour</h4><div class="rows">' + kv('Au moins 2 repas notés', XP.repas) + kv('Ta cible d’eau atteinte', XP.eau) + kv('Tes protéines à 85 % de la cible, ou plus', XP.prot) + '</div>'
+    + '<h4 class="xp-h">Chaque semaine</h4><div class="rows">' + kv(n > 1 ? 'Chaque séance prévue (' + n + ' par semaine)' : 'Ta séance de la semaine', Math.round(XP.seances / n)) + kv('Une pesée ou un bilan', XP.pesee) + '</div>'
+    + '<p class="hint num" style="margin-top:10px">Soit ' + XP_JOUR + ' XP par jour au plus, et ' + XP_SEMAINE + ' XP pour une semaine complète. Les XP s’additionnent d’une semaine à l’autre.</p>'
+    + '<p style="margin-top:10px;max-width:62ch">Le rang récompense la régularité, jamais la vitesse. Un écart noté compte autant qu’un repas du plan, et noter quelque chose en plus ne fait jamais perdre d’XP. Manger moins ou perdre plus vite ne rapporte rien : c’est voulu.</p>';
+}
+/* Un gain d'XP s'annonce près de l'écusson du rang. Rien au chargement ni après un import : seulement ce qui vient d'être gagné. */
+let XP_VU = null;
+function xpPop(n) {
+  try {
+    const rb = $('#rangbtn'); if (!rb || rb.hidden) return;
+    const r = rb.getBoundingClientRect(); if (!r.width) return;
+    const e = document.createElement('b'); e.className = 'xp-pop num'; e.textContent = '+' + n + ' XP'; e.setAttribute('role', 'status');
+    e.style.left = (r.left + r.width / 2) + 'px'; e.style.top = (r.bottom + 8) + 'px';
+    document.body.appendChild(e); eclat(rb, 'var(--yellow)'); setTimeout(() => e.remove(), 1700);
+  } catch (err) { /* un gain non annoncé ne doit rien casser */ }
+}
+function suiviXp() {
+  if (!RANG || Sync.mode === 'miroir' || (Sync.mode === 'cloud' && !Sync.synced)) { XP_VU = null; return; }
+  const t = RANG.total, gain = XP_VU == null ? 0 : t - XP_VU; XP_VU = t;
+  if (gain > 0 && gain <= 60) setTimeout(() => xpPop(gain), 120);
 }
 /* Tampon du rang. Au-dessus du rang E, une aura à la couleur du rang peut l'entourer ; « eveil » la fait jaillir au passage de rang. */
 /* Tampon d'un rang. Avec son aura, il gagne un effet à chaque rang : étincelles à partir de B (3, 5, puis 7), rayons au rang S. */
@@ -898,19 +949,19 @@ SHEETS.serie = sh => {
 ACTIONS.serie = el => openSheet('serie', { k: el.dataset.k });
 function rangBloc() {
   const r = RANG;
-  return '<section class="sec"><div class="sec-h"><h2>Rang</h2><button class="link" data-a="rang">Les règles</button></div>'
-    + '<button class="rank" data-a="rang" aria-label="Rang ' + r.lettre + ', ' + nf(r.total) + ' points. Voir le détail">' + tampon(r.lettre, { galon: true }) + '<span class="rank-m"><span class="row-t">Rang ' + r.lettre + ' <small class="sub num" style="font-style:normal;font-weight:600">' + nf(r.total) + ' points</small></span>'
-    + '<span class="meter" style="--c:var(--orange);--v:' + r.pct.toFixed(1) + '"><i></i></span><span class="sub num">' + (r.suivant ? 'Encore ' + nf(r.suivant.manque) + ' points avant le rang ' + r.suivant.lettre + ' et ' + GAIN[r.suivant.lettre][0] : 'Le plus haut rang. Tu peux être fier de ta régularité.') + '</span></span></button>'
-    + '<div class="mlist" style="margin-top:4px">' + semaineRangHtml(r.semaine) + '</div><p class="hint num" style="margin-top:10px">Cette semaine : ' + r.semaine.pts + ' points sur 100.</p></section>';
+  return '<section class="sec" id="xp"><div class="sec-h"><h2>Rang et XP</h2><button class="link" data-a="rang" data-vers="regles">Gagner des XP</button></div>'
+    + '<button class="rank" data-a="rang" aria-label="' + xpLabel(r) + '. Voir le détail">' + tampon(r.lettre, { galon: true })
+    + '<span class="rank-m"><span class="xp-l"><span class="row-t">Rang ' + r.lettre + '</span><span class="xp-n num">' + xpTexte(r) + '</span></span>' + xpJauge(r) + '<span class="sub num">' + xpSuite(r) + '</span></span></button>'
+    + missionsHtml(r) + '</section>';
 }
-ACTIONS.rang = () => openSheet('rang');
+ACTIONS.rang = el => { openSheet('rang'); if (el && el.dataset && el.dataset.vers === 'regles') setTimeout(() => { const x = $('#xp-regles'); if (x && x.scrollIntoView) x.scrollIntoView({ block: 'start' }); }, 90); };
 /* Passage de rang : l'ancien tampon se charge et disparaît, le nouveau tombe avec son aura. La même scène sert d'aperçu depuis l'échelle. */
 SHEETS.niveau = sh => {
   const a = RANGS[sh.a] || RANGS[0], de = sh.a > 0 ? RANGS[Math.max(0, Math.min(sh.de, sh.a - 1))] : null, suiv = RANGS[sh.a + 1], r = RANG || rangEtat(S, TODAY);
-  const texte = !sh.apercu ? 'Tu gagnes ' + GAIN[a[0]][1] + '. ' + (suiv ? 'Prochain palier : le rang ' + suiv[0] + ', à ' + nf(suiv[1]) + ' points.' : 'C’est le plus haut rang : tu peux être fier de ta régularité.')
+  const texte = !sh.apercu ? 'Tu gagnes ' + GAIN[a[0]][1] + '. ' + (suiv ? 'Prochain palier : le rang ' + suiv[0] + ', à ' + nf(suiv[1]) + ' XP.' : 'C’est le plus haut rang : tu peux être fier de ta régularité.')
     : !sh.a ? 'Le rang de départ : le tampon nu. La flamme arrive au rang D.'
-    : sh.a <= r.idx ? 'Rang atteint, à ' + nf(a[1]) + ' points. Tu y as gagné ' + GAIN[a[0]][1] + '.'
-    : 'À ' + nf(a[1]) + ' points, tu gagnes ' + GAIN[a[0]][1] + '. Il t’en manque ' + nf(a[1] - r.total) + '.';
+    : sh.a <= r.idx ? 'Rang atteint, à ' + nf(a[1]) + ' XP. Tu y as gagné ' + GAIN[a[0]][1] + '.'
+    : 'À ' + nf(a[1]) + ' XP, tu gagnes ' + GAIN[a[0]][1] + '. Il t’en manque ' + nf(a[1] - r.total) + '.';
   const h = '<div class="lvl r-' + a[0] + ' n' + sh.a + '"><i class="lvl-r"></i><div class="scn">' + (de ? tampon(de[0], { xl: true, aura: true, avant: true }) : '') + tampon(a[0], { xl: true, pop: true, aura: true, eveil: true }) + '</div>'
     + '<p class="lvl-k">' + (sh.apercu ? 'Aperçu' : 'Niveau supérieur') + '</p><p class="lvl-t">Rang ' + a[0] + '</p>'
     + (AVATARS.url(sh.a) ? '<p class="lvl-a"><img src="' + AVATARS.url(sh.a) + '" alt="Ton avatar du rang ' + a[0] + '"></p>' : '') + '<p class="lvl-p num">' + texte + '</p></div>';
@@ -920,16 +971,15 @@ SHEETS.niveau = sh => {
 ACTIONS['rang-apercu'] = el => openSheet('niveau', { a: +el.dataset.i, de: +el.dataset.i - 1, apercu: true });
 ACTIONS['niveau-rejoue'] = () => renderSheet();
 SHEETS.rang = sh => {
-  const r = RANG || rangEtat(S, TODAY), s = r.semaine;
-  let h = '<div class="scn r-' + r.lettre + '">' + tampon(r.lettre, { xl: true, pop: true, aura: true }) + '</div><p style="text-align:center"><b class="big num">' + nf(r.total) + '</b> points</p>'
-    + '<p class="sub num" style="text-align:center;margin-top:2px">' + (r.suivant ? 'Encore ' + nf(r.suivant.manque) + ' points avant le rang ' + r.suivant.lettre + ' et ' + GAIN[r.suivant.lettre][0] : 'Le plus haut rang') + '</p>';
+  const r = RANG || rangEtat(S, TODAY), s = r.semaine, sem = r.suivant ? Math.ceil(r.suivant.manque / XP_SEMAINE) : 0;
+  let h = '<div class="scn r-' + r.lettre + '">' + tampon(r.lettre, { xl: true, pop: true, aura: true }) + '</div><p class="xp-grand num">' + xpTexte(r) + '</p><div class="xp-large">' + xpJauge(r) + '</div>'
+    + '<p class="sub num" style="text-align:center;margin-top:8px">' + xpSuite(r) + (r.suivant ? '. ' + (sem <= 1 ? 'Une semaine complète suffit.' : 'Compte au moins ' + sem + ' semaines complètes.') : '') + '</p>';
   if (AVATARS.nb()) h += '<div class="ava-rangs" aria-hidden="true">' + RANGS.map((x, i) => '<span class="r-' + x[0] + (AVATARS.url(i) ? '' : ' vide') + (i <= r.idx ? ' fait' : '') + (i === r.idx ? ' ici' : '') + '">' + (AVATARS.url(i) ? '<img src="' + AVATARS.url(i) + '" alt="">' : '') + '</span>').join('') + '</div>';
-  h += '<div class="ladder" role="group" aria-label="Échelle des rangs">' + RANGS.map((x, i) => '<button class="r-' + x[0] + (i <= r.idx ? ' fait' : '') + (i === r.idx ? ' ici' : '') + '" data-a="rang-apercu" data-i="' + i + '" aria-label="Rang ' + x[0] + ', ' + nf(x[1]) + ' points' + (i === r.idx ? ', ton rang actuel' : i < r.idx ? ', atteint' : '') + '. Voir son passage">'
+  h += '<div class="ladder" role="group" aria-label="Échelle des rangs">' + RANGS.map((x, i) => '<button class="r-' + x[0] + (i <= r.idx ? ' fait' : '') + (i === r.idx ? ' ici' : '') + '" data-a="rang-apercu" data-i="' + i + '" aria-label="Rang ' + x[0] + ', ' + nf(x[1]) + ' XP' + (i === r.idx ? ', ton rang actuel' : i < r.idx ? ', atteint' : '') + '. Voir son passage">'
     + (x[0] === 'S' ? '<i class="stamp mini r-S"><b>S</b></i>' : '<b>' + x[0] + '</b>') + nf(x[1]) + '</button>').join('') + '</div><p class="hint" style="text-align:center;margin-top:10px">Touche un rang pour voir son passage.' + (PHOTOS.ok ? ' <button class="link" data-a="avatars" data-de="rang">' + (AVATARS.nb() ? 'Mes avatars' : 'Ajouter un avatar par rang') + '</button>' : '') + '</p>';
-  h += '<h3 style="margin-top:20px">Cette semaine</h3><div class="mlist" style="margin-top:10px">' + semaineRangHtml(s) + '</div><p class="hint num" style="margin-top:10px">' + s.pts + ' points sur 100 pour l’instant.</p>';
-  h += '<h3 style="margin-top:20px">Les règles</h3><p style="margin-top:6px;max-width:62ch">Chaque semaine rapporte jusqu’à 100 points : 6 par jour où tu notes au moins deux repas, 38 pour tes séances prévues, 20 pour une pesée. Les points s’additionnent d’une semaine à l’autre.</p>'
-    + '<p style="margin-top:8px;max-width:62ch">Le rang récompense la régularité, jamais la vitesse. Un écart noté compte autant qu’un repas du plan, et manger moins ou perdre plus vite ne rapporte rien.</p>';
-  return { t: 'Rang de régularité', h, f: '<button class="btn" data-a="close">Fermer</button>' };
+  h += '<h3 style="margin-top:22px">Tes missions</h3>' + missionsHtml(r);
+  h += '<h3 id="xp-regles" style="margin-top:24px;scroll-margin-top:12px">Comment gagner des XP</h3>' + reglesXp(s.n);
+  return { t: 'Rang et XP', h, f: '<button class="btn" data-a="close">Fermer</button>' };
 };
 
 VIEWS.accueil = () => {
@@ -937,7 +987,7 @@ VIEWS.accueil = () => {
   const lw = latestWeight(S.body), st = depart('p'), obj = (S.profile.obj || {}).poids, tr = tendance(serie(S.body, 'p'), d, 21), plan = TG.plan;
   let h = caseDuJour(d, type, tot, cj);
   h += '<section class="sec" style="margin-top:26px"><div class="sec-h"><h2>Eau et compléments</h2></div>' + eauBloc(d, day, cj) + suppBloc(d, day, tot) + '</section>';
-  h += seriesBloc();
+  h += rangBloc() + seriesBloc();          // le rang et ses missions juste sous l'eau : ce qu'il reste à faire aujourd'hui pour remplir la jauge
 
   /* À suivre : prochain repas prévu et séance du jour */
   const pj = planJour(d), meals = (day && day.meals) || {};
@@ -957,7 +1007,6 @@ VIEWS.accueil = () => {
   else if (faite) h += '<div class="row"><div class="row-m"><span class="row-t">Séance du jour faite</span></div>' + pill('ok', 'notée') + '</div>';
   h += '</div></section>';
 
-  h += rangBloc();
 
   /* Objectif : poids, plan daté, mètre ruban */
   h += '<section class="sec"><div class="sec-h"><h2>Objectif</h2><button class="link" data-a="objectifs">' + (obj ? 'Modifier' : 'Fixer un objectif') + '</button></div>';

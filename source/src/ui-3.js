@@ -120,7 +120,8 @@ FORMS.fin = f => {
 SHEETS.victoire = s => {
   const w = S.workouts[s.id]; if (!w) return { t: 'Séance enregistrée', h: '', f: '<button class="btn" data-a="close">Continuer</button>' };
   const sem = RANG && RANG.semaine, a = RANG ? AVATARS.pour(RANG.idx) : -1, reste = sem ? Math.max(0, sem.n - sem.s) : 0;
-  const mot = !sem ? 'Séance enregistrée dans ton historique.' : reste ? 'Séance ' + sem.s + ' sur ' + sem.n + ' cette semaine. Encore ' + pl(reste, 'séance', 'séances') + ' pour valider la semaine.' : sem.s > sem.n ? 'Semaine déjà validée : cette séance, c’est du bonus.' : 'Semaine validée : ' + sem.s + ' séances sur ' + sem.n + '. Ta série de sport tient.';
+  const xps = sem ? '+' + Math.round(XP.seances / sem.n) + ' XP. ' : '';
+  const mot = !sem ? 'Séance enregistrée dans ton historique.' : reste ? xps + 'Séance ' + sem.s + ' sur ' + sem.n + ' cette semaine. Encore ' + pl(reste, 'séance', 'séances') + ' pour valider la semaine.' : sem.s > sem.n ? 'Semaine déjà validée : cette séance, c’est du bonus.' : xps + 'Semaine validée : ' + sem.s + ' séances sur ' + sem.n + '. Ta série de sport tient.';
   return { t: 'Séance enregistrée', h: '<div class="vic' + (RANG ? ' r-' + RANG.lettre : '') + '"><p class="vic-k">Séance ' + TYPES_L[w.type] + '</p><p class="vic-t">Terminée !</p>'
     + (a >= 0 ? '<p class="lvl-a"><img src="' + AVATARS.url(a) + '" alt="Ton avatar"></p>' : '') + tuilesSeance(w) + '<p class="vic-p num">' + mot + '</p></div>',
     f: '<button class="btn" data-a="close">Continuer</button>' };
@@ -662,8 +663,10 @@ function ficheBilan(b) {
 }
 function vBilans() {
   const bl = bilans(S.body), M = Object.assign({}, MARGES, S.profile.marges || {});
-  let h = '<div class="acts" style="margin-top:14px"><label class="btn filebtn">Importer un bilan<input type="file" id="bilan-f" accept="image/*,application/pdf" data-c="bilan-f"></label><button class="btn line" data-a="bilan-new">Saisir à la main</button></div>';
-  h += '<p class="hint" style="margin-top:8px">Dépose ici le PDF de ta feuille Tanita : ses valeurs sont lues sur place, sans clé ni crédit. Une photo ou une capture d’écran passent aussi, relues par Claude. Dans tous les cas, tu valides avant d’enregistrer.</p>';
+  /* Deux entrées séparées : réservé au PDF, le premier bouton ouvre les fichiers du téléphone (et non la galerie de photos, où un PDF n'apparaît pas). */
+  let h = '<label class="btn wide filebtn" style="margin-top:14px">Importer le PDF Tanita<input type="file" id="bilan-pdf" accept="application/pdf,.pdf" data-c="bilan-f"></label>'
+    + '<div class="acts" style="margin-top:12px"><label class="btn line filebtn">Photo ou capture<input type="file" id="bilan-f" accept="image/*" data-c="bilan-f"></label><button class="btn line" data-a="bilan-new">Saisir à la main</button></div>';
+  h += '<p class="hint" style="margin-top:8px">Le PDF de ta feuille Tanita se lit sur place, sans clé ni crédit. Une photo ou une capture d’écran sont relues par Claude, avec ta clé. Dans tous les cas, tu valides avant d’enregistrer.</p>';
   if (!bl.length) return h + '<p class="empty">Aucun bilan pour l’instant.</p>';
   const b = bl.find(x => x.d === UI.cmpB) || bl[bl.length - 1];
   if (bl.length >= 2) {
@@ -750,24 +753,25 @@ function nettoyerBilan(r) {
 CHANGES['bilan-f'] = async el => {
   const file = el.files && el.files[0]; el.value = ''; if (!file) return;
   openSheet('bilan', { val: { date: TODAY }, busy: true });
-  const sh = SHEET; let img = file, textes = null;
+  const sh = SHEET, estPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name); let img = file, textes = null;
   const modif = file.lastModified ? isoOf(new Date(file.lastModified)) : null;
   /* La date lue sur la feuille, résolue ; s'il reste un doute (jour et mois permutables) ou qu'elle est illisible, la fiche le dit. */
   const dater = (imprime, moisDabord) => { const dt = dateFeuille(imprime, { today: TODAY, modif, moisDabord }); if (imprime && (dt.doute || !dt.date)) { sh.dateLue = String(imprime).slice(0, 40); sh.dateOk = dt.date; } return dt.date; };
-  try { if (file.type === 'application/pdf' || /\.pdf$/i.test(file.name)) { const r = await pdfVersImage(file); img = r.img; textes = r.textes; } }
+  try { if (estPdf) { const r = await pdfVersImage(file); img = r.img; textes = r.textes; } }
   catch (e) { if (SHEET !== sh) return; sh.busy = false; sh.msg = 'Ce PDF ne peut pas être lu ici. Fais une capture d’écran du bilan et importe l’image, ou saisis les valeurs ci-dessous.'; return renderSheet(); }
   if (SHEET !== sh) return;
   sh.url = URL.createObjectURL(img);
   const direct = textes && textes.length ? lireTanitaTexte(textes) : null;          // feuille Tanita en PDF : les valeurs sont dans le fichier
   if (direct) { const v = nettoyerBilan(Object.assign({}, direct.v, { date: dater(direct.date, true) })); if (v.poids != null) { sh.val = Object.assign({ date: TODAY }, v); sh.lu = 'pdf'; sh.busy = false; return renderSheet(); } }
-  if (!aiImg()) { sh.busy = false; sh.msg = 'La lecture automatique n’est pas disponible dans cette vue. Recopie les valeurs de la feuille ci-dessous.'; return renderSheet(); }
+  const parPdf = estPdf ? '' : ' Si tu as le PDF de la feuille, passe plutôt par « Importer le PDF Tanita » : il se lit sans clé ni crédit.';
+  if (!aiImg()) { sh.busy = false; sh.msg = (AUTONOME && !estPdf ? 'Pour relire une photo, il faut une clé API, à régler dans les réglages.' : 'La lecture automatique n’est pas disponible dans cette vue.') + ' Recopie les valeurs de la feuille ci-dessous.' + parPdf; return renderSheet(); }
   renderSheet(); sh.ctl = new AbortController();
   try {
     const r = await aiJson(PROMPT_BILAN, { images: [img], signal: sh.ctl.signal, cote: AUTONOME ? 2000 : 0 });
     if (SHEET !== sh) return;
     const v = nettoyerBilan(Object.assign({}, r, { date: dater(r && r.date, /body\s+composition\s+analy/i.test((r && r.titre) || '')) })); if (v.poids == null) throw { code: 'invalid_json' };
     sh.val = Object.assign({ date: TODAY }, v); sh.lu = true;
-  } catch (e) { if (SHEET !== sh) return; sh.msg = (aiErr(e) || 'Lecture interrompue.') + ' Tu peux aussi remplir les cases à la main.'; }
+  } catch (e) { if (SHEET !== sh) return; sh.msg = (aiErr(e) || 'Lecture interrompue.') + ' Tu peux aussi remplir les cases à la main.' + parPdf; }
   sh.busy = false; renderSheet();
 };
 
@@ -1051,7 +1055,7 @@ function nettoyerImport(r) {
     const j = j0[d]; if (!ISO.test(d) || !j || typeof j !== 'object') continue;
     const day = { date: d, meals: {} };
     for (const s of SLOTS.concat(['extra'])) { const a = (Array.isArray(j.meals && j.meals[s]) ? j.meals[s] : []).slice(0, 40).map(item).filter(Boolean); if (a.length) day.meals[s] = a; }
-    const eau = nb(j.eau, 0, 10000), ec = nb(j.ec, 1000, 8000); if (eau) day.eau = eau; if (eau && ec) day.ec = Math.round(ec); if (j.crea) day.crea = true; if (j.type === 'push' || j.type === 'pull' || j.type === 'repos') day.type = j.type;
+    const eau = nb(j.eau, 0, 10000), ec = nb(j.ec, 1000, 8000), pc = nb(j.pc, 20, 500); if (eau) day.eau = eau; if (eau && ec) day.ec = Math.round(ec); if (pc) day.pc = Math.round(pc); if (j.crea) day.crea = true; if (j.type === 'push' || j.type === 'pull' || j.type === 'repos') day.type = j.type;
     if (j.saute && typeof j.saute === 'object') { const sa = {}; for (const s of SLOTS) if (j.saute[s] && !day.meals[s]) sa[s] = true; if (Object.keys(sa).length) day.saute = sa; }          // repas sautés
     if (j.ci && typeof j.ci === 'object') { const ci = {}; for (const k of ['f', 'e', 'r']) { const v = nb(j.ci[k], 1, 5); if (v) ci[k] = Math.round(v); } if (Object.keys(ci).length) day.ci = ci; }
     if (j.sans && typeof j.sans === 'object') { const sa = {}; for (const s of SLOTS) { const v = j.sans[s]; if (v && typeof v === 'object' && aDe(MEAL, v.id) && Array.isArray(v.f)) { sa[s] = { id: v.id, f: alims(v.f) }; const pl = plusPropre(v.plus); if (pl.length) sa[s].plus = pl; } } if (Object.keys(sa).length) day.sans = sa; }     // ingrédients retirés ce jour-là
@@ -1069,7 +1073,7 @@ function nettoyerImport(r) {
   }
   const foods = { v: 1, list: (Array.isArray(r.mes_aliments && r.mes_aliments.list) ? r.mes_aliments.list : []).slice(0, MAX_MES).map(r0 => { const it = item(r0); if (!it) return null; const o = { id: it.id, n: it.n, k: it.k, p: it.p, g: it.g, l: it.l }, u = tx(r0.u, 30).trim(); if (u) o.u = u; return o; }).filter(Boolean) };
   const rang = { v: 1, w: {} }, w0 = (r.rangs && r.rangs.w && typeof r.rangs.w === 'object' ? r.rangs.w : {});
-  for (const k of Object.keys(w0)) if (ISO.test(k) && Array.isArray(w0[k])) rang.w[k] = w0[k].slice(0, 4).map(x => Math.round(nb(x, 0, 7) || 0));
+  for (const k of Object.keys(w0)) if (ISO.test(k) && Array.isArray(w0[k])) rang.w[k] = w0[k].slice(0, 6).map(x => Math.round(nb(x, 0, 7) || 0));
   const e0 = r.rangs && r.rangs.e; if (e0 && typeof e0 === 'object') rang.e = { d: ISO.test(e0.d || '') ? e0.d : null, n: Math.round(nb(e0.n, 0, 100000) || 0), m: Math.round(nb(e0.m, 0, 100000) || 0) };          // registre de la série d'eau
   return { profile, body, program, plan, foods, coach: null, rang, days, workouts };
 }
@@ -1100,7 +1104,7 @@ ACTIONS['import-ok'] = () => {
   const d = SHEET && SHEET.data; if (!d || Sync.mode !== 'local') return;
   for (const k of TOP) S[k] = d[k] || null;
   S.days = d.days; S.workouts = d.workouts;
-  closeSheet(true); saveMirror();
+  closeSheet(true); saveMirror(); XP_VU = null;          // un import n'est pas un gain d'XP
   TG = computeTargets(S.profile, S.body, TODAY); if (TG) LS.set('fj1:rangvu:' + Sync.key, rangEtat(S, TODAY).idx);     // pas d'annonce de rang pour des points déjà gagnés
   LS.set('fj1:serievu:' + Sync.key, null);          // ni d'annonce de série pour des jours déjà comptés
   UI.tab = 'accueil'; UI.top = true; render(); toast('Sauvegarde importée');
