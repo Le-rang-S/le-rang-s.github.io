@@ -9,8 +9,8 @@
 <meta name="theme-color" content="#0e1024">
 <meta name="referrer" content="no-referrer">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" sizes="192x192" href="icons/icone-192.png">
-<link rel="apple-touch-icon" href="icons/icone-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icone3-192.png">
+<link rel="apple-touch-icon" href="icons/icone3-180.png">
 <style>
 @font-face{font-family:"Archivo";font-style:normal;font-weight:100 900;font-stretch:62% 125%;font-display:swap;src:url(fonts/archivo.woff2) format("woff2")}
 @font-face{font-family:"Archivo";font-style:italic;font-weight:100 900;font-stretch:62% 125%;font-display:swap;src:url(fonts/archivo-italique.woff2) format("woff2")}
@@ -667,7 +667,7 @@ ol.steps li::marker{font-weight:900;font-style:italic}
 .chart .gr{stroke:var(--hair);stroke-width:1}
 .chart .ax{stroke:var(--base);stroke-width:1}
 .chart text{fill:var(--ink2);font:600 12px var(--font);font-variant-numeric:tabular-nums}
-.chart text.end{fill:var(--ink);font-weight:800}
+.chart text.end{fill:var(--ink);font-weight:800;paint-order:stroke;stroke:var(--paper);stroke-width:4px;stroke-linejoin:round}          /* un liseré de papier : le chiffre reste lisible quand une ligne passe derrière */
 .chart .ref{stroke:var(--ink2);stroke-width:1.5;stroke-dasharray:6 4}
 .chart .cross{stroke:var(--ink2);stroke-width:1}
 .chart .dot{stroke:var(--paper);stroke-width:2}

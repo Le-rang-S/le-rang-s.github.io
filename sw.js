@@ -1,8 +1,8 @@
 /* Rang S : fonctionnement hors ligne.
    Le socle de l'appli est gardé en cache à l'installation ; le reste des fichiers du site l'est à la première utilisation.
    Les appels à l'API de Claude ne passent jamais par ici : ils vont directement du téléphone à Anthropic. */
-const CACHE = 'rang-s-303e70e3';
-const SOCLE = ["./","index.html","app.js","manifest.webmanifest","icons/icone-192.png","icons/badge-96.png","fonts/archivo.woff2","fonts/archivo-italique.woff2","fonts/kanji.woff2"];
+const CACHE = 'rang-s-8c481c57';
+const SOCLE = ["./","index.html","app.js","manifest.webmanifest","icons/icone3-192.png","icons/badge-96.png","fonts/archivo.woff2","fonts/archivo-italique.woff2","fonts/kanji.woff2"];
 
 self.addEventListener('install', e => {
   // « reload » : les fichiers du socle sont repris sur le réseau, pas dans le cache HTTP du navigateur.
@@ -60,7 +60,7 @@ async function situation(now) {
 function montrer(tag, titre, texte, o) {
   o = o || {};
   return self.registration.showNotification(titre, {
-    body: texte, tag, renotify: !o.discret, silent: !!o.discret, icon: 'icons/icone-192.png', badge: 'icons/badge-96.png', lang: 'fr', data: Object.assign({ tag }, o.id ? { id: o.id } : {}),
+    body: texte, tag, renotify: !o.discret, silent: !!o.discret, icon: 'icons/icone3-192.png', badge: 'icons/badge-96.png', lang: 'fr', data: Object.assign({ tag }, o.id ? { id: o.id } : {}),
     actions: o.verre ? [{ action: 'verre', title: 'J’ai bu un verre' }] : [], ...(o.discret ? {} : { vibrate: o.vib || [80, 60, 80] }),
   });
 }

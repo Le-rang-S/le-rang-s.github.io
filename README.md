@@ -27,7 +27,9 @@ Elle s'installe sur un téléphone Android depuis Chrome et fonctionne sans rés
 
 1. Ouvre l'adresse du site (GitHub Pages) dans Chrome, sur le téléphone.
 2. Menu ⋮, puis « Ajouter à l'écran d'accueil » ou « Installer l'application ».
-3. Lance Rang S depuis son icône, l'étoile jaune marquée d'un S, portée par sa flamme. Pour reprendre des données existantes : Réglages, puis « Importer ».
+3. Lance Rang S depuis son icône : l'étoile jaune marquée d'un S, devant un soleil rouge, au-dessus des nuages. Pour reprendre des données existantes : Réglages, puis « Importer ».
+
+Quand l'icône change, l'écran d'accueil ne la remplace pas à la seconde : c'est Chrome qui refait l'appli installée. Il vérifie à l'ouverture de l'appli (une fois par jour au plus), puis l'applique une fois l'appli fermée, le téléphone branché et en Wi-Fi ; il peut demander de valider le changement. Pour ne pas attendre : dans Chrome, ouvrir `chrome://webapks`, puis « Update » sur la ligne de Rang S. Ne pas désinstaller l'appli pour ça : ses données vivent dans le navigateur.
 
 ## Où sont les données
 
