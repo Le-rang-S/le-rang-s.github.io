@@ -659,7 +659,7 @@ ol.steps li::marker{font-weight:900;font-style:italic}
 .chart .gr{stroke:var(--hair);stroke-width:1}
 .chart .ax{stroke:var(--base);stroke-width:1}
 .chart text{fill:var(--ink2);font:600 12px var(--font);font-variant-numeric:tabular-nums}
-.chart text.end{fill:var(--ink);font-weight:800}
+.chart text.end{fill:var(--ink);font-weight:800;paint-order:stroke;stroke:var(--paper);stroke-width:4px;stroke-linejoin:round}          /* un liseré de papier : le chiffre reste lisible quand une ligne passe derrière */
 .chart .ref{stroke:var(--ink2);stroke-width:1.5;stroke-dasharray:6 4}
 .chart .cross{stroke:var(--ink2);stroke-width:1}
 .chart .dot{stroke:var(--paper);stroke-width:2}

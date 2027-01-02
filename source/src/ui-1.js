@@ -694,8 +694,13 @@ function lineChart(el, cfg) {
   let g = '';
   for (const t of ticksY(y0, y1, 4)) g += '<line class="gr" x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + Y(t).toFixed(1) + '" y2="' + Y(t).toFixed(1) + '"/><text x="' + (m.l - 7) + '" y="' + (Y(t) + 4).toFixed(1) + '" text-anchor="end">' + fmtTick(t) + '</text>';
   if (cfg.band) g += '<rect x="' + m.l + '" y="' + Y(cfg.band.hi).toFixed(1) + '" width="' + (W - m.l - m.r) + '" height="' + (Y(cfg.band.lo) - Y(cfg.band.hi)).toFixed(1) + '" fill="var(--ink2)" opacity=".13"/><text x="' + (m.l + 5) + '" y="' + (Y(cfg.band.hi) + 13).toFixed(1) + '">' + esc(cfg.band.label) + '</text>';
-  const xt = xs.length > 2 ? [xs[0], xs[Math.floor(xs.length / 2)], xs[xs.length - 1]] : xs;
-  [...new Set(xt)].forEach((x, i, a) => { g += '<text x="' + X(x).toFixed(1) + '" y="' + (H - 6) + '" text-anchor="' + (i === 0 ? 'start' : i === a.length - 1 ? 'end' : 'middle') + '">' + esc(fmtJ(isoOf(new Date(x * 864e5)))) + '</text>'; });
+  /* Dates sous l'axe : la première, la dernière, et celle du milieu seulement si elle a la place. Deux dates trop proches s'écriraient l'une sur l'autre
+     (une pesée une semaine après le départ, sur un plan de six mois) : on garde alors les deux extrêmes. */
+  const xt = [...new Set(xs.length > 2 ? [xs[0], xs[Math.floor(xs.length / 2)], xs[xs.length - 1]] : xs)].map((x, i, a) => {
+    const t = fmtJ(isoOf(new Date(x * 864e5))), l = t.length * 6.9 + 4, px = X(x), anc = i === 0 ? 'start' : i === a.length - 1 ? 'end' : 'middle';
+    return { t, px, anc, g: anc === 'start' ? px : anc === 'end' ? px - l : px - l / 2, d: anc === 'start' ? px + l : anc === 'end' ? px : px + l / 2 };
+  });
+  xt.filter((c, i, a) => i === 0 || (i === a.length - 1 ? c.g >= a[0].d + 6 : c.g >= a[0].d + 8 && c.d <= a[a.length - 1].g - 8)).forEach(c => { g += '<text class="xd" x="' + c.px.toFixed(1) + '" y="' + (H - 6) + '" text-anchor="' + c.anc + '">' + esc(c.t) + '</text>'; });
   g += '<line class="ax" x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + (H - m.b) + '" y2="' + (H - m.b) + '"/>';
   for (const r of cfg.refs || []) g += '<line class="ref" x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + Y(r.y).toFixed(1) + '" y2="' + Y(r.y).toFixed(1) + '"/><text x="' + (W - m.r) + '" y="' + (Y(r.y) - 5).toFixed(1) + '" text-anchor="end">' + esc(r.label) + '</text>';
   for (const s of ser) {

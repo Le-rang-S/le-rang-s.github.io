@@ -60,7 +60,7 @@ async function situation(now) {
 function montrer(tag, titre, texte, o) {
   o = o || {};
   return self.registration.showNotification(titre, {
-    body: texte, tag, renotify: !o.discret, silent: !!o.discret, icon: 'icons/icone-192.png', badge: 'icons/badge-96.png', lang: 'fr', data: Object.assign({ tag }, o.id ? { id: o.id } : {}),
+    body: texte, tag, renotify: !o.discret, silent: !!o.discret, icon: 'icons/icone3-192.png', badge: 'icons/badge-96.png', lang: 'fr', data: Object.assign({ tag }, o.id ? { id: o.id } : {}),
     actions: o.verre ? [{ action: 'verre', title: 'J’ai bu un verre' }] : [], ...(o.discret ? {} : { vibrate: o.vib || [80, 60, 80] }),
   });
 }
