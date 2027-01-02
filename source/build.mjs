@@ -6,7 +6,7 @@ import crypto from 'node:crypto';
 
 const lire = f => fs.readFileSync(f, 'utf8');
 const dir = 'node_modules/lucide-static/icons/';
-const noms = 'house utensils dumbbell ruler message-circle settings plus minus check x chevron-left chevron-right chevron-down arrow-left-right pencil send info circle-check circle-alert triangle-alert trending-down trending-up equal camera droplet bell clock image'.split(' ');
+const noms = 'house utensils dumbbell ruler message-circle settings plus minus check x chevron-left chevron-right chevron-down arrow-left-right pencil send info circle-check circle-alert triangle-alert trending-down trending-up equal camera droplet bell clock image star'.split(' ');
 const icons = {};
 for (const n of noms) {
   const svg = lire(dir + n + '.svg');
