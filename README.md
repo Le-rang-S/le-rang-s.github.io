@@ -11,6 +11,7 @@ Elle s'installe sur un téléphone Android depuis Chrome et fonctionne sans rés
 - Petits effets : un éclat d'impact quand on valide un repas, une série, le cardio ou un verre d'eau (aucun avec « réduire les animations ») ; jauges cernées d'encre ; verres qui montrent leur eau
 - Repos entre deux séries : décompte, puis notification « Repos terminé » avec la série suivante (ou vibration si les notifications ne sont pas autorisées)
 - Poids, tour de taille, bilans de composition corporelle, objectif daté
+- Feuille Tanita « Body Composition Analyzer » en PDF : les valeurs sont lues sur le téléphone, dans le texte du fichier, sans clé ni appel extérieur ; deux bilans trop rapprochés pour juger le muscle sont signalés comme tels
 - Rang de régularité, de E à S : à chaque rang le tampon s'équipe (flamme, étoiles, ailes, éclairs, couronne, puis tout en or), avec une scène à chaque passage de rang
 - Avatar de rang (facultatif) : une image personnelle par rang, affichée sans cadre dans la case du jour et changée à chaque passage de rang ; une planche de six images se découpe d'un coup, dans l'ordre de lecture, et chaque personnage est détouré sur le téléphone (contours noirs ou traits fins colorés) ; l'avatar dit un mot d'encouragement différent chaque jour (à couper dans « Avatars de rang »)
 - Scène du rang : derrière l'avatar, la case du jour prend une teinte profonde de la couleur du rang (acier, orange brûlé, vert profond, bleu nuit, rouge sombre, puis la nuit et des rayons d'or au rang S) ; les vignettes et la scène de passage de rang reprennent cette carte
@@ -36,7 +37,7 @@ Pense à exporter une sauvegarde de temps en temps (Réglages, « Exporter mes d
 
 ## Assistant (facultatif)
 
-L'estimation d'un repas en photo, la lecture d'un bilan et les questions au coach appellent l'API de Claude avec une clé personnelle, à saisir dans Réglages. La clé est gardée sur le téléphone et n'est envoyée qu'à `api.anthropic.com`. Elle ne doit jamais apparaître dans ce dépôt. Sans clé, tout le reste fonctionne.
+L'estimation d'un repas en photo, la lecture d'un bilan en photo ou en capture d'écran et les questions au coach appellent l'API de Claude avec une clé personnelle, à saisir dans Réglages. L'usage de l'API se paie à part d'un abonnement Claude, avec des crédits achetés dans la console ; quand l'API refuse une demande, l'appli affiche sa réponse. La clé est gardée sur le téléphone et n'est envoyée qu'à `api.anthropic.com`. Elle ne doit jamais apparaître dans ce dépôt. Sans clé, tout le reste fonctionne.
 
 ## Fin du repos entre deux séries
 
