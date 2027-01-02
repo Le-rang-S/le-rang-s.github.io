@@ -889,7 +889,7 @@ SHEETS.reglages = sh => {
   h += '<h3 style="margin-top:22px">Tes données</h3><p class="hint" style="margin-top:4px">' + etat + (AUTONOME ? ' Exporte une sauvegarde de temps en temps : si tu changes de téléphone ou vides les données du navigateur, elle seule permet de tout retrouver.' + (exp ? ' Dernier export le ' + new Date(exp).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) + '.' : '') : '') + '</p>'
     + '<div class="acts"><button class="btn line" data-a="export">Exporter mes données</button>' + (Sync.mode === 'local' ? '<button class="btn line" data-a="importer">Importer</button>' : '') + '</div>';
   if (AUTONOME && !estInstallee()) h += '<h3 style="margin-top:22px">Installer Rang S</h3>' + (INSTALL ? '<div class="acts"><button class="btn line" data-a="installer">Installer sur l’écran d’accueil</button></div>' : '<p class="hint" style="margin-top:4px">Dans Chrome, ouvre le menu ⋮ puis « Ajouter à l’écran d’accueil ». Rang S s’ouvre ensuite comme une appli, même sans réseau.</p>');
-  h += '<p class="hint" style="margin-top:22px">Rang S, version du ' + VERSION + '.</p>';
+  h += MAJ.possible() ? reglagesMaj() : '<p class="hint" style="margin-top:22px">Rang S, version du ' + VERSION + '.</p>';
   return { t: 'Réglages', h };
 };
 
@@ -937,6 +937,54 @@ ACTIONS['cle-suppr'] = () => confirmer('Retirer la clé API ?', 'La clé sera ef
 CHANGES.ia = el => { LS.set('fj1:ia', { niveau: el.value === 'eco' ? 'eco' : 'precis' }); };
 let INSTALL = null;
 const estInstallee = () => !!(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+
+/* ---------- Mise à jour à la demande ----------
+   L'appli se met à jour toute seule à l'ouverture (voir demarrerAppli). Le bouton des Réglages va chercher la dernière version tout de suite,
+   attend qu'elle soit en place, puis recharge la page. L'icône de l'écran d'accueil, elle, appartient au téléphone : aucune page ne peut la remplacer. */
+const MAJ = {
+  enCours: false, msg: '',
+  empreinte: (VERSION.match(/\(([0-9a-f]{8})\)/) || [])[1] || '',
+  possible: () => AUTONOME && 'serviceWorker' in navigator && 'caches' in window && (location.protocol === 'https:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname)),
+  dire(m) {                                                    // sans redessiner la feuille : un champ en cours de saisie garde son texte
+    MAJ.msg = m; const el = $('#maj-etat'), b = $('button[data-a="maj"]');
+    if (el) { el.textContent = m; el.hidden = !m; } if (b) b.disabled = MAJ.enCours;
+  },
+  attendre: (p, ms) => Promise.race([p, new Promise((_, ko) => setTimeout(() => ko(new Error('delai')), ms))]),
+  async chercher() {
+    if (MAJ.enCours) return;
+    MAJ.enCours = true; MAJ.dire('Recherche d’une nouvelle version…');
+    try {
+      if (navigator.onLine === false) throw new Error('hors-ligne');
+      const reg = await MAJ.attendre(navigator.serviceWorker.getRegistration().then(r => r || navigator.serviceWorker.register('sw.js')), 15000);
+      await MAJ.attendre(reg.update(), 30000);
+      const sw = reg.installing || reg.waiting;               // présent : le fichier de fond a changé, une nouvelle version s'installe
+      if (sw) {
+        MAJ.dire('Nouvelle version trouvée, installation en cours…');
+        await MAJ.attendre(new Promise((ok, ko) => { const voir = () => { if (sw.state === 'activated') ok(); else if (sw.state === 'redundant') ko(new Error('abandon')); }; sw.addEventListener('statechange', voir); voir(); }), 90000);
+      }
+      // Sans nouveau fichier de fond, la page peut quand même dater : une version arrivée pendant qu'une feuille était ouverte attend la prochaine ouverture.
+      // Chaque version range ses fichiers dans un cache à son empreinte et efface les autres en s'activant : un cache à une autre empreinte que celle de
+      // cette page vient donc d'une version plus récente, déjà en place (l'ancien cache peut encore traîner une seconde, d'où ce test plutôt que son absence).
+      const autre = (await caches.keys()).some(k => /^rang-s-[0-9a-f]{8}$/.test(k) && k.slice(7) !== MAJ.empreinte);
+      if (!sw && !(MAJ.empreinte && autre)) { MAJ.enCours = false; MAJ.dire('Tu as déjà la dernière version.'); return; }
+      if (brouillon()) { MAJ.enCours = false; MAJ.dire('Nouvelle version installée. Elle s’affichera à la prochaine ouverture : ta séance en cours n’est pas interrompue.'); return; }
+      try { sessionStorage.setItem('fj1:maj', '1'); } catch (e) { /* sans stockage de session : pas de message après le redémarrage */ }
+      MAJ.dire('Nouvelle version installée. Rang S redémarre…');           // enCours reste vrai jusqu'au rechargement : un seul redémarrage, un seul message
+      setTimeout(() => location.reload(), 700);
+    } catch (e) {
+      MAJ.enCours = false;
+      MAJ.dire(navigator.onLine === false || (e && e.message === 'hors-ligne') ? 'Pas de connexion : réessaie quand tu as du réseau.' : 'La recherche n’a pas abouti. Réessaie dans un instant.');
+    }
+  }
+};
+ACTIONS.maj = () => MAJ.chercher();
+function reglagesMaj() {
+  const tel = estInstallee() && /Android/i.test(navigator.userAgent || '');
+  return '<h3 style="margin-top:22px">Mise à jour</h3><p class="hint" style="margin-top:4px">Rang S, version du ' + VERSION + '. L’appli se met à jour toute seule quand tu l’ouvres ; ce bouton va chercher la dernière version tout de suite.</p>'
+    + '<div class="acts"><button class="btn line" data-a="maj"' + (MAJ.enCours ? ' disabled' : '') + '>' + ic('refresh-cw', 's') + 'Chercher une mise à jour</button></div>'
+    + '<p class="hint" id="maj-etat" role="status" style="margin-top:10px"' + (MAJ.msg ? '' : ' hidden') + '>' + esc(MAJ.msg) + '</p>'
+    + (tel ? '<p class="hint" style="margin-top:10px">L’icône de l’écran d’accueil, elle, est gardée par le téléphone : il la remplace de lui-même, en général dans les jours qui suivent.</p>' : '');
+}
 ACTIONS.installer = async () => { if (!INSTALL) return; const e = INSTALL; INSTALL = null; try { await e.prompt(); } catch (err) { /* refusé */ } if (SHEET && SHEET.name === 'reglages') renderSheet(); };
 CHANGES.reg = el => {
   const id = el.id, v = el.value; let relire = false, heures = false, eau = false;
@@ -1241,10 +1289,11 @@ function demarrerAppli() {
   window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); INSTALL = e; if (SHEET && SHEET.name === 'reglages') renderSheet(); });
   window.addEventListener('appinstalled', () => { INSTALL = null; toast('Rang S est installé sur ton écran d’accueil'); });
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) { /* non géré */ }
+  try { if (sessionStorage.getItem('fj1:maj')) { sessionStorage.removeItem('fj1:maj'); setTimeout(() => toast('Rang S est à jour : version du ' + VERSION + '.'), 500); } } catch (e) { /* stockage de session indisponible */ }
   if (!('serviceWorker' in navigator) || !(location.protocol === 'https:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) return;
   const avait = !!navigator.serviceWorker.controller; let fait = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (!avait || fait) return; fait = true;                           // une nouvelle version vient de s'activer
+    if (!avait || fait || MAJ.enCours) return; fait = true;            // une nouvelle version vient de s'activer (demandée par le bouton des Réglages : c'est lui qui recharge)
     if (!SHEET && !typing() && !brouillon()) location.reload(); else toast('Nouvelle version prête : elle s’affichera à la prochaine ouverture.');
   });
   navigator.serviceWorker.register('sw.js').catch(() => { /* hors ligne ou navigation privée : l'appli marche quand même */ });

@@ -16,10 +16,23 @@ self.addEventListener('activate', e => {
     .then(() => self.clients.claim()));
 });
 
+/* La fiche de l'appli (nom, icônes) se lit sur le réseau d'abord. Chrome la relit à l'ouverture pour tenir à jour l'icône de l'écran d'accueil :
+   servie depuis le cache, elle aurait une version de retard à la première ouverture qui suit une mise à jour, et Chrome conclurait que rien n'a changé.
+   Hors ligne, ou si le réseau traîne plus de quatre secondes, c'est la copie du cache qui répond. */
+const FICHE = 'manifest.webmanifest';
+function ficheFraiche(c) {
+  const gardee = () => c.match(FICHE).then(r => r || Response.error());
+  return new Promise(ok => {
+    const t = setTimeout(() => ok(gardee()), 4000);
+    fetch(FICHE, { cache: 'no-cache' }).then(r => { if (!r || !r.ok) throw new Error('fiche'); clearTimeout(t); c.put(FICHE, r.clone()); ok(r); }).catch(() => { clearTimeout(t); ok(gardee()); });
+  });
+}
+
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
   if (e.request.method !== 'GET' || u.origin !== self.location.origin) return;
   e.respondWith(caches.open(CACHE).then(async c => {
+    if (e.request.destination === 'manifest' || u.pathname.endsWith('/' + FICHE)) return ficheFraiche(c);
     const vu = await c.match(e.request, { ignoreSearch: true });
     if (vu) return vu;
     try {

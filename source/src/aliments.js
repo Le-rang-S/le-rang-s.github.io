@@ -54,6 +54,7 @@ const BASE = [
  ["c23490","Tarte aux pommes",227,2.5,32.7,8.8,"part","parts",120,"ns","ep"],
  ["c23495","Tarte aux fruits",231,3.5,36.5,6.9,"part","parts",120,"ns","ep","fraises"],
  ["c23525","Flan pâtissier",211,4.0,33.2,6.8,"part","parts",130,"ns","ep"],
+ ["c23684","Galette des rois à la frangipane",438,7.6,33.4,30.0,"part","parts",90,"fs","ep","epiphanie pithiviers feve"],
  ["c24666","Mille-feuille",292,3.9,43.7,11.3,"pièce","pièces",120,"ns","ep","millefeuille"],
  ["c23032","Brownie",458,5.9,50.6,25.4,"part","parts",60,"ns","ep"],
  ["c23080","Quatre-quarts, cake",440,5.9,46.0,25.6,"tranche","tranches",40,"ns","ep","gateau"],
