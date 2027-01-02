@@ -1261,14 +1261,17 @@ function suiteSeance(w, ei) {
   }
   return null;
 }
-/* Rang de régularité, de E à S, en XP. Chaque jour rapporte jusqu'à 10 XP : 6 quand au moins deux repas sont notés, 2 quand la cible d'eau est atteinte,
+/* Rang de régularité, de E à S, en XP. Chaque jour rapporte jusqu'à 10 XP : 5 quand la cible d'eau est atteinte, 3 quand au moins deux repas sont notés,
    2 quand les protéines atteignent 85 % de leur cible. Chaque semaine ajoute 38 XP pour les séances prévues et 20 pour une pesée : 128 au plus.
    Les XP ne récompensent ni la vitesse de perte ni le fait de manger moins : un écart noté compte comme un repas noté, et noter plus ne fait jamais perdre d'XP
    (c'est pourquoi rester sous une cible de calories ne rapporte rien).
    Les semaines récentes sont recalculées d'après les données chargées, les plus anciennes viennent du registre (S.rang).
-   Registre d'une semaine : [jours notés, séances, pesée, séances prévues, jours d'eau, jours de protéines]. */
+   Registre d'une semaine : [jours notés, séances, pesée, séances prévues, jours d'eau, jours de protéines].
+   Changer le barème ne fait perdre d'XP à personne : tant que le registre ne porte pas le numéro du barème en cours (S.rang.r), le total vaut le plus haut
+   des deux barèmes ; l'écart est ensuite figé une fois pour toutes dans S.rang.b (XP acquis), et tout ce qui suit se compte au nouveau barème. */
 const RANGS = [['E', 0], ['D', 150], ['C', 400], ['B', 800], ['A', 1300], ['S', 1900]];
-const XP = { repas: 6, eau: 2, prot: 2, seances: 38, pesee: 20 }, XP_JOUR = XP.repas + XP.eau + XP.prot, XP_SEMAINE = 7 * XP_JOUR + XP.seances + XP.pesee, PART_PROT = 0.85;
+const XP = { repas: 3, eau: 5, prot: 2, seances: 38, pesee: 20 }, XP_JOUR = XP.repas + XP.eau + XP.prot, XP_SEMAINE = 7 * XP_JOUR + XP.seances + XP.pesee, PART_PROT = 0.85;
+const REGLES_XP = 2, XP_AVANT = { repas: 6, eau: 2, prot: 2, seances: 38, pesee: 20 };          // barème 1, jusqu'au 2 janvier 2027 : les repas valaient 6, l'eau 2
 function repasNotes(day) { if (!day || !day.meals) return 0; let n = 0; for (const s of Object.keys(day.meals)) if ((day.meals[s] || []).length) n++; return n; }
 function jourNote(day) { return repasNotes(day) >= 2; }
 function typeDuJour(S, d) { const j = (S.days || {})[d]; return (j && j.type) || ((S.profile || {}).jours || {})[jourKey(d)] || 'repos'; }
@@ -1280,7 +1283,7 @@ function missionsJour(S, d, today, T) {
   r.xp = (r.repasOk ? XP.repas : 0) + (r.eauOk ? XP.eau : 0) + (r.protOk ? XP.prot : 0);
   return r;
 }
-function ptsSemaine(e) { const n = Math.max(1, e[3] || 2); return Math.round(Math.min(7, e[0] || 0) * XP.repas + XP.seances * Math.min(e[1] || 0, n) / n + (e[2] ? XP.pesee : 0) + Math.min(7, e[4] || 0) * XP.eau + Math.min(7, e[5] || 0) * XP.prot); }
+function ptsSemaine(e, X) { X = X || XP; const n = Math.max(1, e[3] || 2); return Math.round(Math.min(7, e[0] || 0) * X.repas + X.seances * Math.min(e[1] || 0, n) / n + (e[2] ? X.pesee : 0) + Math.min(7, e[4] || 0) * X.eau + Math.min(7, e[5] || 0) * X.prot); }
 function semaineRang(lundi, S, prevues, T, today) {
   const fin = addDays(lundi, 6), m = (S.body && S.body.m) || {}, b = (S.body && S.body.b) || {};
   let j = 0, e = 0, pr = 0;
@@ -1299,12 +1302,14 @@ function rangEtat(S, today) {
     if (l !== cette && w[l]) { e[4] = Math.max(e[4], w[l][4] || 0); e[5] = Math.max(e[5], w[l][5] || 0); }      // eau et protéines d'une semaine passée : acquis, même si les cibles changent ensuite
     if (e[0] || e[1] || e[2] || e[4] || e[5]) w[l] = e; else delete w[l];
   }
-  let total = 0; for (const k of Object.keys(w)) total += ptsSemaine(w[k]);
+  let total = 0, avant = 0; for (const k of Object.keys(w)) { total += ptsSemaine(w[k]); avant += ptsSemaine(w[k], XP_AVANT); }
+  const aJour = !!S.rang && S.rang.r === REGLES_XP, acquis = aJour ? Math.max(0, Math.round(+S.rang.b || 0)) : Math.max(0, avant - total);
+  total += acquis;
   let idx = 0; RANGS.forEach((r, i) => { if (total >= r[1]) idx = i; });
   const suiv = RANGS[idx + 1] || null, base = RANGS[idx][1], e = w[cette] || [0, 0, 0, prevues, 0, 0], jours = [];
   for (let i = 0; i < 7; i++) { const d = addDays(cette, i); jours.push({ d, xp: d > today ? null : missionsJour(S, d, today, T).xp }); }
   return {
-    w, total, idx, lettre: RANGS[idx][0], base, suivant: suiv ? { lettre: suiv[0], seuil: suiv[1], manque: suiv[1] - total } : null,
+    w, total, acquis, aJour, idx, lettre: RANGS[idx][0], base, suivant: suiv ? { lettre: suiv[0], seuil: suiv[1], manque: suiv[1] - total } : null,
     pct: suiv ? clamp((total - base) / (suiv[1] - base) * 100, 0, 100) : 100, etoiles: suiv ? 0 : Math.floor((total - base) / 500),
     semaine: { j: e[0], s: e[1], p: e[2], n: prevues, e: e[4] || 0, pr: e[5] || 0, pts: ptsSemaine([e[0], e[1], e[2], prevues, e[4], e[5]]), max: XP_SEMAINE, jours },
     jour: Object.assign(missionsJour(S, today, today, T), { max: XP_JOUR, actif: !!T }),
@@ -1506,4 +1511,4 @@ function serieSport(w, today) {
   return { n, fin, auj, enJeu: !auj && n > 0, record, faites: Math.min(e[1] || 0, prevues), prevues, reste: Math.max(0, prevues - (e[1] || 0)), cran: cranSerie(n, PALIERS_SPORT), palier: PALIERS_SPORT.find(p => p > n) || null, dern };
 }
 
-if (typeof module !== 'undefined') module.exports = { HEURES_DEF, ECARTS, minDe, hhmm, hTexte, dureeTexte, heuresDe, heuresBrutes, etatRepas, quandRepas, planTexte, EAU_DEF, eauDe, RAYONS, serieEau, registreEau, serieSport, XP, XP_JOUR, XP_SEMAINE, missionsJour, cranSerie, PALIERS_EAU, PALIERS_SPORT, F, MEALS, MEAL, SEMAINE, JOURS, SLOTS, platTexte, motsCles, noteRecherche, chercherAliments, qtyText, achatText, macros, macrosRepas, macrosItem, nomsSans, nomsPlus, versionTexte, nomIng, qteIng, plusPropre, sansDe, buildDay, alternatives, nouvelleSemaine, courses, computeTargets, cibleJour, tendance, lissage, comparer, fiabiliteBilans, dateFeuille, lireTanitaTexte, totalJour, statsJournal, resumeSeance, suiteSeance, lirePlanche, CADRE_AVATAR, detourer, fondreBords, teinteAvatar, TEINTES_RANG, ecartTeinte, accordRangs, MOTS, motDuJour, forceExo, histoExo, dernierExo, tendancePerf, analyse, appliquerAdj, peutBaisser, fracText, addDays, jourKey, mondayOf, dayNum, nf, sgn, isoOf, dateOf, planObjectif, poidsPlan, resteDuJour, appliquerAj, rangEtat, ptsSemaine, jourNote, RANGS, crans };
+if (typeof module !== 'undefined') module.exports = { HEURES_DEF, ECARTS, minDe, hhmm, hTexte, dureeTexte, heuresDe, heuresBrutes, etatRepas, quandRepas, planTexte, EAU_DEF, eauDe, RAYONS, serieEau, registreEau, serieSport, XP, XP_JOUR, XP_SEMAINE, REGLES_XP, XP_AVANT, missionsJour, cranSerie, PALIERS_EAU, PALIERS_SPORT, F, MEALS, MEAL, SEMAINE, JOURS, SLOTS, platTexte, motsCles, noteRecherche, chercherAliments, qtyText, achatText, macros, macrosRepas, macrosItem, nomsSans, nomsPlus, versionTexte, nomIng, qteIng, plusPropre, sansDe, buildDay, alternatives, nouvelleSemaine, courses, computeTargets, cibleJour, tendance, lissage, comparer, fiabiliteBilans, dateFeuille, lireTanitaTexte, totalJour, statsJournal, resumeSeance, suiteSeance, lirePlanche, CADRE_AVATAR, detourer, fondreBords, teinteAvatar, TEINTES_RANG, ecartTeinte, accordRangs, MOTS, motDuJour, forceExo, histoExo, dernierExo, tendancePerf, analyse, appliquerAdj, peutBaisser, fracText, addDays, jourKey, mondayOf, dayNum, nf, sgn, isoOf, dateOf, planObjectif, poidsPlan, resteDuJour, appliquerAj, rangEtat, ptsSemaine, jourNote, RANGS, crans };

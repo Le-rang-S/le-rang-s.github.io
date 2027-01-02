@@ -1074,6 +1074,7 @@ function nettoyerImport(r) {
   const foods = { v: 1, list: (Array.isArray(r.mes_aliments && r.mes_aliments.list) ? r.mes_aliments.list : []).slice(0, MAX_MES).map(r0 => { const it = item(r0); if (!it) return null; const o = { id: it.id, n: it.n, k: it.k, p: it.p, g: it.g, l: it.l }, u = tx(r0.u, 30).trim(); if (u) o.u = u; return o; }).filter(Boolean) };
   const rang = { v: 1, w: {} }, w0 = (r.rangs && r.rangs.w && typeof r.rangs.w === 'object' ? r.rangs.w : {});
   for (const k of Object.keys(w0)) if (ISO.test(k) && Array.isArray(w0[k])) rang.w[k] = w0[k].slice(0, 6).map(x => Math.round(nb(x, 0, 7) || 0));
+  if (r.rangs && r.rangs.r === REGLES_XP) { rang.r = REGLES_XP; rang.b = Math.round(nb(r.rangs.b, 0, 100000) || 0); }          // XP acquis avant le barème en cours ; une sauvegarde plus ancienne les recalcule
   const e0 = r.rangs && r.rangs.e; if (e0 && typeof e0 === 'object') rang.e = { d: ISO.test(e0.d || '') ? e0.d : null, n: Math.round(nb(e0.n, 0, 100000) || 0), m: Math.round(nb(e0.m, 0, 100000) || 0) };          // registre de la série d'eau
   return { profile, body, program, plan, foods, coach: null, rang, days, workouts };
 }

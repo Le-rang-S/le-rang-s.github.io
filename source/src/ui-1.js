@@ -208,7 +208,13 @@ function mutate(key, fn, o) {
   if (!o || !o.quiet) scheduleRender(o && o.wait ? 90 : 0);
   return true;
 }
-/* Registre du rang : mis à jour après une saisie, jamais au simple chargement. */
+/* Barème changé : les XP déjà gagnés sont figés une fois dans le registre, sans attendre, pour que la saisie suivante compte déjà au nouveau barème. */
+function figerXp() {
+  if (!RANG || RANG.aJour || !S.profile || !canWrite() || (Sync.mode === 'cloud' && !Sync.synced)) return;
+  const et = RANG;
+  if (mutate('rang', r => { r.v = 1; r.w = et.w; r.b = et.acquis; r.r = REGLES_XP; }, { quiet: true })) RANG = rangEtat(S, TODAY);
+}
+/* Registre du rang : mis à jour après une saisie, jamais au simple chargement (sauf pour figer les XP acquis, ci-dessus). */
 let rangT = 0;
 function majRang() {
   clearTimeout(rangT);
@@ -216,8 +222,9 @@ function majRang() {
     if (!S.profile || !canWrite() || (Sync.mode === 'cloud' && !Sync.synced)) return;
     const jr = S.days && S.days[TODAY], cp = TG && jr && totalJour(jr).n > 0 ? cibleJour(TG, typeOf(TODAY)).p : null;
     if (cp && jr.pc !== cp) mutate('days/' + TODAY, day => { day.pc = cp; }, { quiet: true });      // la cible de protéines du jour reste notée avec lui : les XP d'un jour passé ne bougent plus
-    const w = rangEtat(S, TODAY).w, e0 = (S.rang && S.rang.e) || null, e = TG ? registreEau(serieEau(S.days, TODAY, cibleEau, e0, tousLesJours()), e0) : e0;
-    if (JSON.stringify(w) !== JSON.stringify((S.rang && S.rang.w) || {}) || JSON.stringify(e) !== JSON.stringify(e0)) mutate('rang', r => { r.v = 1; r.w = w; if (e) r.e = e; }, { quiet: true });
+    const et = rangEtat(S, TODAY), w = et.w, e0 = (S.rang && S.rang.e) || null, e = TG ? registreEau(serieEau(S.days, TODAY, cibleEau, e0, tousLesJours()), e0) : e0;
+    // barème changé : les XP déjà gagnés sont figés une fois (r.b), puis tout se compte au nouveau barème
+    if (!et.aJour || JSON.stringify(w) !== JSON.stringify((S.rang && S.rang.w) || {}) || JSON.stringify(e) !== JSON.stringify(e0)) mutate('rang', r => { r.v = 1; r.w = w; if (e) r.e = e; if (r.r !== REGLES_XP) { r.b = et.acquis; r.r = REGLES_XP; } }, { quiet: true });
   }, 1200);
 }
 
@@ -400,7 +407,7 @@ function chrome(on) {
   $('#subtitle').textContent = UI.tab === 'accueil' ? cap(fmtLong(TODAY)) : '';
   kj.textContent = KANJI[UI.tab] || '';
   rb.hidden = !RANG;
-  if (RANG) { rb.className = 'rkb r-' + RANG.lettre; rb.innerHTML = '<small>Rang</small><b>' + RANG.lettre + '</b><i class="rkb-x" style="--v:' + RANG.pct.toFixed(1) + '"></i>'; rb.setAttribute('aria-label', xpLabel(RANG) + '. Voir le détail'); }
+  if (RANG) { rb.className = 'rkb r-' + RANG.lettre; rb.innerHTML = xpJauge(RANG); rb.setAttribute('aria-label', xpLabel(RANG) + '. Voir le détail'); }
   for (const b of $$('#tabs button')) { if (b.dataset.tab === UI.tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }
 }
 /* Passage de rang : un message et le tampon qui claque, sans rien ouvrir sous le doigt. */
@@ -446,7 +453,7 @@ function render() {
     return;
   }
   TG = computeTargets(S.profile, S.body, TODAY);
-  RANG = TG ? rangEtat(S, TODAY) : null; suiviRang(); suiviXp();
+  RANG = TG ? rangEtat(S, TODAY) : null; figerXp(); suiviRang(); suiviXp();
   SERIES = RANG ? { eau: serieEau(S.days, TODAY, cibleEau, (S.rang || {}).e, tousLesJours()), sport: serieSport(RANG.w, TODAY) } : null; suiviSeries();
   chrome(true);
   const y = sc.scrollTop;
@@ -805,7 +812,7 @@ function avatarMot(d, type) {
 }
 function caseDuJour(d, type, tot, cj) {
   const reste = Math.round(cj.k - tot.k), pct = clamp(tot.k / cj.k * 100, 0, 100), av = avatarCase();
-  return '<section class="today"><div class="today-a' + (av ? ' av r-' + RANG.lettre : '') + '"><i class="today-fx" aria-hidden="true"></i>' + av + '<div class="today-h"><span class="plate">' + (type === 'repos' ? 'Jour de repos' : 'Jour de séance ' + TYPES_L[type]) + '</span><button class="chip" data-a="type" data-d="' + d + '">Changer' + ic('chevron-down', 's') + '</button></div>'
+  return '<section class="today"><div class="today-a' + (av ? ' av r-' + RANG.lettre : '') + '"><i class="today-fx" aria-hidden="true"></i><span class="ciel" aria-hidden="true">' + nuage('c') + nuage('d') + '</span>' + av + '<div class="today-h"><span class="plate">' + (type === 'repos' ? 'Jour de repos' : 'Jour de séance ' + TYPES_L[type]) + '</span><button class="chip" data-a="type" data-d="' + d + '">Changer' + ic('chevron-down', 's') + '</button></div>'
     + '<p class="today-n"><b class="fig num">' + nf(Math.abs(reste)) + '</b><span class="plate">' + (reste >= 0 ? 'kcal restantes' : 'kcal au-dessus de la cible') + '</span></p>'
     + '<span class="meter thick" style="--c:var(--yellow);--v:' + pct.toFixed(1) + '" role="img" aria-label="Énergie : ' + nf(Math.round(tot.k)) + ' sur ' + nf(cj.k) + ' kcal"><i></i></span>'
     + '<p class="today-s"><span class="plate num" style="font-size:13px;font-weight:700">' + nf(Math.round(tot.k)) + ' mangées sur ' + nf(cj.k) + '</span></p></div>' + (av ? avatarMot(d, type) : '')
@@ -870,9 +877,9 @@ function semainier(s) {
 function missionsHtml(r) {
   const j = r.jour, s = r.semaine, parSeance = Math.round(XP.seances / s.n), gagne = Math.round(XP.seances * Math.min(s.s, s.n) / s.n), encours = s.s > 0 && s.s < s.n;
   return '<div class="mis-g"><h3 class="mis-h">Aujourd’hui<small class="num"><b>' + j.xp + '</b> XP sur ' + j.max + '</small></h3>'
+    + (j.actif ? mission(j.eauOk, 'Boire ' + litres(j.eauCible) + ' L d’eau', litres(j.eau) + ' L sur ' + litres(j.eauCible) + ' L', '+' + XP.eau + ' XP') : '')          // l'eau d'abord : c'est la mission qui rapporte le plus
     + mission(j.repasOk, 'Noter au moins 2 repas', j.repas ? pl(j.repas, 'repas noté', 'repas notés') : 'aucun pour l’instant', '+' + XP.repas + ' XP', { a: 'go', tab: 'repas', sub: 'journal' })
-    + (j.actif ? mission(j.eauOk, 'Boire ' + litres(j.eauCible) + ' L d’eau', litres(j.eau) + ' L sur ' + litres(j.eauCible) + ' L', '+' + XP.eau + ' XP')
-      + mission(j.protOk, 'Atteindre ' + nf(j.protSeuil) + ' g de protéines', nf(Math.round(j.prot)) + ' g' + (j.protOk ? '' : ' pour l’instant'), '+' + XP.prot + ' XP', { a: 'go', tab: 'repas', sub: 'journal' }) : '') + '</div>'
+    + (j.actif ? mission(j.protOk, 'Atteindre ' + nf(j.protSeuil) + ' g de protéines', nf(Math.round(j.prot)) + ' g' + (j.protOk ? '' : ' pour l’instant'), '+' + XP.prot + ' XP', { a: 'go', tab: 'repas', sub: 'journal' }) : '') + '</div>'
     + '<div class="mis-g"><h3 class="mis-h">Cette semaine<small class="num"><b>' + s.pts + '</b> XP sur ' + s.max + '</small></h3>' + semainier(s)
     + mission(s.s >= s.n, s.n > 1 ? 'Faire tes ' + s.n + ' séances' : 'Faire ta séance', s.s + ' sur ' + s.n + (s.n > 1 ? ', ' + parSeance + ' XP par séance' : ''), encours ? gagne + ' / ' + XP.seances + ' XP' : '+' + XP.seances + ' XP', { a: 'go', tab: 'sport', part: encours })
     + mission(!!s.p, 'Te peser une fois', s.p ? 'fait' : 'un bilan compte aussi', '+' + XP.pesee + ' XP', s.p ? {} : { a: 'mesure' }) + '</div>';
@@ -881,7 +888,7 @@ function missionsHtml(r) {
 function reglesXp(n) {
   const kv = (t, x) => '<div class="kv"><span>' + t + '</span><b class="num">' + x + ' XP</b></div>';
   return '<p style="margin-top:6px;max-width:62ch">Chaque objectif atteint remplit la jauge. Quand elle est pleine, tu passes au rang suivant.</p>'
-    + '<h4 class="xp-h">Chaque jour</h4><div class="rows">' + kv('Au moins 2 repas notés', XP.repas) + kv('Ta cible d’eau atteinte', XP.eau) + kv('Tes protéines à 85 % de la cible, ou plus', XP.prot) + '</div>'
+    + '<h4 class="xp-h">Chaque jour</h4><div class="rows">' + kv('Ta cible d’eau atteinte', XP.eau) + kv('Au moins 2 repas notés', XP.repas) + kv('Tes protéines à 85 % de la cible, ou plus', XP.prot) + '</div>'
     + '<h4 class="xp-h">Chaque semaine</h4><div class="rows">' + kv(n > 1 ? 'Chaque séance prévue (' + n + ' par semaine)' : 'Ta séance de la semaine', Math.round(XP.seances / n)) + kv('Une pesée ou un bilan', XP.pesee) + '</div>'
     + '<p class="hint num" style="margin-top:10px">Soit ' + XP_JOUR + ' XP par jour au plus, et ' + XP_SEMAINE + ' XP pour une semaine complète. Les XP s’additionnent d’une semaine à l’autre.</p>'
     + '<p style="margin-top:10px;max-width:62ch">Le rang récompense la régularité, jamais la vitesse. Un écart noté compte autant qu’un repas du plan, et noter quelque chose en plus ne fait jamais perdre d’XP. Manger moins ou perdre plus vite ne rapporte rien : c’est voulu.</p>';
