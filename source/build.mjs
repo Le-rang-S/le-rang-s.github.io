@@ -56,8 +56,8 @@ const tete = [
   '<meta name="theme-color" content="#0e1024">',
   '<meta name="referrer" content="no-referrer">',
   '<link rel="manifest" href="manifest.webmanifest">',
-  '<link rel="icon" type="image/png" sizes="192x192" href="icons/icone-192.png">',
-  '<link rel="apple-touch-icon" href="icons/icone-180.png">',
+  '<link rel="icon" type="image/png" sizes="192x192" href="icons/icone3-192.png">',
+  '<link rel="apple-touch-icon" href="icons/icone3-180.png">',
 ].join('\n');
 fs.writeFileSync(S + 'index.html', page(tete, faces(p => 'fonts/' + p[5]), '<script src="app.js"></script>'));
 fs.writeFileSync(S + 'app.js', js);
@@ -66,9 +66,10 @@ for (const f of ['pdf.min.js', 'pdf.worker.min.js']) fs.copyFileSync('node_modul
 fs.writeFileSync(S + 'manifest.webmanifest', JSON.stringify({
   name: 'Rang S', short_name: 'Rang S', lang: 'fr', dir: 'ltr', start_url: './', scope: './', display: 'standalone', orientation: 'portrait',
   background_color: '#0e1024', theme_color: '#0e1024', description: 'Nutrition, musculation et suivi de composition corporelle. Les données restent sur le téléphone.',
-  icons: [{ src: 'icons/icone-192.png', sizes: '192x192', type: 'image/png' }, { src: 'icons/icone-512.png', sizes: '512x512', type: 'image/png' }, { src: 'icons/icone-masque-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }],
+  // Le nom des fichiers d'icône porte un numéro : pour qu'un téléphone remplace l'icône déjà posée sur l'écran d'accueil, il faut une nouvelle adresse (voir tools/icones.mjs).
+  icons: [{ src: 'icons/icone3-192.png', sizes: '192x192', type: 'image/png' }, { src: 'icons/icone3-512.png', sizes: '512x512', type: 'image/png' }, { src: 'icons/icone3-masque-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }],
 }, null, 1) + '\n');
-const socle = ['./', 'index.html', 'app.js', 'manifest.webmanifest', 'icons/icone-192.png', 'icons/badge-96.png'].concat(POLICES.map(p => 'fonts/' + p[5]));
+const socle = ['./', 'index.html', 'app.js', 'manifest.webmanifest', 'icons/icone3-192.png', 'icons/badge-96.png'].concat(POLICES.map(p => 'fonts/' + p[5]));
 fs.writeFileSync(S + 'sw.js', lire('src/sw.src.js').split('@@EMPREINTE@@').join(empreinte).split('"@@SOCLE@@"').join(JSON.stringify(socle)));
 fs.writeFileSync(S + '.nojekyll', '');
 
