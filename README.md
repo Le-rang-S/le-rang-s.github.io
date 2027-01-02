@@ -29,7 +29,9 @@ Elle s'installe sur un téléphone Android depuis Chrome et fonctionne sans rés
 2. Menu ⋮, puis « Ajouter à l'écran d'accueil » ou « Installer l'application ».
 3. Lance Rang S depuis son icône : l'étoile jaune marquée d'un S, devant un soleil rouge, au-dessus des nuages. Pour reprendre des données existantes : Réglages, puis « Importer ».
 
-Quand l'icône change, l'écran d'accueil ne la remplace pas à la seconde : c'est Chrome qui refait l'appli installée. Il vérifie à l'ouverture de l'appli (une fois par jour au plus), puis l'applique une fois l'appli fermée, le téléphone branché et en Wi-Fi ; il peut demander de valider le changement. Pour ne pas attendre : dans Chrome, ouvrir `chrome://webapks`, puis « Update » sur la ligne de Rang S. Ne pas désinstaller l'appli pour ça : ses données vivent dans le navigateur.
+Quand l'icône change, l'écran d'accueil ne la remplace pas à la seconde : c'est Chrome qui refait l'appli installée, aucune page ne peut le faire à sa place. Il relit la fiche de l'appli (`manifest.webmanifest`) à l'ouverture, une fois par jour au plus, puis applique le changement une fois l'appli fermée, le téléphone branché et en Wi-Fi ; il peut demander de le valider. Pour ne pas attendre : dans Chrome, ouvrir `chrome://webapks`, toucher « Update Rang S », puis ouvrir Rang S et la refermer. Ne pas désinstaller l'appli pour ça : ses données vivent dans le navigateur.
+
+Pour que Chrome voie la nouvelle icône dès cette ouverture, la fiche de l'appli est toujours lue sur le réseau d'abord (`sw.src.js`) ; le reste des fichiers vient du cache, ce qui fait marcher l'appli hors ligne.
 
 ## Où sont les données
 
@@ -76,7 +78,7 @@ npm install
 npm run build
 ```
 
-`npm run build` réécrit les fichiers du site à la racine du dépôt. Après un envoi sur la branche `main`, GitHub Pages publie la nouvelle version, et le téléphone la récupère à l'ouverture suivante.
+`npm run build` réécrit les fichiers du site à la racine du dépôt. Après un envoi sur la branche `main`, GitHub Pages publie la nouvelle version, et le téléphone la récupère à l'ouverture suivante. Pour l'avoir tout de suite : Réglages, puis « Chercher une mise à jour » ; l'appli installe la dernière version et redémarre, sans toucher aux données.
 
 Le code vit dans `source/src/` : `core.js` (aliments des recettes, menus, calculs), `aliments.js` (aliments du quotidien), `ui-1.js` à `ui-3.js` (interface), `index.src.html` (styles et ossature), `sw.src.js` (fonctionnement hors ligne).
 
