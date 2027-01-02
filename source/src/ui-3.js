@@ -663,17 +663,23 @@ function ficheBilan(b) {
 function vBilans() {
   const bl = bilans(S.body), M = Object.assign({}, MARGES, S.profile.marges || {});
   let h = '<div class="acts" style="margin-top:14px"><label class="btn filebtn">Importer un bilan<input type="file" id="bilan-f" accept="image/*,application/pdf" data-c="bilan-f"></label><button class="btn line" data-a="bilan-new">Saisir à la main</button></div>';
-  h += '<p class="hint" style="margin-top:8px">Photo, capture d’écran ou PDF de la feuille Tanita : les valeurs sont relues, puis tu les valides.</p>';
+  h += '<p class="hint" style="margin-top:8px">Dépose ici le PDF de ta feuille Tanita : ses valeurs sont lues sur place, sans clé ni crédit. Une photo ou une capture d’écran passent aussi, relues par Claude. Dans tous les cas, tu valides avant d’enregistrer.</p>';
   if (!bl.length) return h + '<p class="empty">Aucun bilan pour l’instant.</p>';
   const b = bl.find(x => x.d === UI.cmpB) || bl[bl.length - 1];
   if (bl.length >= 2) {
     const a = bl.find(x => x.d === UI.cmpA && x.d < b.d) || bl[Math.max(0, bl.indexOf(b) - 1)], lg = comparer(a, b, S.profile.marges);
     const o = (id, cur, liste) => '<select class="in" id="' + id + '" data-c="cmp" data-k="' + id + '" aria-label="' + (id === 'cmpA' ? 'Premier bilan' : 'Second bilan') + '">' + liste.map(x => '<option value="' + esc(x.d) + '"' + (x.d === cur.d ? ' selected' : '') + '>' + fmtJ(x.d, { day: 'numeric', month: 'short', year: 'numeric' }) + '</option>').join('') + '</select>';
     h += '<section class="sec"><div class="sec-h"><h2>Comparer deux bilans</h2></div><div class="grid2">' + o('cmpA', a, bl.filter(x => x.d < b.d)) + o('cmpB', b, bl.slice(1)) + '</div>';
-    const dg = lg.find(l => l.id === 'mg'), dm = lg.find(l => l.id === 'mm'), dp = lg.find(l => l.id === 'poids');
-    if (dg && dp && dp.d < -M.poids && dg.d < 0) h += '<p style="margin-top:10px;max-width:62ch">Sur ' + nf(-dp.d, 1) + ' kg perdus, ' + nf(Math.min(100, Math.round(dg.d / dp.d * 100))) + ' % viennent de la masse grasse' + (dm ? (dm.lec === 'marge' ? ', et ta masse musculaire est stable.' : dm.d < 0 ? ', mais ta masse musculaire recule aussi.' : ', et ta masse musculaire progresse.') : '.') + '</p>';
+    const dg = lg.find(l => l.id === 'mg'), dm = lg.find(l => l.id === 'mm'), dp = lg.find(l => l.id === 'poids'), fb = fiabiliteBilans(a, b, S.profile.marges);
+    if (fb.rapide) {          // trop rapproché pour juger le muscle : on le dit, au lieu d'annoncer une perte ou un gain
+      const perdu = fb.d < 0, jours = fb.jours + ' jour' + (fb.jours > 1 ? 's' : '');
+      h += '<div class="note" id="cmp-rapide" style="margin-top:10px"><span class="t-info">' + ic('info') + '</span><b>Bilans trop rapprochés pour juger le muscle</b><p>Ces deux bilans n’ont que ' + jours + ' d’écart, et la balance affiche ' + sgn(fb.d, 1) + ' kg de muscle. Le corps ne peut pas en ' + (perdu ? 'perdre' : 'gagner') + ' autant si vite : l’écart vient surtout de la mesure.'
+        + ' La balance estime le muscle d’après l’eau du corps, qui varie avec l’hydratation, un repas, une séance ou l’heure. Quand elle lit ' + (perdu ? 'moins' : 'plus') + ' d’eau, elle compte ' + (perdu ? 'moins' : 'plus') + ' de muscle et, du même coup, ' + (perdu ? 'plus' : 'moins') + ' de graisse.'
+        + (fb.eau != null && Math.abs(fb.eau) >= 0.3 && (fb.eau < 0) === perdu ? ' L’eau mesurée a d’ailleurs ' + (perdu ? 'baissé' : 'monté') + ' de ' + nf(Math.abs(fb.eau), 1) + ' kg.' : '')
+        + (dp ? ' Le poids, lui, est sûr : ' + sgn(dp.d, 1) + ' kg.' : '') + ' Pour juger graisse et muscle, compare des bilans espacés de trois à quatre semaines, pris dans les mêmes conditions.</p></div>';
+    } else if (dg && dp && dp.d < -M.poids && dg.d < 0) h += '<p style="margin-top:10px;max-width:62ch">Sur ' + nf(-dp.d, 1) + ' kg perdus, ' + nf(Math.min(100, Math.round(dg.d / dp.d * 100))) + ' % viennent de la masse grasse' + (dm ? (dm.lec === 'marge' ? ', et ta masse musculaire est stable.' : dm.d < 0 ? ', mais ta masse musculaire recule aussi.' : ', et ta masse musculaire progresse.') : '.') + '</p>';
     h += '<div class="rows" style="margin-top:6px">' + lg.map(l => {
-      const txt = l.lec === 'marge' ? 'dans la marge d’erreur (±' + nf(l.marge, 1) + ')' : (l.lec === 'baisse' ? 'baisse réelle' : 'hausse réelle');
+      const txt = l.lec === 'marge' ? 'dans la marge d’erreur (±' + nf(l.marge, 1) + ')' : l.lec === 'eau' ? 'trop rapide pour être réel' : (l.lec === 'baisse' ? 'baisse réelle' : 'hausse réelle');
       return '<div class="row"><div class="row-m"><span class="row-t">' + l.nom + '</span>' + pill(l.lec === 'marge' || l.bon == null ? 'info' : l.bon ? 'ok' : 'warn', txt) + '</div><div class="row-v num"><b>' + sgn(l.d, 1) + (l.unite ? ' ' + l.unite : '') + '</b><br><span class="sub">' + nf(l.a, 1) + ' → ' + nf(l.b, 1) + '</span></div></div>';
     }).join('') + '</div></section>';
   }
@@ -689,7 +695,8 @@ ACTIONS['bilan-new'] = () => openSheet('bilan', { val: { date: TODAY } });
 ACTIONS['bilan-edit'] = el => { const b = S.body.b[el.dataset.d]; if (b) openSheet('bilan', { val: Object.assign({ date: el.dataset.d }, clone(b)), orig: el.dataset.d }); };
 SHEETS.bilan = s => {
   const v = s.val || {}, sg = v.seg || {}, deux = k => { const a = Array.isArray(sg[k]) ? sg[k] : []; return [a[0], a[1]]; };
-  let h = (s.url ? '<img class="photo" src="' + esc(s.url) + '" alt="Bilan importé">' : '') + (s.busy ? '<p class="empty">Lecture du bilan en cours…</p>' : '') + (s.msg ? '<p class="empty">' + esc(s.msg) + '</p>' : '') + (s.lu ? '<p class="hint" style="padding-top:8px">Valeurs relues par Claude : compare-les à la feuille et corrige ce qui ne colle pas.</p>' : '');
+  let h = (s.url ? '<img class="photo" src="' + esc(s.url) + '" alt="Bilan importé">' : '') + (s.busy ? '<p class="empty">Lecture du bilan en cours…</p>' : '') + (s.msg ? '<p class="empty">' + esc(s.msg) + '</p>' : '') + (s.lu === 'pdf' ? '<p class="hint" id="bilan-lu" style="padding-top:8px">Valeurs lues directement dans le PDF, sans passer par Claude. Jette un œil, puis enregistre.</p>' : s.lu ? '<p class="hint" id="bilan-lu" style="padding-top:8px">Valeurs relues par Claude : compare-les à la feuille et corrige ce qui ne colle pas.</p>' : '')
+    + (s.dateLue ? '<p class="hint" id="bilan-date" style="padding-top:6px">' + pill('warn', 'Date à vérifier') + ' La feuille indique « ' + esc(s.dateLue) + ' ». ' + (s.dateOk ? 'Je l’ai lue comme le ' + fmtJ(s.dateOk, { day: 'numeric', month: 'long', year: 'numeric' }) + '.' : 'Je n’ai pas su la lire : choisis la date du bilan.') + '</p>' : '');
   h += '<form data-f="bilan" id="f-bilan">' + fld('date', 'Date du bilan', v.date || TODAY, { type: 'date', max: TODAY }) + '<div class="grid2">'
     + CHAMPS.map(c => fld('b-' + c[0], c[1] + (c[2] ? ' (' + c[2] + ')' : ''), fv(v[c[0]]), { mode: 'decimal' })).join('') + '</div>'
     + '<h3 style="margin-top:14px">Analyse par segment <small class="sub">facultatif</small></h3><div class="grid2">' + fld('s-mt', 'Muscle du tronc (kg)', fv(sg.mt), { mode: 'decimal' }) + fld('s-gt', 'Graisse du tronc (%)', fv(sg.gt), { mode: 'decimal' })
@@ -714,8 +721,8 @@ FORMS.bilan = f => {
 ACTIONS['bilan-suppr'] = () => { const d = SHEET.orig; confirmer('Supprimer ce bilan ?', 'Les valeurs de ce bilan seront effacées. La pesée du même jour est conservée.', 'Supprimer', () => mutate('body', b => { delete b.b[d]; })); };
 
 const PROMPT_BILAN = 'Tu lis la photo, la capture ou le PDF d’une feuille de résultats de balance à impédance (Tanita ou équivalent). Relève uniquement les valeurs imprimées de la colonne des résultats, sans rien estimer ni calculer, et sans confondre avec les colonnes « désirable » ou « objectifs ». Réponds avec un seul objet JSON, sans texte autour, avec exactement ces clés, null quand la valeur n’apparaît pas : '
-  + '{"date":"AAAA-MM-JJ","poids":kg,"tg":taux de masse grasse en %,"mg":masse grasse en kg,"mm":masse musculaire en kg,"os":masse osseuse en kg,"imc":nombre,"agem":âge métabolique,"eau":eau corporelle totale en %,"bmr":métabolisme de base en kcal,"visc":niveau de graisse viscérale,"seg":{"mt":muscle du tronc en kg,"mb":[bras à gauche de la feuille, bras à droite],"mj":[jambe à gauche, jambe à droite],"gt":graisse du tronc en %,"gb":[bras à gauche, bras à droite],"gj":[jambe à gauche, jambe à droite]}} '
-  + 'Pièges fréquents : sur certaines feuilles, la ligne « Masse maigre » de 2 à 4 kg est en réalité la masse osseuse, à ranger dans "os". Le point peut servir de séparateur de milliers : « 1.850 kcal » vaut 1850 kcal. La date est au format jour/mois/année.';
+  + '{"titre":"titre imprimé en haut de la feuille","date":"date de la mesure, recopiée telle qu’elle est imprimée, sans la convertir","poids":kg,"tg":taux de masse grasse en %,"mg":masse grasse en kg,"mm":masse musculaire en kg,"os":masse osseuse en kg,"imc":nombre,"agem":âge métabolique,"eau":eau corporelle totale en %,"bmr":métabolisme de base en kcal,"visc":niveau de graisse viscérale,"seg":{"mt":muscle du tronc en kg,"mb":[bras à gauche de la feuille, bras à droite],"mj":[jambe à gauche, jambe à droite],"gt":graisse du tronc en %,"gb":[bras à gauche, bras à droite],"gj":[jambe à gauche, jambe à droite]}} '
+  + 'Pièges fréquents : sur certaines feuilles, la ligne « Masse maigre » de 2 à 4 kg est en réalité la masse osseuse, à ranger dans "os". Le point peut servir de séparateur de milliers : « 1.850 kcal » vaut 1850 kcal. Ne devine pas l’ordre du jour et du mois : recopie la date comme elle est écrite.';
 function chargerScript(src) { return new Promise((ok, ko) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => ko(new Error('script')); document.head.appendChild(s); }); }
 async function pdfVersImage(file) {
   const base = AUTONOME ? 'vendor/' : 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';      // sur le téléphone, la bibliothèque est livrée avec l'appli
@@ -723,9 +730,11 @@ async function pdfVersImage(file) {
   const lib = window.pdfjsLib; lib.GlobalWorkerOptions.workerSrc = base + 'pdf.worker.min.js';
   const pdf = await lib.getDocument({ data: new Uint8Array(await file.arrayBuffer()), isEvalSupported: false }).promise, page = await pdf.getPage(1);
   const v0 = page.getViewport({ scale: 1 }), vp = page.getViewport({ scale: Math.min(3, 1900 / Math.max(v0.width, v0.height)) });
+  let textes = [];          // morceaux de texte et leur place, en fraction de la page : une feuille Tanita se lit ainsi sans passer par Claude
+  try { const tc = await page.getTextContent(); textes = (tc.items || []).filter(i => i.str && i.str.trim() && i.transform).map(i => ({ s: i.str, x: i.transform[4] / v0.width, y: 1 - i.transform[5] / v0.height, w: (i.width || 0) / v0.width })); } catch (e) { textes = []; }
   const cv = document.createElement('canvas'); cv.width = Math.round(vp.width); cv.height = Math.round(vp.height);
   await page.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise;
-  return await new Promise((ok, ko) => cv.toBlob(b => (b ? ok(b) : ko(new Error('image'))), 'image/jpeg', 0.9));
+  return { img: await new Promise((ok, ko) => cv.toBlob(b => (b ? ok(b) : ko(new Error('image'))), 'image/jpeg', 0.9)), textes };
 }
 function nettoyerBilan(r) {
   const v = {}, n = (x, lo, hi) => { const y = num(x); return y != null && y >= lo && y <= hi ? y : null; };
@@ -741,19 +750,24 @@ function nettoyerBilan(r) {
 CHANGES['bilan-f'] = async el => {
   const file = el.files && el.files[0]; el.value = ''; if (!file) return;
   openSheet('bilan', { val: { date: TODAY }, busy: true });
-  const sh = SHEET; let img = file;
-  try { if (file.type === 'application/pdf' || /\.pdf$/i.test(file.name)) img = await pdfVersImage(file); }
+  const sh = SHEET; let img = file, textes = null;
+  const modif = file.lastModified ? isoOf(new Date(file.lastModified)) : null;
+  /* La date lue sur la feuille, résolue ; s'il reste un doute (jour et mois permutables) ou qu'elle est illisible, la fiche le dit. */
+  const dater = (imprime, moisDabord) => { const dt = dateFeuille(imprime, { today: TODAY, modif, moisDabord }); if (imprime && (dt.doute || !dt.date)) { sh.dateLue = String(imprime).slice(0, 40); sh.dateOk = dt.date; } return dt.date; };
+  try { if (file.type === 'application/pdf' || /\.pdf$/i.test(file.name)) { const r = await pdfVersImage(file); img = r.img; textes = r.textes; } }
   catch (e) { if (SHEET !== sh) return; sh.busy = false; sh.msg = 'Ce PDF ne peut pas être lu ici. Fais une capture d’écran du bilan et importe l’image, ou saisis les valeurs ci-dessous.'; return renderSheet(); }
   if (SHEET !== sh) return;
   sh.url = URL.createObjectURL(img);
+  const direct = textes && textes.length ? lireTanitaTexte(textes) : null;          // feuille Tanita en PDF : les valeurs sont dans le fichier
+  if (direct) { const v = nettoyerBilan(Object.assign({}, direct.v, { date: dater(direct.date, true) })); if (v.poids != null) { sh.val = Object.assign({ date: TODAY }, v); sh.lu = 'pdf'; sh.busy = false; return renderSheet(); } }
   if (!aiImg()) { sh.busy = false; sh.msg = 'La lecture automatique n’est pas disponible dans cette vue. Recopie les valeurs de la feuille ci-dessous.'; return renderSheet(); }
   renderSheet(); sh.ctl = new AbortController();
   try {
     const r = await aiJson(PROMPT_BILAN, { images: [img], signal: sh.ctl.signal, cote: AUTONOME ? 2000 : 0 });
     if (SHEET !== sh) return;
-    const v = nettoyerBilan(r); if (v.poids == null) throw { code: 'invalid_json' };
+    const v = nettoyerBilan(Object.assign({}, r, { date: dater(r && r.date, /body\s+composition\s+analy/i.test((r && r.titre) || '')) })); if (v.poids == null) throw { code: 'invalid_json' };
     sh.val = Object.assign({ date: TODAY }, v); sh.lu = true;
-  } catch (e) { if (SHEET !== sh) return; sh.msg = aiErr(e) || 'Lecture interrompue.'; }
+  } catch (e) { if (SHEET !== sh) return; sh.msg = (aiErr(e) || 'Lecture interrompue.') + ' Tu peux aussi remplir les cases à la main.'; }
   sh.busy = false; renderSheet();
 };
 

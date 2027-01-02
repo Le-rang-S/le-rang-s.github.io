@@ -229,13 +229,17 @@ const Cle = {
 const apiEntetes = cle => ({ 'content-type': 'application/json', 'x-api-key': cle, 'anthropic-version': API.version, 'anthropic-dangerous-direct-browser-access': 'true' });
 async function apiErreur(r) {
   let m = ''; try { const j = await r.json(); m = String((j && j.error && j.error.message) || ''); } catch (e) { /* corps illisible */ }
+  const d = m.replace(/\s+/g, ' ').trim().slice(0, 200), avec = code => (d ? { code, detail: d } : { code });      // la réponse de l'API, pour que la personne sache à quoi s'en tenir
   if (r.status === 401) return { code: /^CORS requests are not allowed/i.test(m) ? 'navigateur_bloque' : 'cle_invalide' };
-  if (r.status === 402 || (r.status === 400 && /credit|spend limit|billing/i.test(m))) return { code: 'credit' };
-  if (r.status === 403) return { code: 'cle_refusee' };
+  if (r.status === 400 && /credit balance/i.test(m)) return avec('credit');                    // solde de crédits prépayés à zéro
+  if (r.status === 402) return avec('facturation');                                            // paiement ou facturation à régler
+  if (r.status === 400 && /spend limit|usage limit/i.test(m)) return avec('plafond');           // limite de dépense réglée dans la console
+  if (r.status === 400 && /credit|billing/i.test(m)) return avec('credit');
+  if (r.status === 403) return avec('cle_refusee');
   if (r.status === 404) return { code: 'modele' };
   if (r.status === 413 || (r.status === 400 && /image/i.test(m))) return { code: 'image_rejected' };
-  if (r.status === 429) return { code: 'rate_limited' };
-  return { code: 'service' };
+  if (r.status === 429) return avec('rate_limited');
+  return avec('service');
 }
 const reseau = e => (e && e.code ? e : e && e.name === 'AbortError' ? { code: 'cancelled' } : { code: 'hors_ligne' });
 /* Les modèles changent avec le temps : on demande la liste à l'API et on garde le plus récent de chaque gamme. */
@@ -316,17 +320,19 @@ function clientApi() {
 }
 
 function aiErr(e) {
-  const c = e && e.code;
+  const c = e && e.code, det = e && e.detail ? ' Réponse de l’API : « ' + e.detail + ' »' : '';
   if (c === 'cle_invalide') return 'Ta clé API n’est pas acceptée. Vérifie-la dans les réglages.';
-  if (c === 'cle_refusee') return 'Cette clé API n’a pas le droit d’utiliser ce modèle. Vérifie-la dans la console Claude.';
+  if (c === 'cle_refusee') return 'Cette clé API n’a pas le droit d’utiliser ce modèle. Vérifie-la dans la console Claude.' + det;
   if (c === 'navigateur_bloque') return 'Ton compte API refuse les appels faits depuis un navigateur. Ce réglage se change dans la console Claude.';
-  if (c === 'credit') return 'Ton compte API n’a plus de crédit. Recharge-le dans la console Claude.';
+  if (c === 'credit') return 'L’API de Claude refuse la demande : le solde de crédits du compte de ta clé est à zéro. Ce solde est à part de ton abonnement Claude. Il se consulte et se recharge dans la console Claude, page Billing.' + det;
+  if (c === 'facturation') return 'L’API de Claude signale un problème de paiement sur le compte de ta clé. Vérifie la page Billing de la console Claude.' + det;
+  if (c === 'plafond') return 'Le compte de ta clé a atteint la limite de dépense réglée dans la console Claude.' + det;
   if (c === 'hors_ligne') return 'Pas de connexion. Réessaie quand le réseau revient.';
   if (c === 'modele') return 'Ce modèle n’est plus proposé. Ouvre les réglages pour actualiser la liste.';
-  if (c === 'service') return 'Le service ne répond pas. Réessaie dans un instant.';
+  if (c === 'service') return 'Le service ne répond pas. Réessaie dans un instant.' + det;
   if (['not_granted', 'sampling_disabled', 'not_declared', 'capability_disabled', 'capability_removed'].includes(c)) { AI.off = true; scheduleRender(); return 'L’assistant n’est pas disponible dans cette vue.'; }
   if (c === 'images_unavailable') { if (AI.lim) AI.lim.images = null; return 'La lecture d’images n’est pas disponible ici. Saisis les valeurs à la main.'; }
-  if (c === 'rate_limited') return e.reason === 'usage_limit' ? 'Tu as atteint ta limite d’utilisation de Claude. Réessaie plus tard.' : 'Trop de demandes à la fois. Réessaie dans un instant.';
+  if (c === 'rate_limited') return (e.reason === 'usage_limit' ? 'Tu as atteint ta limite d’utilisation de Claude. Réessaie plus tard.' : 'Trop de demandes à la fois, ou plafond mensuel du compte atteint. Réessaie dans un instant.') + det;
   if (c === 'session_expired') return 'Ta session a expiré. Reconnecte-toi à Claude puis réessaie.';
   if (c === 'image_rejected') return 'Cette image n’est pas lisible. Essaie une photo plus nette ou une capture d’écran.';
   if (c === 'refused') return 'Claude n’a pas pu traiter cette demande. Reformule-la.';
@@ -966,12 +972,14 @@ VIEWS.accueil = () => {
 
   /* Composition */
   const bl = bilans(S.body), b = bl[bl.length - 1], bp = bl[bl.length - 2], ta = serie(S.body, 't'), tl = ta[ta.length - 1], tp = ta[ta.length - 2], MG = Object.assign({}, MARGES, S.profile.marges || {});
+  const flou = !!bp && fiabiliteBilans(bp, b, S.profile.marges).rapide;          // bilans trop rapprochés : les écarts de graisse et de muscle restent neutres
   h += '<section class="sec"><div class="sec-h"><h2>Composition</h2><button class="link" data-a="go" data-tab="corps" data-sub="suivi">Voir le suivi</button></div>';
   if (b) {
     const quand = bp ? 'depuis le ' + fmtJ(bp.d) : 'bilan du ' + fmtJ(b.d);
-    h += '<div class="tiles"><button class="tile" data-a="go" data-tab="corps" data-sub="bilans"><span class="lbl">Masse grasse</span><b class="num">' + nf(b.mg, 1) + '<small> kg</small></b><span class="sub num">' + (b.tg != null ? nf(b.tg, 1) + ' %' : '') + '</span>' + (bp ? deltaTxt(b.mg - bp.mg, 1, 'kg', 'bas', MG.mg) : '') + '</button>'
-      + '<button class="tile" data-a="go" data-tab="corps" data-sub="bilans"><span class="lbl">Muscle</span><b class="num">' + nf(b.mm, 1) + '<small> kg</small></b><span class="sub">' + quand + '</span>' + (bp ? deltaTxt(b.mm - bp.mm, 1, 'kg', 'haut', MG.mm) : '') + '</button>'
-      + '<button class="tile" data-a="' + (tl ? 'go' : 'mesure') + '" data-tab="corps"><span class="lbl">Tour de taille</span>' + (tl ? '<b class="num">' + nf(tl.v, 1) + '<small> cm</small></b><span class="sub">le ' + fmtJ(tl.d) + '</span>' + (tp ? deltaTxt(tl.v - tp.v, 1, 'cm', 'bas') : '') : '<b>à mesurer</b><span class="sub">au niveau du nombril</span>') + '</button></div>';
+    h += '<div class="tiles"><button class="tile" data-a="go" data-tab="corps" data-sub="bilans"><span class="lbl">Masse grasse</span><b class="num">' + nf(b.mg, 1) + '<small> kg</small></b><span class="sub num">' + (b.tg != null ? nf(b.tg, 1) + ' %' : '') + '</span>' + (bp ? deltaTxt(b.mg - bp.mg, 1, 'kg', flou ? null : 'bas', MG.mg) : '') + '</button>'
+      + '<button class="tile" data-a="go" data-tab="corps" data-sub="bilans"><span class="lbl">Muscle</span><b class="num">' + nf(b.mm, 1) + '<small> kg</small></b><span class="sub">' + quand + '</span>' + (bp ? deltaTxt(b.mm - bp.mm, 1, 'kg', flou ? null : 'haut', MG.mm) : '') + '</button>'
+      + '<button class="tile" data-a="' + (tl ? 'go' : 'mesure') + '" data-tab="corps"><span class="lbl">Tour de taille</span>' + (tl ? '<b class="num">' + nf(tl.v, 1) + '<small> cm</small></b><span class="sub">le ' + fmtJ(tl.d) + '</span>' + (tp ? deltaTxt(tl.v - tp.v, 1, 'cm', 'bas') : '') : '<b>à mesurer</b><span class="sub">au niveau du nombril</span>') + '</button></div>'
+      + (flou ? '<p class="hint" id="compo-flou" style="margin-top:8px">Bilans trop rapprochés : ces écarts de graisse et de muscle viennent surtout de la mesure. À confirmer au prochain bilan.</p>' : '');
   } else h += '<p class="empty">Ajoute ton premier bilan de composition corporelle pour suivre la graisse et le muscle séparément.</p><div class="acts"><button class="btn line" data-a="go" data-tab="corps" data-sub="bilans">Ajouter un bilan</button></div>';
   h += '</section>';
 

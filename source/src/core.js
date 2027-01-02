@@ -687,9 +687,21 @@ function lissage(points) {
 
 /* Lecture d'un écart entre deux bilans, en tenant compte de la marge d'erreur de la mesure. */
 function lecture(delta, marge) { return Math.abs(delta) <= marge + 1e-9 ? 'marge' : delta < 0 ? 'baisse' : 'hausse'; }
+/* Deux bilans trop rapprochés pour juger le muscle. Au-delà de la marge d'erreur, le corps ne gagne ni ne perd guère plus de 0,3 kg de muscle par semaine :
+   un écart plus rapide vient de la mesure (eau du corps, repas, séance, heure). La balance déduit le muscle de l'eau qu'elle lit, et la graisse du reste :
+   quand cet écart-là est trop rapide, la répartition entre graisse et muscle n'est pas fiable entre ces deux bilans. Seul le poids l'est. */
+const VITESSE_MUSCLE = 0.3;
+function fiabiliteBilans(a, b, marges) {
+  const M = Object.assign({}, MARGES, marges || {}), jours = a && b && a.d && b.d ? Math.max(0, dayNum(b.d) - dayNum(a.d)) : null;
+  const maigre = x => (x.mm != null ? x.mm : x.poids != null && x.mg != null ? x.poids - x.mg : null), ma = a ? maigre(a) : null, mb = b ? maigre(b) : null;
+  if (jours == null || ma == null || mb == null) return { jours, rapide: false, d: null, max: null, eau: null };
+  const d = +(mb - ma).toFixed(2), max = +(M.mm + VITESSE_MUSCLE * jours / 7).toFixed(2);
+  const eau = x => (x.poids != null && x.eau != null ? x.poids * x.eau / 100 : null), ea = eau(a), eb = eau(b);
+  return { jours, rapide: Math.abs(d) > max + 1e-9, d, max, eau: ea != null && eb != null ? +(eb - ea).toFixed(1) : null };
+}
 function segSomme(v) { return Array.isArray(v) ? v.reduce((a, x) => a + (x || 0), 0) : v; }
 function comparer(a, b, marges) {
-  const M = Object.assign({}, MARGES, marges || {});
+  const M = Object.assign({}, MARGES, marges || {}), rapide = fiabiliteBilans(a, b, marges).rapide, compo = ['mg', 'tg', 'mm', 'tronc', 'bras', 'jambes'];
   const lignes = [
     ['poids', 'Poids', 'kg', 1, a.poids, b.poids, null],
     ['mg', 'Masse grasse', 'kg', 1, a.mg, b.mg, 'bas'],
@@ -701,10 +713,60 @@ function comparer(a, b, marges) {
     ['visc', 'Graisse viscérale', '', 1, a.visc, b.visc, 'bas'],
   ];
   return lignes.filter(l => l[4] != null && l[5] != null).map(l => {
-    const d = +(l[5] - l[4]).toFixed(2), lec = lecture(d, M[l[0]]);
-    const bon = lec === 'marge' || !l[6] ? null : (lec === 'baisse') === (l[6] === 'bas');
+    const d = +(l[5] - l[4]).toFixed(2), l0 = lecture(d, M[l[0]]), lec = rapide && l0 !== 'marge' && compo.includes(l[0]) ? 'eau' : l0;      // « eau » : écart trop rapide pour être réel
+    const bon = lec === 'marge' || lec === 'eau' || !l[6] ? null : (lec === 'baisse') === (l[6] === 'bas');
     return { id: l[0], nom: l[1], unite: l[2], dec: l[3], a: l[4], b: l[5], d, marge: M[l[0]], lec, bon };
   });
+}
+
+/* Date imprimée sur une feuille : « 2/01/2027 » se lit jour/mois ou mois/jour selon la balance. On garde les lectures qui existent et ne tombent pas
+   dans le futur ; s'il en reste deux, la date du fichier tranche, sinon l'ordre habituel de la feuille (moisDabord), et la date est à faire vérifier. */
+function dateFeuille(imprime, o) {
+  o = o || {}; const t = String(imprime || ''), today = o.today || null;
+  const iso = (y, m, d) => { if (y < 100) y += 2000; if (!(y >= 2000 && y <= 2100 && m >= 1 && m <= 12 && d >= 1 && d <= 31)) return null; const x = new Date(Date.UTC(y, m - 1, d)); return x.getUTCMonth() === m - 1 ? y + '-' + String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0') : null; };
+  const ok = d => !!d && (!today || d <= today);
+  let m = /(\d{4})-(\d{1,2})-(\d{1,2})/.exec(t);
+  if (m) { const d = iso(+m[1], +m[2], +m[3]); return { date: ok(d) ? d : null, doute: false }; }
+  m = /(\d{1,2})\s*[\/.\-]\s*(\d{1,2})\s*[\/.\-]\s*(\d{4}|\d{2})(?!\d)/.exec(t);
+  if (!m) return { date: null, doute: false };
+  const jm = iso(+m[3], +m[2], +m[1]), mj = iso(+m[3], +m[1], +m[2]), c = [jm, mj].filter((d, i, a) => ok(d) && a.indexOf(d) === i);
+  if (c.length < 2) return { date: c[0] || null, doute: false };
+  if (o.modif && c.includes(o.modif)) return { date: o.modif, doute: false };
+  return { date: o.moisDabord ? mj : jm, doute: true };
+}
+/* Feuille Tanita « Body Composition Analyzer » en PDF : les valeurs sont écrites dans le fichier, chacune à une place fixe (les libellés, eux, sont dessinés).
+   morceaux : [{ s, x, y, w }], positions en fraction de la page, origine en haut à gauche (x : bord gauche du texte, y : sa ligne de base, w : sa largeur).
+   Rend { v, date } quand la feuille est reconnue et que ses chiffres se recoupent (poids × taux = masse grasse, eau en kg et en %, IMC, kJ et kcal) ;
+   sinon null, et la lecture par image prend le relais. Aucune valeur n'est estimée : une case vide reste vide. */
+function lireTanitaTexte(morceaux) {
+  const its = (morceaux || []).map(m => ({ s: String((m && m.s) || '').trim(), x: +m.x, y: +m.y, w: +m.w || 0 })).filter(m => m.s && isFinite(m.x) && isFinite(m.y));
+  if (!its.some(m => /body\s+composition\s+analy[sz]er/i.test(m.s))) return null;
+  const nb = s => (/^\d+(?:[.,]\d+)?$/.test(s) ? parseFloat(s.replace(',', '.')) : null);
+  // la valeur dont le bord droit (« d ») ou le centre tombe entre x0 et x1, à la hauteur y (± t) ; la plus proche de y s'il y en a plusieurs
+  const lis = (x0, x1, y, t, bord) => {
+    let best = null;
+    for (const m of its) { const v = nb(m.s); if (v == null) continue; const px = bord === 'd' ? m.x + m.w : m.x + m.w / 2, e = Math.abs(m.y - y); if (px < x0 || px > x1 || e > t) continue; if (!best || e < best.e) best = { v, e }; }
+    return best ? best.v : null;
+  };
+  const col = y => lis(0.19, 0.27, y, 0.011, 'd'), seg = (x, y) => lis(x - 0.055, x + 0.055, y, 0.012);
+  const v = { poids: col(0.261), tg: col(0.286), mg: col(0.311), mm: col(0.336), os: col(0.361), imc: col(0.386), agem: col(0.411), eau: lis(0.15, 0.24, 0.479, 0.008), visc: lis(0.62, 0.71, 0.515, 0.01) };
+  const taille = lis(0.6, 0.66, 0.161, 0.01, 'd'), eauKg = lis(0.15, 0.24, 0.461, 0.008); let kj = lis(0.62, 0.71, 0.464, 0.006), bmr = lis(0.62, 0.71, 0.478, 0.006);
+  if (bmr != null && bmr < 20) bmr *= 1000;          // « 1.850 kcal » : le point sépare les milliers
+  if (kj != null && kj < 100) kj *= 1000;
+  v.bmr = bmr != null ? Math.round(bmr) : null;
+  const sg = { mt: seg(0.275, 0.61), mb: [seg(0.137, 0.656), seg(0.421, 0.656)], mj: [seg(0.129, 0.756), seg(0.413, 0.756)], gt: seg(0.741, 0.61), gb: [seg(0.6, 0.656), seg(0.882, 0.656)], gj: [seg(0.6, 0.756), seg(0.882, 0.756)] };
+  v.seg = {}; for (const k of Object.keys(sg)) { const x = sg[k]; if (Array.isArray(x) ? x[0] != null && x[1] != null : x != null) v.seg[k] = x; }
+  if (!Object.keys(v.seg).length) delete v.seg;
+  for (const k of Object.keys(v)) if (v[k] == null) delete v[k];
+  // recoupements : chacun doit tomber juste, et il en faut au moins deux
+  const tests = [];
+  if (v.poids != null && v.tg != null && v.mg != null) tests.push(Math.abs(v.poids * v.tg / 100 - v.mg) <= 0.5);
+  if (v.poids != null && v.eau != null && eauKg != null) tests.push(Math.abs(eauKg / v.poids * 100 - v.eau) <= 0.5);
+  if (v.poids != null && v.imc != null && taille > 100) tests.push(Math.abs(v.poids / Math.pow(taille / 100, 2) - v.imc) <= 0.5);
+  if (v.bmr != null && kj != null) tests.push(Math.abs(kj / 4.184 - v.bmr) <= 25);
+  if (v.poids == null || tests.length < 2 || tests.includes(false)) return null;
+  const dt = its.find(m => m.y < 0.22 && /^\d{1,2}\s*[\/.\-]\s*\d{1,2}\s*[\/.\-]\s*\d{2,4}(\s+\d{1,2}:\d{2}(:\d{2})?)?$/.test(m.s));
+  return { v, date: dt ? dt.s : null };
 }
 
 /* =====================================================================
@@ -1334,9 +1396,10 @@ function analyse(S, today) {
   if (st.eau != null && st.eau < T.eau * 0.6) cartes.push({ id: 'eau', ton: 'info', titre: 'Hydratation basse', texte: 'Moyenne de ' + nf(st.eau / 1000, 1) + ' L par jour pour un objectif de ' + nf(T.eau / 1000, 1) + ' L. Garde une gourde à portée de main, surtout avec la créatine.' });
 
   if (bl.length >= 2) {
-    const a = bl[bl.length - 2], b = bl[bl.length - 1], M = Object.assign({}, MARGES, profile.marges || {});
-    if (a.mm != null && b.mm != null && b.mm - a.mm < -M.mm) cartes.push({ id: 'muscle', ton: 'warn', titre: 'Masse musculaire en baisse au-delà de la marge', texte: nf(b.mm - a.mm, 1) + ' kg entre les deux derniers bilans, pour une marge de ±' + nf(M.mm, 1) + ' kg. Vérifie tes protéines et ralentis un peu la perte.', action: perte ? monter(150, 'masse musculaire en baisse') : null });
-    if (a.mg != null && b.mg != null && b.mg - a.mg < -M.mg) cartes.push({ id: 'graisse', ton: 'ok', titre: 'Graisse en baisse nette', texte: nf(b.mg - a.mg, 1) + ' kg de masse grasse entre les deux derniers bilans : au-delà de la marge d’erreur, la perte est réelle.' });
+    const a = bl[bl.length - 2], b = bl[bl.length - 1], M = Object.assign({}, MARGES, profile.marges || {}), fb = fiabiliteBilans(a, b, profile.marges);
+    if (fb.rapide) cartes.push({ id: 'bilanrapide', ton: 'info', titre: 'Bilans trop rapprochés pour juger le muscle', texte: sgn(fb.d, 1) + ' kg de muscle en ' + fb.jours + ' jour' + (fb.jours > 1 ? 's' : '') + ' : le corps ne change pas si vite. L’écart vient surtout de la mesure, qui suit l’eau du corps (hydratation, repas, séance, heure). Ne change rien à ton plan, et refais un bilan dans trois à quatre semaines, dans les mêmes conditions.' });
+    else if (a.mm != null && b.mm != null && b.mm - a.mm < -M.mm) cartes.push({ id: 'muscle', ton: 'warn', titre: 'Masse musculaire en baisse au-delà de la marge', texte: nf(b.mm - a.mm, 1) + ' kg entre les deux derniers bilans, pour une marge de ±' + nf(M.mm, 1) + ' kg. Vérifie tes protéines et ralentis un peu la perte.', action: perte ? monter(150, 'masse musculaire en baisse') : null });
+    if (!fb.rapide && a.mg != null && b.mg != null && b.mg - a.mg < -M.mg) cartes.push({ id: 'graisse', ton: 'ok', titre: 'Graisse en baisse nette', texte: nf(b.mg - a.mg, 1) + ' kg de masse grasse entre les deux derniers bilans : au-delà de la marge d’erreur, la perte est réelle.' });
   }
   if (perte && profile.depart && dayNum(today) - dayNum(profile.depart) >= 84 && !(profile.pauses || []).some(d => dayNum(today) - dayNum(d) < 84)) {
     cartes.push({ id: 'longue', ton: 'info', titre: '12 semaines de déficit', texte: 'Une semaine au niveau de maintien aide à tenir sur la durée, sans effacer les progrès.', action: { type: 'pause', jours: 7, label: 'Lancer une semaine de maintenance' } });
@@ -1426,4 +1489,4 @@ function serieSport(w, today) {
   return { n, fin, auj, enJeu: !auj && n > 0, record, faites: Math.min(e[1] || 0, prevues), prevues, reste: Math.max(0, prevues - (e[1] || 0)), cran: cranSerie(n, PALIERS_SPORT), palier: PALIERS_SPORT.find(p => p > n) || null, dern };
 }
 
-if (typeof module !== 'undefined') module.exports = { HEURES_DEF, ECARTS, minDe, hhmm, hTexte, dureeTexte, heuresDe, heuresBrutes, etatRepas, quandRepas, planTexte, EAU_DEF, eauDe, RAYONS, serieEau, registreEau, serieSport, cranSerie, PALIERS_EAU, PALIERS_SPORT, F, MEALS, MEAL, SEMAINE, JOURS, SLOTS, platTexte, motsCles, noteRecherche, chercherAliments, qtyText, achatText, macros, macrosRepas, macrosItem, nomsSans, nomsPlus, versionTexte, nomIng, qteIng, plusPropre, sansDe, buildDay, alternatives, nouvelleSemaine, courses, computeTargets, cibleJour, tendance, lissage, comparer, totalJour, statsJournal, resumeSeance, suiteSeance, lirePlanche, CADRE_AVATAR, detourer, fondreBords, teinteAvatar, TEINTES_RANG, ecartTeinte, accordRangs, MOTS, motDuJour, forceExo, histoExo, dernierExo, tendancePerf, analyse, appliquerAdj, peutBaisser, fracText, addDays, jourKey, mondayOf, dayNum, nf, sgn, isoOf, dateOf, planObjectif, poidsPlan, resteDuJour, appliquerAj, rangEtat, ptsSemaine, jourNote, RANGS, crans };
+if (typeof module !== 'undefined') module.exports = { HEURES_DEF, ECARTS, minDe, hhmm, hTexte, dureeTexte, heuresDe, heuresBrutes, etatRepas, quandRepas, planTexte, EAU_DEF, eauDe, RAYONS, serieEau, registreEau, serieSport, cranSerie, PALIERS_EAU, PALIERS_SPORT, F, MEALS, MEAL, SEMAINE, JOURS, SLOTS, platTexte, motsCles, noteRecherche, chercherAliments, qtyText, achatText, macros, macrosRepas, macrosItem, nomsSans, nomsPlus, versionTexte, nomIng, qteIng, plusPropre, sansDe, buildDay, alternatives, nouvelleSemaine, courses, computeTargets, cibleJour, tendance, lissage, comparer, fiabiliteBilans, dateFeuille, lireTanitaTexte, totalJour, statsJournal, resumeSeance, suiteSeance, lirePlanche, CADRE_AVATAR, detourer, fondreBords, teinteAvatar, TEINTES_RANG, ecartTeinte, accordRangs, MOTS, motDuJour, forceExo, histoExo, dernierExo, tendancePerf, analyse, appliquerAdj, peutBaisser, fracText, addDays, jourKey, mondayOf, dayNum, nf, sgn, isoOf, dateOf, planObjectif, poidsPlan, resteDuJour, appliquerAj, rangEtat, ptsSemaine, jourNote, RANGS, crans };
