@@ -30,7 +30,7 @@ function vSeance() {
   const br = brouillon(); if (br) return vEnCours(br);
   const prog = S.program || DEFAUT.program(), done = seancesFaites(S.workouts), last = done[done.length - 1];
   if (!(prog.push || []).length && !(prog.pull || []).length) {
-    return '<section class="sec" style="margin-top:16px"><div class="sec-h"><h2>Ton programme est vide</h2></div><p class="empty">Ajoute tes exercices Push et Pull pour démarrer une séance.</p><div class="acts">'
+    return '<section class="sec" style="margin-top:16px"><div class="sec-h"><h2>Ton programme est vide</h2></div>' + vide('Ajoute tes exercices Push et Pull pour démarrer une séance.') + '<div class="acts">'
       + (aiImg() ? '<button class="btn" data-a="prog-import">Importer une capture d’écran</button>' : '') + '<button class="btn line" data-a="prog-modele">Partir d’un modèle</button><button class="btn line" data-a="sub" data-k="sport" data-v="programme">Créer à la main</button></div></section>';
   }
   const tj = typeOf(TODAY), suiv = tj !== 'repos' ? tj : last && last.type === 'push' ? 'pull' : 'push';
@@ -505,7 +505,7 @@ ACTIONS['progimport-ok'] = () => { const s = SHEET; closeSheet(true); if (mutate
 
 function vHistorique() {
   const done = seancesFaites(S.workouts);
-  if (!done.length) return '<p class="empty" style="margin-top:16px">Tes séances terminées apparaîtront ici, avec la progression de chaque exercice.</p>';
+  if (!done.length) return '<div style="margin-top:16px">' + vide('Tes séances terminées apparaîtront ici, avec la progression de chaque exercice.') + '</div>';
   const noms = [...new Set(done.flatMap(w => (w.ex || []).map(e => e.n)))];
   if (!noms.includes(UI.exo)) UI.exo = noms[0];
   let h = '';
@@ -539,12 +539,12 @@ function dansPlage(a) { const n = UI.plage === '1m' ? 31 : UI.plage === '3m' ? 9
 function vSuivi() {
   const pts = dansPlage(serie(S.body, 'p')), ta = serie(S.body, 't'), tp = dansPlage(ta), obj = S.profile.obj || {}, bl = dansPlage(bilans(S.body)), lw = latestWeight(S.body);
   let h = '<div class="chips" style="margin-top:14px" role="group" aria-label="Période affichée">' + [['1m', '1 mois'], ['3m', '3 mois'], ['tout', 'Tout']].map(o => '<button class="chip" data-a="sub" data-k="plage" data-v="' + o[0] + '" aria-pressed="' + (UI.plage === o[0]) + '">' + o[1] + '</button>').join('') + '</div>';
-  h += '<section class="sec" style="margin-top:14px"><div class="sec-h"><h2>Poids</h2><span class="sub num">' + nf(lw.v, 1) + ' kg le ' + fmtJ(lw.d) + '</span></div>' + (pts.length > 1 ? '<div class="chart" data-chart="poids"></div>' : '<p class="empty">Une seule pesée sur la période : la courbe se dessine à partir de la deuxième. Pèse-toi 2 à 3 fois par semaine, le matin à jeun.</p>') + '<div class="acts"><button class="btn" data-a="mesure">Noter une mesure</button></div></section>';
+  h += '<section class="sec" style="margin-top:14px"><div class="sec-h"><h2>Poids</h2><span class="sub num">' + nf(lw.v, 1) + ' kg le ' + fmtJ(lw.d) + '</span></div>' + (pts.length > 1 ? '<div class="chart" data-chart="poids"></div>' : vide('Une seule pesée sur la période : la courbe se dessine à partir de la deuxième. Pèse-toi 2 à 3 fois par semaine, le matin à jeun.')) + '<div class="acts"><button class="btn" data-a="mesure">Noter une mesure</button></div></section>';
   h += '<section class="sec"><div class="sec-h"><h2>Tour de taille</h2>' + (ta.length ? '<span class="sub num">' + nf(ta[ta.length - 1].v, 1) + ' cm le ' + fmtJ(ta[ta.length - 1].d) + '</span>' : '') + '</div>';
-  if (!ta.length) h += '<p class="empty">Pas encore de mesure. Mesure-toi au niveau du nombril, debout, en fin d’expiration, sans serrer le mètre.</p>';
+  if (!ta.length) h += vide('Pas encore de mesure. Mesure-toi au niveau du nombril, debout, en fin d’expiration, sans serrer le mètre.');
   else h += (obj.taille ? '<div class="tape" data-tape="taille"></div>' : '') + (tp.length > 1 ? '<div class="chart" data-chart="taille"></div>' : '<p class="hint">La courbe se dessine à partir de la deuxième mesure.</p>');
   h += '<p class="hint" style="max-width:62ch">Repère santé : moins de 94 cm chez l’homme, moins de 80 cm chez la femme.</p></section>';
-  h += '<section class="sec"><div class="sec-h"><h2>Graisse et muscle</h2></div>' + (bl.length > 1 ? '<p class="sub">Écart depuis le bilan du ' + fmtJ(bl[0].d) + '</p><div class="chart" data-chart="compo"></div>' : '<p class="empty">Ce graphique compare tes bilans : il apparaîtra au deuxième. Il montrera si le poids perdu vient bien de la graisse, en tenant compte de la marge d’erreur de la balance.</p>') + '</section>';
+  h += '<section class="sec"><div class="sec-h"><h2>Graisse et muscle</h2></div>' + (bl.length > 1 ? '<p class="sub">Écart depuis le bilan du ' + fmtJ(bl[0].d) + '</p><div class="chart" data-chart="compo"></div>' : vide('Ce graphique compare tes bilans : il apparaîtra au deuxième. Il montrera si le poids perdu vient bien de la graisse, en tenant compte de la marge d’erreur de la balance.')) + '</section>';
   /* Objectifs */
   const lb = latestBilan(S.body), tr = tendance(serie(S.body, 'p'), TODAY, 21);
   h += '<section class="sec"><div class="sec-h"><h2>Objectifs</h2><button class="link" data-a="objectifs">Modifier</button></div><div class="rows">'
@@ -667,7 +667,7 @@ function vBilans() {
   let h = '<label class="btn wide filebtn" style="margin-top:14px">Importer le PDF Tanita<input type="file" id="bilan-pdf" accept="application/pdf,.pdf" data-c="bilan-f"></label>'
     + '<div class="acts" style="margin-top:12px"><label class="btn line filebtn">Photo ou capture<input type="file" id="bilan-f" accept="image/*" data-c="bilan-f"></label><button class="btn line" data-a="bilan-new">Saisir à la main</button></div>';
   h += '<p class="hint" style="margin-top:8px">Le PDF de ta feuille Tanita se lit sur place, sans clé ni crédit. Une photo ou une capture d’écran sont relues par Claude, avec ta clé. Dans tous les cas, tu valides avant d’enregistrer.</p>';
-  if (!bl.length) return h + '<p class="empty">Aucun bilan pour l’instant.</p>';
+  if (!bl.length) return h + vide('Aucun bilan pour l’instant. Le premier sert de point de départ.');
   const b = bl.find(x => x.d === UI.cmpB) || bl[bl.length - 1];
   if (bl.length >= 2) {
     const a = bl.find(x => x.d === UI.cmpA && x.d < b.d) || bl[Math.max(0, bl.indexOf(b) - 1)], lg = comparer(a, b, S.profile.marges);
@@ -687,7 +687,7 @@ function vBilans() {
     }).join('') + '</div></section>';
   }
   h += '<section class="sec"><div class="sec-h"><h2>Bilan du ' + fmtJ(b.d, { day: 'numeric', month: 'long' }) + '</h2><button class="link" data-a="bilan-edit" data-d="' + esc(b.d) + '">Modifier</button></div>' + ficheBilan(b) + '</section>';
-  if (bl.length < 2) h += '<section class="sec"><div class="sec-h"><h2>Comparer deux bilans</h2></div><p class="empty">La comparaison apparaîtra au deuxième bilan. Un bilan par mois suffit.</p></section>';
+  if (bl.length < 2) h += '<section class="sec"><div class="sec-h"><h2>Comparer deux bilans</h2></div>' + vide('La comparaison apparaîtra au deuxième bilan. Un bilan par mois suffit.') + '</section>';
   h += '<section class="sec"><div class="sec-h"><h2>Lire un bilan sans se tromper</h2></div><p style="max-width:62ch">Une balance à impédance estime la graisse et le muscle à partir de l’eau du corps. D’un jour à l’autre, l’hydratation, un repas ou une séance déplacent le résultat. Tant qu’un écart reste sous la marge, il ne dit rien : ±'
     + nf(M.mg, 1) + ' kg pour la masse grasse, ±' + nf(M.mm, 1) + ' kg pour la masse musculaire, ±' + nf(M.bras, 1) + ' kg pour les bras.</p><p class="hint" style="margin-top:8px;max-width:62ch">Pour des bilans comparables : même balance, même heure, à jeun ou à distance d’un repas, pas juste après une séance, et bien hydraté la veille. Les marges se règlent dans les réglages.</p></section>';
   if (bl.length > 1) h += '<section class="sec"><div class="sec-h"><h2>Tous les bilans</h2></div><div class="rows">' + bl.slice().reverse().map(x => '<button class="row" data-a="bilan-edit" data-d="' + esc(x.d) + '"><span class="row-m"><span class="row-t">' + fmtJ(x.d, { day: 'numeric', month: 'long', year: 'numeric' }) + '</span><span class="sub num">' + nf(x.poids, 1) + ' kg' + (x.mg != null ? ', graisse ' + nf(x.mg, 1) + ' kg' : '') + (x.mm != null ? ', muscle ' + nf(x.mm, 1) + ' kg' : '') + '</span></span>' + ic('chevron-right') + '</button>').join('') + '</div></section>';

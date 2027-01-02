@@ -20,6 +20,42 @@ const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2
 const num = v => { const x = parseFloat(String(v == null ? '' : v).replace(',', '.').replace(/[^\d.\-]/g, '')); return isFinite(x) ? x : null; };
 const fv = v => (v == null ? '' : String(v).replace('.', ','));
 const ic = (n, c) => '<svg class="ic' + (c ? ' ' + c : '') + '" viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[n] || '') + '</svg>';
+/* Icône de l'onglet Corps, dessinée pour l'appli : une silhouette dans son aura. */
+ICONS.aura = '<path d="M4.5 21C3.2 18.8 2.6 16.4 3 14c.3-1.8 1-3.2 2-4.5.2 1.1.8 1.8 1.8 2.2C7.2 8 9 4.8 12 2.2c3 2.6 4.8 5.8 5.2 9.5 1-.4 1.6-1.1 1.8-2.2 1 1.3 1.7 2.7 2 4.5.4 2.4-.2 4.8-1.5 7"/><circle cx="12" cy="13" r="2.3"/><path d="M8 21c0-2.6 1.8-4.2 4-4.2s4 1.6 4 4.2"/>';
+/* ---------- Le ciel de l'appli ----------
+   Dessiné pour elle : nuages traditionnels à volutes, tous en rondeurs, et pics rocheux. Chaque forme est une réunion de lobes ronds ; son contour vient
+   d'un trait épais passé sous l'aplat, et chaque volute prolonge le bord d'un lobe vers l'intérieur, en demi-cercles de plus en plus petits. */
+const NU = (() => {
+  const r1 = x => Math.round(x * 10) / 10, rad = d => d * Math.PI / 180;
+  const volute = (cx, cy, R0, a0, a1, s, k2, k3) => {
+    const R = R0 + 1.25, P = a => [cx + R * Math.cos(rad(a)), cy + R * Math.sin(rad(a))], p0 = P(a0), p1 = P(a1);
+    const u = [(cx - p1[0]) / R, (cy - p1[1]) / R], r2 = R * k2, p2 = [p1[0] + 2 * r2 * u[0], p1[1] + 2 * r2 * u[1]], r3 = r2 * k3, p3 = [p2[0] - 2 * r3 * u[0], p2[1] - 2 * r3 * u[1]];
+    return '<path d="M' + r1(p0[0]) + ' ' + r1(p0[1]) + 'A' + R + ' ' + R + ' 0 ' + (Math.abs(a1 - a0) > 180 ? 1 : 0) + ' ' + s + ' ' + r1(p1[0]) + ' ' + r1(p1[1]) + 'A' + r1(r2) + ' ' + r1(r2) + ' 0 0 ' + s + ' ' + r1(p2[0]) + ' ' + r1(p2[1]) + 'A' + r1(r3) + ' ' + r1(r3) + ' 0 0 ' + s + ' ' + r1(p3[0]) + ' ' + r1(p3[1]) + '"/>';
+  };
+  /* lobes : [cx, cy, rayon] ; plus : queue ou roche ; vol : [lobe, angle de départ, angle d'entrée, sens, rapports des demi-cercles] ; fils : traits intérieurs */
+  const D = {
+    a: { w: 150, h: 76, lobes: [[42, 45, 12], [66, 35, 19], [100, 32, 24], [62, 53, 10], [88, 55, 11], [114, 51, 11]], plus: '<path d="M38 37C26 39 14 46 2 47C16 54 36 61 56 59Z"/>', vol: [[2, 250, 450, 1, 0.62, 0.5], [1, 215, 385, 1, 0.6, 0.5]] },
+    b: { w: 118, h: 62, lobes: [[30, 30, 19], [58, 24, 21], [82, 36, 14], [44, 44, 10], [66, 46, 10]], plus: '<path d="M84 28C94 31 104 37 116 38C104 44 92 50 76 48Z"/>', vol: [[1, 290, 110, 0, 0.62, 0.5], [0, 300, 140, 0, 0.6, 0.5]] },
+    c: { w: 74, h: 40, lobes: [[24, 22, 13], [44, 18, 15], [36, 28, 9]], plus: '<path d="M50 16C58 19 64 24 72 25C64 29 56 33 44 31Z"/>', vol: [[1, 300, 120, 0, 0.6, 0.5]] },
+    d: { w: 196, h: 70, lobes: [[30, 44, 13], [52, 35, 17], [82, 29, 22], [114, 33, 19], [142, 41, 15], [164, 47, 10], [64, 50, 12], [98, 52, 13], [128, 53, 11]], plus: '<path d="M26 36C16 39 8 45 1 47C12 53 28 59 56 57Z"/><path d="M162 40C172 42 182 47 195 48C182 54 166 60 136 58Z"/>', vol: [[2, 240, 440, 1, 0.62, 0.5], [1, 300, 130, 0, 0.6, 0.5], [3, 235, 400, 1, 0.58, 0.5]] },
+    pic1: { w: 46, h: 100, lobes: [], plus: '<path d="M2 100L8 52C10 36 14 20 19 9C21 3 27 3 29 9C34 22 37 38 38 54L43 100Z"/>', vol: [], fils: '<path d="M15 40l-2 20M27 30l2 18M33 62l2 22M11 74l-1 16"/>' },
+    pic2: { w: 66, h: 80, lobes: [], plus: '<path d="M2 80L8 44C10 30 15 18 21 12C24 8 29 9 31 14L34 24C36 16 41 6 46 4C50 2 54 6 55 12C58 26 60 42 61 56L63 80Z"/>', vol: [], fils: '<path d="M17 34l-2 18M44 22l2 18M52 48l2 18M27 50l1 16"/>' },
+  }, out = {};
+  for (const k in D) { const n = D[k]; out[k] = { w: n.w, h: n.h, f: n.lobes.map(l => '<circle cx="' + l[0] + '" cy="' + l[1] + '" r="' + l[2] + '"/>').join('') + n.plus, s: n.vol.map(v => volute(n.lobes[v[0]][0], n.lobes[v[0]][1], n.lobes[v[0]][2], v[1], v[2], v[3], v[4], v[5])).join('') + (n.fils || '') }; }
+  return out;
+})();
+const nuCorps = (u, ombre) => (ombre ? '<g class="nu-d">' + u.f + '</g>' : '') + '<g class="nu-o">' + u.f + '</g><g class="nu-f">' + u.f + '</g><g class="nu-s">' + u.s + '</g>';
+const nuage = (n, cls) => '<svg class="nu' + (cls ? ' ' + cls : '') + '" viewBox="0 0 ' + NU[n].w + ' ' + NU[n].h + '" aria-hidden="true">' + nuCorps(NU[n], true) + '</svg>';
+/* Fin de page : une mer de nuages ronds d'où sortent quelques pics, devant le soleil. Décor seulement. */
+const FIN = (() => {
+  const pose = (n, x, y, s, miroir, c) => '<g class="' + c + '" transform="translate(' + (miroir ? x + NU[n].w * s : x) + ' ' + y + ') scale(' + (miroir ? -s : s) + ' ' + s + ')">' + nuCorps(NU[n]) + '</g>';
+  return '<svg class="fin" viewBox="0 0 412 132" aria-hidden="true"><circle class="fin-a" cx="300" cy="78" r="36"/>'
+    + pose('pic1', 56, 30, 1, 0, 'roc loin') + pose('pic2', 84, 56, 1, 0, 'roc') + pose('pic1', 350, 42, 0.9, 1, 'roc') + pose('pic2', 232, 74, 0.8, 1, 'roc loin')
+    + pose('d', 118, 76, 0.95, 1, 'nua') + pose('b', 296, 80, 1.05, 0, 'nua') + pose('a', -22, 74, 1.02, 0, 'nua')
+    + pose('d', 196, 98, 1.15, 0, 'nua') + pose('c', 150, 100, 1.1, 1, 'nua') + pose('d', -70, 104, 1.1, 1, 'nua') + pose('b', 92, 112, 0.9, 1, 'nua') + '</svg>';
+})();
+/* Un état vide : un petit nuage et la phrase qui dit quoi faire. */
+const vide = (txt, id) => '<div class="rien"' + (id ? ' id="' + id + '"' : '') + '>' + nuage('c') + '<p>' + txt + '</p></div>';
 const fmtJ = (iso, o) => dateOf(iso).toLocaleDateString('fr-FR', o || { day: 'numeric', month: 'short' });
 const fmtLong = iso => dateOf(iso).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
@@ -344,7 +380,7 @@ function aiErr(e) {
 }
 
 /* ---------- Rendu ---------- */
-const TABS = [['accueil', 'Accueil', 'house'], ['repas', 'Repas', 'utensils'], ['sport', 'Sport', 'dumbbell'], ['corps', 'Corps', 'ruler'], ['coach', 'Coach', 'message-circle']];
+const TABS = [['accueil', 'Accueil', 'house'], ['repas', 'Repas', 'utensils'], ['sport', 'Sport', 'dumbbell'], ['corps', 'Corps', 'aura'], ['coach', 'Coach', 'message-circle']];
 /* Un caractère japonais en filigrane par rubrique : maintenant, manger, s'entraîner, corps, maître. Décor seulement. */
 const KANJI = { accueil: '今', repas: '食', sport: '鍛', corps: '体', coach: '師' };
 let rT = 0, rPending = false;
@@ -355,7 +391,8 @@ document.addEventListener('focusout', () => { if (rPending) scheduleRender(140);
 
 function chrome(on) {
   $('#tabs').hidden = !on; $('#gear').hidden = !on;
-  const rb = $('#rangbtn'), kj = $('#kanji');
+  const rb = $('#rangbtn'), kj = $('#kanji'), ci = $('#ciel');
+  if (ci && !ci.firstChild) { ci.innerHTML = nuage('b') + nuage('c'); $('#fin').innerHTML = FIN; }          // le ciel de l'en-tête et la fin de page, posés une fois
   $('.bar').classList.toggle('nu', !on);
   if (!on) { $('#title').textContent = 'Rang S'; $('#subtitle').textContent = ''; rb.hidden = true; kj.textContent = '力'; return; }
   const t = TABS.find(x => x[0] === UI.tab) || TABS[0];
@@ -814,7 +851,7 @@ ACTIONS['aj-raz'] = () => { if (mutate('days/' + TODAY, day => { delete day.aj; 
 /* La jauge va du rang actuel au suivant : pleine, elle fait passer de rang. Au rang S, elle reste pleine. */
 function xpJauge(r) {
   const s = r.suivant ? r.suivant.lettre : 'S';
-  return '<span class="xpj" aria-hidden="true"><b class="xpj-r r-' + r.lettre + '">' + r.lettre + '</b><span class="xpj-b r-' + s + '" style="--v:' + r.pct.toFixed(1) + '"><i></i></span><b class="xpj-r suiv r-' + s + '">' + (r.suivant ? s : ic('star', 's')) + '</b></span>';
+  return '<span class="xpj" aria-hidden="true"><b class="xpj-r r-' + r.lettre + '">' + r.lettre + '</b><span class="xpj-b r-' + s + '" style="--v:' + r.pct.toFixed(1) + '"><i></i>' + (r.suivant && r.pct >= 2 ? '<em class="xpj-e"></em>' : '') + '</span><b class="xpj-r suiv r-' + s + '">' + (r.suivant ? s : ic('star', 's')) + '</b></span>';
 }
 const xpTexte = r => '<b>' + nf(r.total) + '</b>' + (r.suivant ? ' / ' + nf(r.suivant.seuil) : '') + ' XP';
 const xpSuite = r => (r.suivant ? 'Encore ' + nf(r.suivant.manque) + ' XP avant le rang ' + r.suivant.lettre + ' et ' + GAIN[r.suivant.lettre][0] : 'Le plus haut rang. Tu peux être fier de ta régularité.');
@@ -950,7 +987,7 @@ ACTIONS.serie = el => openSheet('serie', { k: el.dataset.k });
 function rangBloc() {
   const r = RANG;
   return '<section class="sec" id="xp"><div class="sec-h"><h2>Rang et XP</h2><button class="link" data-a="rang" data-vers="regles">Gagner des XP</button></div>'
-    + '<button class="rank" data-a="rang" aria-label="' + xpLabel(r) + '. Voir le détail">' + tampon(r.lettre, { galon: true })
+    + '<button class="rank r-' + r.lettre + '" data-a="rang" aria-label="' + xpLabel(r) + '. Voir le détail"><span class="ciel">' + nuage('b') + nuage('c') + nuage('d') + '</span>' + tampon(r.lettre, { galon: true })
     + '<span class="rank-m"><span class="xp-l"><span class="row-t">Rang ' + r.lettre + '</span><span class="xp-n num">' + xpTexte(r) + '</span></span>' + xpJauge(r) + '<span class="sub num">' + xpSuite(r) + '</span></span></button>'
     + missionsHtml(r) + '</section>';
 }
@@ -962,7 +999,7 @@ SHEETS.niveau = sh => {
     : !sh.a ? 'Le rang de départ : le tampon nu. La flamme arrive au rang D.'
     : sh.a <= r.idx ? 'Rang atteint, à ' + nf(a[1]) + ' XP. Tu y as gagné ' + GAIN[a[0]][1] + '.'
     : 'À ' + nf(a[1]) + ' XP, tu gagnes ' + GAIN[a[0]][1] + '. Il t’en manque ' + nf(a[1] - r.total) + '.';
-  const h = '<div class="lvl r-' + a[0] + ' n' + sh.a + '"><i class="lvl-r"></i><div class="scn">' + (de ? tampon(de[0], { xl: true, aura: true, avant: true }) : '') + tampon(a[0], { xl: true, pop: true, aura: true, eveil: true }) + '</div>'
+  const h = '<div class="lvl r-' + a[0] + ' n' + sh.a + '"><i class="lvl-r"></i><div class="scn"><span class="ciel">' + nuage('a') + nuage('b') + '</span>' + (de ? tampon(de[0], { xl: true, aura: true, avant: true }) : '') + tampon(a[0], { xl: true, pop: true, aura: true, eveil: true }) + '</div>'
     + '<p class="lvl-k">' + (sh.apercu ? 'Aperçu' : 'Niveau supérieur') + '</p><p class="lvl-t">Rang ' + a[0] + '</p>'
     + (AVATARS.url(sh.a) ? '<p class="lvl-a"><img src="' + AVATARS.url(sh.a) + '" alt="Ton avatar du rang ' + a[0] + '"></p>' : '') + '<p class="lvl-p num">' + texte + '</p></div>';
   return { t: sh.apercu ? 'Aperçu du rang ' + a[0] : 'Nouveau rang', back: sh.apercu ? 'rang' : null, h,
@@ -972,7 +1009,7 @@ ACTIONS['rang-apercu'] = el => openSheet('niveau', { a: +el.dataset.i, de: +el.d
 ACTIONS['niveau-rejoue'] = () => renderSheet();
 SHEETS.rang = sh => {
   const r = RANG || rangEtat(S, TODAY), s = r.semaine, sem = r.suivant ? Math.ceil(r.suivant.manque / XP_SEMAINE) : 0;
-  let h = '<div class="scn r-' + r.lettre + '">' + tampon(r.lettre, { xl: true, pop: true, aura: true }) + '</div><p class="xp-grand num">' + xpTexte(r) + '</p><div class="xp-large">' + xpJauge(r) + '</div>'
+  let h = '<div class="scn r-' + r.lettre + '"><span class="ciel">' + nuage('a') + nuage('b') + '</span>' + tampon(r.lettre, { xl: true, pop: true, aura: true }) + '</div><p class="xp-grand num">' + xpTexte(r) + '</p><div class="xp-large">' + xpJauge(r) + '</div>'
     + '<p class="sub num" style="text-align:center;margin-top:8px">' + xpSuite(r) + (r.suivant ? '. ' + (sem <= 1 ? 'Une semaine complète suffit.' : 'Compte au moins ' + sem + ' semaines complètes.') : '') + '</p>';
   if (AVATARS.nb()) h += '<div class="ava-rangs" aria-hidden="true">' + RANGS.map((x, i) => '<span class="r-' + x[0] + (AVATARS.url(i) ? '' : ' vide') + (i <= r.idx ? ' fait' : '') + (i === r.idx ? ' ici' : '') + '">' + (AVATARS.url(i) ? '<img src="' + AVATARS.url(i) + '" alt="">' : '') + '</span>').join('') + '</div>';
   h += '<div class="ladder" role="group" aria-label="Échelle des rangs">' + RANGS.map((x, i) => '<button class="r-' + x[0] + (i <= r.idx ? ' fait' : '') + (i === r.idx ? ' ici' : '') + '" data-a="rang-apercu" data-i="' + i + '" aria-label="Rang ' + x[0] + ', ' + nf(x[1]) + ' XP' + (i === r.idx ? ', ton rang actuel' : i < r.idx ? ', atteint' : '') + '. Voir son passage">'
@@ -1029,7 +1066,7 @@ VIEWS.accueil = () => {
       + '<button class="tile" data-a="go" data-tab="corps" data-sub="bilans"><span class="lbl">Muscle</span><b class="num">' + nf(b.mm, 1) + '<small> kg</small></b><span class="sub">' + quand + '</span>' + (bp ? deltaTxt(b.mm - bp.mm, 1, 'kg', flou ? null : 'haut', MG.mm) : '') + '</button>'
       + '<button class="tile" data-a="' + (tl ? 'go' : 'mesure') + '" data-tab="corps"><span class="lbl">Tour de taille</span>' + (tl ? '<b class="num">' + nf(tl.v, 1) + '<small> cm</small></b><span class="sub">le ' + fmtJ(tl.d) + '</span>' + (tp ? deltaTxt(tl.v - tp.v, 1, 'cm', 'bas') : '') : '<b>à mesurer</b><span class="sub">au niveau du nombril</span>') + '</button></div>'
       + (flou ? '<p class="hint" id="compo-flou" style="margin-top:8px">Bilans trop rapprochés : ces écarts de graisse et de muscle viennent surtout de la mesure. À confirmer au prochain bilan.</p>' : '');
-  } else h += '<p class="empty">Ajoute ton premier bilan de composition corporelle pour suivre la graisse et le muscle séparément.</p><div class="acts"><button class="btn line" data-a="go" data-tab="corps" data-sub="bilans">Ajouter un bilan</button></div>';
+  } else h += vide('Ajoute ton premier bilan de composition corporelle pour suivre la graisse et le muscle séparément.') + '<div class="acts"><button class="btn line" data-a="go" data-tab="corps" data-sub="bilans">Ajouter un bilan</button></div>';
   h += '</section>';
 
   const an = analyse(S, d), c = an.cartes[0];
