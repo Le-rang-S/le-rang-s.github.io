@@ -57,6 +57,7 @@ eclair | Éclair | éclair | éclairs | 100 | ns | chocolat cafe patisserie
 tarte pomme !tatin | Tarte aux pommes | part | parts | 120 | ns | 
 tarte fruits !pommes | Tarte aux fruits | part | parts | 120 | ns | fraises
 =23525 | Flan pâtissier | part | parts | 130 | ns | 
+=23684 | Galette des rois à la frangipane | part | parts | 90 | fs | epiphanie pithiviers feve
 mille-feuille | Mille-feuille | pièce | pièces | 120 | ns | millefeuille
 brownie | Brownie | part | parts | 60 | ns | 
 quatre-quarts | Quatre-quarts, cake | tranche | tranches | 40 | ns | gateau
